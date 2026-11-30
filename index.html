@@ -434,6 +434,7 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
 .sr-car{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;color:var(--sub);background:#F2F4F7;border-radius:3px;padding:1px 6px;margin-right:7px;vertical-align:1px}
 .sr-vsl{font-size:13.5px;font-weight:600;color:var(--ink)}
 .sr-voy{font-size:12px;color:var(--sub2);margin-left:5px;font-variant-numeric:tabular-nums}
+.sr-note{font-size:11px;color:#B54708;line-height:1.5;margin-top:2px}
 .sr-dates{grid-area:dates;font-size:12.5px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .sr-dates b{color:var(--ink);font-weight:700}
 .sr-eta{grid-area:eta;text-align:right;padding-right:8px}
@@ -4646,26 +4647,29 @@ try{ xgdDlSync(); }catch(e){}
 </script>
 <script>
 /* ===== 船期表 · 数据在 SHIP 里改，改完同步改 SHIP_UPDATED ===== */
-var SHIP_UPDATED = '2026-11-23';
+var SHIP_UPDATED = '2026-11-30';
 var SHIP_LANES = {
   MY:{zh:'南沙 → 巴生北（西马）', en:'Nansha → Port Klang North (West MY)', sub:{zh:'西马主要邮编', en:'main West MY postcodes'}},
   SG:{zh:'南沙 → 新加坡', en:'Nansha → Singapore', sub:{zh:'新加坡全境', en:'nationwide'}},
   PH:{zh:'南沙 → 马尼拉北（菲律宾）', en:'Nansha → Manila North (Philippines)', sub:{zh:'马尼拉北港及周边', en:'Manila North & nearby'}}
 };
 var SHIP = [
-  {lane:'MY',car:'COSCO',vsl:'IBN AL ABBAR',     voy:'382S',      cut:'2026-11-28', etd:'2026-11-29', eta:'2026-12-05'},
+  /* 南沙 → 巴生北（西马） */
   {lane:'MY',car:'COSCO',vsl:'TOKYO TOWER',      voy:'042S',      cut:'2026-12-02', etd:'2026-12-03', eta:'2026-12-09'},
-  {lane:'MY',car:'MSC',  vsl:'MSC REGINA',       voy:'HB647A',    cut:'2026-11-26', etd:'2026-11-29', eta:'2026-12-07'},
-  {lane:'MY',car:'MSC',  vsl:'MSC LANA IV',      voy:'HB649A',    cut:'2026-12-08', etd:'2026-12-10', eta:'2026-12-16'},
-  {lane:'MY',car:'CMA',  vsl:'HG SKYLINE',       voy:'CS10U0S19', cut:'2026-12-06', etd:'2026-12-07', eta:'2026-12-12'},
-  {lane:'MY',car:'CMA',  vsl:'ZHONG GU GUI YANG',voy:'CS1100S19', cut:'2026-12-13', etd:'2026-12-14', eta:'2026-12-19'},
-  {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S570',      cut:'2026-11-27', etd:'2026-11-29', eta:'2026-12-04'},
-  {lane:'MY',car:'TSL',  vsl:'TS BANGKOK',       voy:'2623S',     cut:'2026-12-03', etd:'2026-12-05', eta:'2026-12-10'},
-  {lane:'MY',car:'WHL',  vsl:'WAN HAI 322',      voy:'S064',      cut:'2026-11-26', etd:'2026-11-29', eta:'2026-12-04'},
-  {lane:'MY',car:'WHL',  vsl:'WAN HAI 369',      voy:'W039',      cut:'2026-11-26', etd:'2026-11-28', eta:'2026-12-04'},
-  {lane:'SG',car:'WHL',  vsl:'WAN HAI 322',      voy:'S064',      cut:'2026-11-26', etd:'2026-11-29', eta:'2026-12-04'},
-  {lane:'SG',car:'OOCL', vsl:'FUTURE',           voy:'060S',      cut:'2026-11-28', etd:'2026-11-30', eta:'2026-12-04'},
-  {lane:'SG',car:'EMC',  vsl:'ITAL USODIMARE',   voy:'192W',      cut:'2026-11-29', etd:'2026-12-01', eta:'2026-12-06'},
+  {lane:'MY',car:'COSCO',vsl:'IBN AL ABBAR',     voy:'383S',      cut:'2026-12-09', etd:'2026-12-10', eta:'2026-12-16'},
+  {lane:'MY',car:'MSC',  vsl:'MSC SHANVI III',   voy:'HB648A',    cut:'2026-12-01', etd:'2026-12-10', eta:'2026-12-16', warn:true, note:'大船或延迟至 12/12，以船东更新为准', noteEn:'Vessel may delay to 12/12, subject to carrier update'},
+  {lane:'MY',car:'MSC',  vsl:'MSC LANA IV',      voy:'HB649A',    cut:'2026-12-13', etd:'2026-12-15', eta:'2026-12-21'},
+  {lane:'MY',car:'TSL',  vsl:'TS BANGKOK',       voy:'2623S',     cut:'2026-12-07', etd:'2026-12-09', eta:'2026-12-14'},
+  {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S571',      cut:'2026-12-10', etd:'2026-12-13', eta:'2026-12-18'},
+  {lane:'MY',car:'WHL',  vsl:'WAN HAI 363',      voy:'S041',      cut:'2026-12-03', etd:'2026-12-05', eta:'2026-12-10'},
+  {lane:'MY',car:'WHL',  vsl:'WAN HAI 722',      voy:'W028',      cut:'2026-12-05', etd:'2026-12-07', eta:'2026-12-12'},
+  {lane:'MY',car:'WHL',  vsl:'WAN HAI 362',      voy:'W037',      cut:'2026-12-05', etd:'2026-12-08', eta:'2026-12-14'},
+  /* 南沙 → 新加坡 */
+  {lane:'SG',car:'WHL',  vsl:'WAN HAI 363',      voy:'S041',      cut:'2026-12-03', etd:'2026-12-05', eta:'2026-12-09'},
+  {lane:'SG',car:'OOCL', vsl:'FUTURE',           voy:'060S',      cut:'2026-12-05', etd:'2026-12-07', eta:'2026-12-11'},
+  {lane:'SG',car:'EMC',  vsl:'BENYAPAR BHUM',    voy:'002W',      cut:'2026-12-08', etd:'2026-12-10', eta:'2026-12-15'},
+  {lane:'SG',car:'WHL',  vsl:'WAN HAI 367',      voy:'S037',      cut:'2026-12-10', etd:'2026-12-13', eta:'2026-12-17'},
+  /* 南沙 → 马尼拉北（菲律宾）· 待更新 */
   {lane:'PH',car:'SITC', vsl:'SITC SHANGDE',     voy:'2630S',     cut:'2026-11-25', etd:'2026-11-26', eta:'2026-11-28'},
   {lane:'PH',car:'WHL',  vsl:'WAN HAI 311',      voy:'S265',      cut:'2026-11-26', etd:'2026-11-28', eta:'2026-12-01'},
   {lane:'PH',car:'TSL',  vsl:'TS KWANGYANG',     voy:'2622S',     cut:'2026-11-27', etd:'2026-11-28', eta:'2026-12-02'},
@@ -4721,7 +4725,8 @@ function renderShip(){
       else if(d===0){ st='<span class="st-ok">'+t.todayCut+'</span>'; }
       else { st='<span class="st-ok">'+t.open+'<b>'+d+'</b>'+t.dLeft+'</span>'; }
       html+='<div class="ship-row'+(off?' off':'')+'">'
-        +'<div class="sr-main"><span class="sr-car">'+r.car+'</span><span class="sr-vsl">'+r.vsl+'</span><span class="sr-voy">'+r.voy+'</span></div>'
+        +'<div class="sr-main"><span class="sr-car">'+r.car+'</span><span class="sr-vsl">'+r.vsl+'</span><span class="sr-voy">'+r.voy+'</span>'
+        +(r.note?'<div class="sr-note">'+(lg==='en'?(r.noteEn||r.note):r.note)+'</div>':'')+'</div>'
         +'<div class="sr-dates">'+t.cutL+' <b>'+shipFmt(r.cut)+'</b>　'+t.etdL+' <b>'+(r.etd?shipFmt(r.etd):t.tbc)+'</b></div>'
         +'<div class="sr-eta"><small>'+t.etaL+'</small><b>'+shipFmt(r.eta)+'</b></div>'
         +'<div class="sr-st">'+st+'</div></div>';
