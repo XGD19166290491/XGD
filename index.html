@@ -1460,7 +1460,7 @@ function renderRefs(){
 function doTrack(){
   var raw = document.getElementById('trackNo').value.trim();
   var nos = raw.split(/[\s,，、;；]+/).filter(function(s){ return !!s; });
-  var url = 'https://xgdwls.com/';
+  var url = 'http://47.76.203.230:40003/';
   if(nos.length){ url += '?no=' + encodeURIComponent(nos.join(',')); }
   var w = window.open(url, '_blank');
   if(!w){ location.href = url; }
