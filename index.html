@@ -2550,10 +2550,23 @@ function calc(){
     kg = wkg;
   }
 
-  var ywFee = (curHub === 'yw' && ch.yiwu) ? fmt(ch.yiwu * calcQty) : 0;
-  var total = fmt(base + sur.total + ywFee);
   var addrTxt0 = (document.getElementById('fAddr').value || '').trim();
   var dz0 = detectZip(addrTxt0) || {zip:'', c:''};
+  /* 马来西马海运：东海岸 +80/CBM；免税岛/高原 +2/kg（自提免收派送附加） */
+  if(curC === 'MY' && ch.type === 'sea' && /^MY-S[1-4]$/.test(ch.id) && dz0.c === 'MY' && dz0.zip && deliveryMode !== 'self'){
+    var mz = myDeliveryZone(dz0.zip);
+    if(mz === 'east'){
+      var eFee = fmt(80 * billCbm);
+      sur.total += eFee;
+      sur.list.push({t:'东海岸派送费', d:'邮编 ' + dz0.zip + ' 属东海岸，+80 元/方 × ' + fmt(billCbm) + ' 方', fee:eFee});
+    } else if(mz === 'highland'){
+      var hFee = fmt(2 * actual);
+      sur.total += hFee;
+      sur.list.push({t:'免税岛/高原派送费', d:'邮编 ' + dz0.zip + ' 属免税岛/高原，+2 元/kg × ' + fmt(actual) + ' kg（按实重）', fee:hFee});
+    }
+  }
+  var ywFee = (curHub === 'yw' && ch.yiwu) ? fmt(ch.yiwu * calcQty) : 0;
+  var total = fmt(base + sur.total + ywFee);
   var routeMs = routeCheck(ch, dz0, addrTxt0);
   routeMs = routeMs.concat(regionMs(ch, dz0, addrTxt0));
   routeMs = routeMs.concat(channelLimitMs(ch, {totalN: totalN, cbm: cbm, packs: packs}));
@@ -3005,6 +3018,22 @@ function myRegion(zip){
   if(p2>=93 && p2<=98) return 'sarawak';                        // 砂拉越（东马）
   if(p2>=0 && p2<=86) return 'outer';                           // 西马外省
   return 'unknown';
+}
+/* 马来西马派送分区（依据价格表邮编参考）：东海岸 +80/CBM；免税岛/免税区/高原 +2/kg */
+var MY_EAST_RANGES = [[15000,18500],[20000,24300],[25000,28800],[1000,2800]];
+var MY_EAST_SINGLE = [49000];
+var MY_HIGHLAND_ZIPS = ['07000','13600','39000','39100','39010','39200','69000','81600','75350'];
+function myDeliveryZone(zip){
+  if(!zip) return null;
+  var z = String(zip).replace(/\s/g,'');
+  if(MY_HIGHLAND_ZIPS.indexOf(z) >= 0) return 'highland';
+  var n = parseInt(z,10);
+  if(isNaN(n)) return null;
+  if(MY_EAST_SINGLE.indexOf(n) >= 0) return 'east';
+  for(var i=0;i<MY_EAST_RANGES.length;i++){
+    if(n >= MY_EAST_RANGES[i][0] && n <= MY_EAST_RANGES[i][1]) return 'east';
+  }
+  return null;
 }
 function parseAddr(){
   var addr = document.getElementById('fAddr').value.trim();
@@ -3617,6 +3646,7 @@ function ruleText(ch){
     if(x.l) out.push('单边≤' + x.l + 'cm');
     if(x.fee) out.push('超限 +' + x.fee + ' 元/票（整票一次）');
   }
+  if(/^MY-S[1-4]$/.test(ch.id)) out.push('东海岸邮编 +80 元/方；免税岛/高原邮编 +2 元/kg');
   return out;
 }
 function renderPrice(){
@@ -4178,6 +4208,8 @@ function enSurName(t){
   if(/超重/.test(s2)) return 'Overweight';
   if(/偏远|远方/.test(s2)) return 'Remote area';
   if(/叉车/.test(s2)) return 'Forklift';
+  if(/东海岸/.test(s2)) return 'East Coast delivery';
+  if(/高原|免税岛/.test(s2)) return 'Highland / duty-free island';
   if(/预约|派送费/.test(s2)) return 'Booking / delivery';
   if(/提货/.test(s2)) return 'Pickup';
   return 'Surcharge';
