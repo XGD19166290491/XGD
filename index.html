@@ -2532,7 +2532,7 @@ function phDelivery(bs, dz, mode){
   }
   var pr = PH_DELIV[z];
   out.fee = pr[0] + (cw-1)*pr[1];
-  out.detail = '邮编 ' + zip + ' 属 ' + PH_ZONE_NAME[z] + '｜派送计费重 ' + cw + 'kg＝首重' + pr[0] + '＋续重' + pr[1] + '×' + (cw-1) + 'kg';
+  out.detail = '邮编 ' + zip + ' 属 ' + PH_ZONE_NAME[z] + '｜派送计费重 ' + cw + 'kg（体积÷3500 与实重取大、不分泡）＝首重' + pr[0] + '＋续重' + pr[1] + '×' + (cw-1) + 'kg';
   return out;
 }
 
