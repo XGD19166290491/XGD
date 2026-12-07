@@ -3258,6 +3258,7 @@ function calcCbmOnly(){
       curC = this.getAttribute('data-c');
       curCh = PRICE[curC].channels[0];
       renderChannels();
+      if(typeof window._lv2UpdCh === 'function') window._lv2UpdCh();
       renderRefs();
       try{ if(document.getElementById('fKg') && document.getElementById('fKg').value) kgQuote(); }catch(e){}
       document.getElementById('result').className = 'result';
