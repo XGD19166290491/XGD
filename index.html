@@ -2917,13 +2917,15 @@ function calc(){
   }
   var ywFee = (curHub === 'yw' && ch.yiwu) ? fmt(ch.yiwu * calcQty) : 0;
   var total = fmt(base + sur.total + ywFee);
-  var routeMs = routeCheck(ch, dz0, addrTxt0);
-  routeMs = routeMs.concat(regionMs(ch, dz0, addrTxt0));
-  routeMs = routeMs.concat(channelLimitMs(ch, {totalN: totalN, cbm: cbm, packs: packs, kg: (typeof kg === 'number' ? kg : 0)}));
+  var routeMs = [];
+  /* 国家不一致优先：地址属于别的国家时，不再按本国派送 / 邮编规则继续判，直接拦截 */
   if(dz0.c && dz0.c !== curC){
     routeMs.push('收货地址识别为「' + countryNameOf(dz0.c) + '」，当前选的是「' + PRICE[curC].name + '」，国家不一致，请切换国家或核对地址');
-  } else if(addrTxt0 && !dz0.c){
-    routeMs.push('收货地址没识别到国家 / 邮编，无法核对渠道是否匹配，请补邮编或找客服确认');
+  } else {
+    routeMs = routeCheck(ch, dz0, addrTxt0);
+    routeMs = routeMs.concat(regionMs(ch, dz0, addrTxt0));
+    routeMs = routeMs.concat(channelLimitMs(ch, {totalN: totalN, cbm: cbm, packs: packs, kg: (typeof kg === 'number' ? kg : 0)}));
+    if(addrTxt0 && !dz0.c) routeMs.push('收货地址没识别到国家 / 邮编，无法核对渠道是否匹配，请补邮编或找客服确认');
   }
   var goodsMs = goodsCheck(goodsOfBatches());
   if(goodsMs) routeMs.push(goodsMs);
