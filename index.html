@@ -659,7 +659,7 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;align-items:center">
         <button class="btn btn-parse" id="btnAddr" style="flex:0 0 auto">识别</button>
-        <span style="font-size:12px;color:#6b7a8d">支持邮编：马来西亚 5 位 / 新加坡 6 位 / 菲律宾 4 位</span>
+        <span style="font-size:12px;color:#6b7a8d">邮编按当前所选国家识别：马来西亚 5 位 / 新加坡 6 位 / 菲律宾 4 位 / 泰国 5 位</span>
       </div>
       <div id="addrResult" style="display:none;margin-top:10px;background:#fff;border-radius:8px;padding:10px 12px;font-size:14px;line-height:1.9"></div>
     </div>
@@ -1116,7 +1116,7 @@ var pack = 'carton';
 
 /* ===== 中英切换 ===== */
 var LANG = 'zh';
-var I18N = {"XGD EXPRESS · 东南亚双清包税专线": "XGD EXPRESS · SE Asia DDP Express","东南亚专线运费速算器": "SE Asia Express Rate Calculator","新港大东南亚专线运费速算器": "SINKUNGDA SE Asia Express Rate Calculator","新港大国际物流 · 东南亚专线": "SINKUNGDA LOGISTICS · SE Asia Express","马来西亚（西马 + 东马）· 新加坡 · 菲律宾 · 泰国，空运 / 陆运 / 海派 / 整柜全渠道报价。客户发来的消息直接粘贴，自动填尺寸重量，一并算出计费重量、超长超重附加费与总运费。": "Malaysia (West + East) · Singapore · Philippines · Thailand — air / truck / sea / FCL rates for every channel. Paste a customer message and dimensions, weight, chargeable weight and oversize / overweight surcharges are calculated automatically.","马来空运低至18.5元/kg": "Malaysia air from 18.5 CNY/kg","泰国陆运4-6天": "Thailand truck 4-6 days","泰国海运680元/方起": "Thailand sea from 680 CNY/CBM","马来海派550元/方起": "Malaysia sea from 550 CNY/CBM","菲律宾包税专线": "Philippines DDP express","新加坡空运2-5天": "Singapore air 2-5 days","选择国家": "Select country","选择渠道（含敏感/特货）": "Select channel (incl. sensitive / special cargo)","录入货物（可多批）": "Enter cargo (multiple batches)","马来西亚": "Malaysia","新加坡": "Singapore","菲律宾": "Philippines","＋ 新增一批货物": "+ Add a batch","清空重填": "Clear & refill","全部合并测算": "Combine all and calculate","计算结果": "Result","计算结果为估算参考，最终以我司客服确认为准。": "Estimate only — final price confirmed by our staff.","预估应付总额": "Estimated total","货物批数 / 件数": "Batches / pieces","计费重量 / 方数": "Chargeable weight / CBM","体积重合计（泡重）": "Total volumetric weight","实重合计": "Total actual weight","基础运费": "Base freight","义乌仓提货费": "Yiwu pickup fee","计费说明": "Charging basis","包税方式": "DDP / tax","派送范围": "Delivery area","已确认附加费": "Confirmed surcharges","待确认费用": "To be confirmed","参考时效": "Transit time","生成报价图 / 转发": "Quote image / forward","复制文字报价": "Copy quote text","保存本次报价": "Save this quote","复制报价链接": "Copy quote link","English 报价图": "English quote image","English 报价": "English quote","无": "None","单询": "On request","到港 / 到仓自提": "Self-pickup at port / warehouse","送货上门": "Door delivery","双清包税": "DDP (duty & tax included)","派送方式": "Delivery method","合计": "Total","总方数（CBM）": "Total volume (CBM)","方数直算（海运快捷 · 与下方尺寸录入互不影响）": "Direct CBM calc (sea freight shortcut · independent of the dimension inputs below)","地址 / 邮编识别（判断能不能发 · 有无额外派送费）": "Address / postcode check (serviceability & extra delivery fee)","客户名称（选填，会打印在报价单上）": "Customer name (optional, printed on the quote)","收货地址（自动识别邮编）": "Delivery address (postcode auto-detected)","支持邮编：马来西亚 5 位 / 新加坡 6 位 / 菲律宾 4 位 / 泰国 5 位": "Postcodes: Malaysia 5 / Singapore 6 / Philippines 4 / Thailand 5 digits","识别": "Parse","重新识别": "Parse again","客户发来的消息、Excel 复制的内容、聊天记录，直接粘进来": "Paste the customer message, spreadsheet rows or chat log directly","智能识别（粘贴客户消息 / 上传表格，自动填货物和地址）": "Smart parse (paste a customer message / upload a sheet to auto-fill cargo and address)","选择 Excel / CSV 文件": "Choose Excel / CSV file","导入预览 · 核对后再填入": "Import preview · verify before filling","确认填入": "Confirm & fill","毫米已换算成厘米，包装方式已按表里的写法识别；不要的行取消勾选。": "Millimetres converted to cm; packaging read from the rate table. Uncheck rows you do not need.","交货仓（决定是否收义乌仓费）": "Drop-off warehouse (determines Yiwu fee)","深圳福永仓 · 不收义乌费": "Shenzhen Fuyong · no Yiwu fee","深圳龙华仓 · 不收义乌费": "Shenzhen Longhua · no Yiwu fee","广州白云仓 · 不收义乌费": "Guangzhou Baiyun · no Yiwu fee","义乌仓 · 按渠道加收义乌仓费": "Yiwu warehouse · Yiwu fee applies by channel","计费方式（空运）": "Charging basis (air)","全泡（取较大者）": "Full volumetric (take the greater)","分半泡（实重+泡重）÷2": "Half volumetric: (actual + volumetric) / 2","实重计费": "Actual weight billing","要正式报价单？留个微信，我把带价格的报价图发你": "Need a formal quote? Leave your WeChat / phone and I will send the priced quote image","拿到正式报价": "Get formal quote","填好点按钮，会自动生成一条消息，粘贴发我就行 · 电话微信 19166290491": "Tap the button to generate a message, then paste and send it to me · Tel/WeChat 19166290491","这是别人发你的报价：数据已自动填入，可直接看结果，也能改重量尺寸重算。": "This quote was shared with you: data is pre-filled — read the result, or edit weight / dimensions and recalculate.","生成报价图 / 转发报价": "Quote image / forward","长按图片保存 / 转发到微信给客户": "Long-press to save / forward to WeChat","电脑端可右键图片另存为": "Right-click the image to save on desktop","关 闭": "Close","取消": "Cancel","知道了": "Got it","展开": "Expand","扫码加微信报价：": "Scan WeChat to get a quote:","报价记录（存在本机，最多 40 条；点「载入」恢复当时的货物重新算）": "Quote history (this device, max 40; load one to recalculate)","导出报价记录（备份 JSON）": "Export quote history (JSON)","导入备份恢复": "Import backup","导出客户线索（本机记录）": "Export leads (this device)","价格与规则总表": "Rate & rule reference","价格与规则总表仅对管理员开放": "Rate & rule reference — admin only","管理员改价": "Admin repricing","管理员验证": "Admin verification","请输入密码后查看和修改价格": "Enter the password to view and edit rates","解锁查看": "Unlock","价格生效日": "Effective date","保存改价（存本机）": "Save changes (this device)","恢复原价": "Restore rates","导出价格表 JSON": "Export rate table (JSON)","生成新网站 index.html": "Generate updated index.html","仅内部": "Internal only","内部利润核算": "Internal profit","内部模块：需管理员密码登录后使用（成本数据只在本机填、本机看，不会写进页面文件）": "Internal module: unlock with the admin password (cost data stays on this device and is never written into the page)","成本和利润只在这台电脑上显示，不会出现在报价单、复制文字或报价图片里": "Cost and profit are shown on this device only — never in the quote, copied text or quote image","所有人可查看 / 搜索 / 导出全站价格与规则；改价需管理员密码，每次保存二次确认并自动记录价格版本（时间 · 生效日 · 改了几处）": "Everyone can view / search / export rates and rules; repricing needs the admin password, a confirmation each save and an automatic audit record (time · effective date · changes)","改价流程：解锁 → 改数字 → 保存改价（二次确认 + 自动记一条版本，先存本机试算）→ 确认无误后点「生成新网站」，用下载的 index.html 覆盖线上文件即可。线上文件不变，客户看到的价格也不会变。": "How to reprice: unlock → edit numbers → save (confirm + version record kept on this device) → generate a new index.html and replace the online file. The live file stays untouched until you do.","粘贴后自动识别，先核对、点「确认填入」再算入。尺寸支持 50*40*35 / 50×40×35 / 长50宽40高35 / 1.2×0.8×0.6m（mm、cm、米混写都认）；件数与重量支持「3件」「共25箱」「每箱12kg」「共36kg」；Excel 复制来的表格、聊天里夹着寒暄的整段话也能挑出来。": "Auto-parsed after pasting — check it, click Confirm, then it counts. Dimensions accept 50*40*35 / 50×40×35 / L50 W40 H35 / 1.2×0.8×0.6m (mm, cm and m can mix); pieces and weight accept 3 pcs / 25 cartons / 12kg each / 36kg total; spreadsheet rows and chats with small talk are handled too.","包裹查询（输入单号看轨迹）": "Track shipment (enter the tracking number)","查询轨迹": "Track","结果在新窗口打开 · 手机端若提示网站不安全，点继续访问即可": "Opens in a new window · if your phone says the site is unsafe, tap Continue","官网：xgdexpress.com": "Website: xgdexpress.com","业务对接（微信同号）": "Sales / WeChat","业务对接（微信同号）：": "Sales / WeChat:","深圳市新港大货运代理有限公司 · Shenzhen SINKUNGDA Freight Forwarder Co., Ltd": "Shenzhen SINKUNGDA Freight Forwarder Co., Ltd","深圳仓：宝安区福永街道兴围社区兴华路21号锦文物流园": "Shenzhen: Jinwen Logistics Park, No.21 Xinghua Rd, Xingwei, Fuyong, Baoan","龙华仓：龙华清湖社区清翠路50号宏泰佑工业园B2栋": "Longhua: Bldg B2, Hongtaiyou Industrial Park, No.50 Qingcui Rd, Qinghu, Longhua","广州仓：白云区均禾街道罗岗白莲南街36号": "Guangzhou: No.36 Bailian South St, Luogang, Junhe, Baiyun","义乌仓：义乌市后宅街道起航路11号": "Yiwu: No.11 Qihang Rd, Houzhai, Yiwu","四国全渠道参考价格（2026年11月22号执行）": "All-channel reference rates (effective 2026-11-22)","马来 / 新加坡 / 菲律宾 / 印尼 / 越南 / 泰国 / 巴西 双清包税到门专线 · 海运拼箱 · 整柜": "Malaysia / Singapore / Philippines / Indonesia / Vietnam / Thailand / Brazil DDP door-to-door · LCL · FCL","元": "CNY","只知道重量？输 KG 直接出空运价": "Only have the weight? Enter KG for air rates","单件重量": "Weight per piece","件数": "Pieces","算价": "Calculate","空运/小包按实重精算；海运按 500kg/方 估算，实价以尺寸方数为准": "Air / parcel billed on actual weight; sea estimated at 500kg per CBM — final price by measured CBM","复制全部": "Copy all","如 12": "e.g. 12","该国家当前没有可按重量出价的渠道。": "No channel in this country can be priced by weight alone",
+var I18N = {"XGD EXPRESS · 东南亚双清包税专线": "XGD EXPRESS · SE Asia DDP Express","东南亚专线运费速算器": "SE Asia Express Rate Calculator","新港大东南亚专线运费速算器": "SINKUNGDA SE Asia Express Rate Calculator","新港大国际物流 · 东南亚专线": "SINKUNGDA LOGISTICS · SE Asia Express","马来西亚（西马 + 东马）· 新加坡 · 菲律宾 · 泰国，空运 / 陆运 / 海派 / 整柜全渠道报价。客户发来的消息直接粘贴，自动填尺寸重量，一并算出计费重量、超长超重附加费与总运费。": "Malaysia (West + East) · Singapore · Philippines · Thailand — air / truck / sea / FCL rates for every channel. Paste a customer message and dimensions, weight, chargeable weight and oversize / overweight surcharges are calculated automatically.","马来空运低至18.5元/kg": "Malaysia air from 18.5 CNY/kg","泰国陆运4-6天": "Thailand truck 4-6 days","泰国海运680元/方起": "Thailand sea from 680 CNY/CBM","马来海派550元/方起": "Malaysia sea from 550 CNY/CBM","菲律宾包税专线": "Philippines DDP express","新加坡空运2-5天": "Singapore air 2-5 days","选择国家": "Select country","选择渠道（含敏感/特货）": "Select channel (incl. sensitive / special cargo)","录入货物（可多批）": "Enter cargo (multiple batches)","马来西亚": "Malaysia","新加坡": "Singapore","菲律宾": "Philippines","＋ 新增一批货物": "+ Add a batch","清空重填": "Clear & refill","全部合并测算": "Combine all and calculate","计算结果": "Result","计算结果为估算参考，最终以我司客服确认为准。": "Estimate only — final price confirmed by our staff.","预估应付总额": "Estimated total","货物批数 / 件数": "Batches / pieces","计费重量 / 方数": "Chargeable weight / CBM","体积重合计（泡重）": "Total volumetric weight","实重合计": "Total actual weight","基础运费": "Base freight","义乌仓提货费": "Yiwu pickup fee","计费说明": "Charging basis","包税方式": "DDP / tax","派送范围": "Delivery area","已确认附加费": "Confirmed surcharges","待确认费用": "To be confirmed","参考时效": "Transit time","生成报价图 / 转发": "Quote image / forward","复制文字报价": "Copy quote text","保存本次报价": "Save this quote","复制报价链接": "Copy quote link","English 报价图": "English quote image","English 报价": "English quote","无": "None","单询": "On request","到港 / 到仓自提": "Self-pickup at port / warehouse","送货上门": "Door delivery","双清包税": "DDP (duty & tax included)","派送方式": "Delivery method","合计": "Total","总方数（CBM）": "Total volume (CBM)","方数直算（海运快捷 · 与下方尺寸录入互不影响）": "Direct CBM calc (sea freight shortcut · independent of the dimension inputs below)","地址 / 邮编识别（判断能不能发 · 有无额外派送费）": "Address / postcode check (serviceability & extra delivery fee)","客户名称（选填，会打印在报价单上）": "Customer name (optional, printed on the quote)","收货地址（自动识别邮编）": "Delivery address (postcode auto-detected)","邮编按当前所选国家识别：马来西亚 5 位 / 新加坡 6 位 / 菲律宾 4 位 / 泰国 5 位": "Postcode is read against the selected country: Malaysia 5 / Singapore 6 / Philippines 4 / Thailand 5 digits","识别": "Parse","重新识别": "Parse again","客户发来的消息、Excel 复制的内容、聊天记录，直接粘进来": "Paste the customer message, spreadsheet rows or chat log directly","智能识别（粘贴客户消息 / 上传表格，自动填货物和地址）": "Smart parse (paste a customer message / upload a sheet to auto-fill cargo and address)","选择 Excel / CSV 文件": "Choose Excel / CSV file","导入预览 · 核对后再填入": "Import preview · verify before filling","确认填入": "Confirm & fill","毫米已换算成厘米，包装方式已按表里的写法识别；不要的行取消勾选。": "Millimetres converted to cm; packaging read from the rate table. Uncheck rows you do not need.","交货仓（决定是否收义乌仓费）": "Drop-off warehouse (determines Yiwu fee)","深圳福永仓 · 不收义乌费": "Shenzhen Fuyong · no Yiwu fee","深圳龙华仓 · 不收义乌费": "Shenzhen Longhua · no Yiwu fee","广州白云仓 · 不收义乌费": "Guangzhou Baiyun · no Yiwu fee","义乌仓 · 按渠道加收义乌仓费": "Yiwu warehouse · Yiwu fee applies by channel","计费方式（空运）": "Charging basis (air)","全泡（取较大者）": "Full volumetric (take the greater)","分半泡（实重+泡重）÷2": "Half volumetric: (actual + volumetric) / 2","实重计费": "Actual weight billing","要正式报价单？留个微信，我把带价格的报价图发你": "Need a formal quote? Leave your WeChat / phone and I will send the priced quote image","拿到正式报价": "Get formal quote","填好点按钮，会自动生成一条消息，粘贴发我就行 · 电话微信 19166290491": "Tap the button to generate a message, then paste and send it to me · Tel/WeChat 19166290491","这是别人发你的报价：数据已自动填入，可直接看结果，也能改重量尺寸重算。": "This quote was shared with you: data is pre-filled — read the result, or edit weight / dimensions and recalculate.","生成报价图 / 转发报价": "Quote image / forward","长按图片保存 / 转发到微信给客户": "Long-press to save / forward to WeChat","电脑端可右键图片另存为": "Right-click the image to save on desktop","关 闭": "Close","取消": "Cancel","知道了": "Got it","展开": "Expand","扫码加微信报价：": "Scan WeChat to get a quote:","报价记录（存在本机，最多 40 条；点「载入」恢复当时的货物重新算）": "Quote history (this device, max 40; load one to recalculate)","导出报价记录（备份 JSON）": "Export quote history (JSON)","导入备份恢复": "Import backup","导出客户线索（本机记录）": "Export leads (this device)","价格与规则总表": "Rate & rule reference","价格与规则总表仅对管理员开放": "Rate & rule reference — admin only","管理员改价": "Admin repricing","管理员验证": "Admin verification","请输入密码后查看和修改价格": "Enter the password to view and edit rates","解锁查看": "Unlock","价格生效日": "Effective date","保存改价（存本机）": "Save changes (this device)","恢复原价": "Restore rates","导出价格表 JSON": "Export rate table (JSON)","生成新网站 index.html": "Generate updated index.html","仅内部": "Internal only","内部利润核算": "Internal profit","内部模块：需管理员密码登录后使用（成本数据只在本机填、本机看，不会写进页面文件）": "Internal module: unlock with the admin password (cost data stays on this device and is never written into the page)","成本和利润只在这台电脑上显示，不会出现在报价单、复制文字或报价图片里": "Cost and profit are shown on this device only — never in the quote, copied text or quote image","所有人可查看 / 搜索 / 导出全站价格与规则；改价需管理员密码，每次保存二次确认并自动记录价格版本（时间 · 生效日 · 改了几处）": "Everyone can view / search / export rates and rules; repricing needs the admin password, a confirmation each save and an automatic audit record (time · effective date · changes)","改价流程：解锁 → 改数字 → 保存改价（二次确认 + 自动记一条版本，先存本机试算）→ 确认无误后点「生成新网站」，用下载的 index.html 覆盖线上文件即可。线上文件不变，客户看到的价格也不会变。": "How to reprice: unlock → edit numbers → save (confirm + version record kept on this device) → generate a new index.html and replace the online file. The live file stays untouched until you do.","粘贴后自动识别，先核对、点「确认填入」再算入。尺寸支持 50*40*35 / 50×40×35 / 长50宽40高35 / 1.2×0.8×0.6m（mm、cm、米混写都认）；件数与重量支持「3件」「共25箱」「每箱12kg」「共36kg」；Excel 复制来的表格、聊天里夹着寒暄的整段话也能挑出来。": "Auto-parsed after pasting — check it, click Confirm, then it counts. Dimensions accept 50*40*35 / 50×40×35 / L50 W40 H35 / 1.2×0.8×0.6m (mm, cm and m can mix); pieces and weight accept 3 pcs / 25 cartons / 12kg each / 36kg total; spreadsheet rows and chats with small talk are handled too.","包裹查询（输入单号看轨迹）": "Track shipment (enter the tracking number)","查询轨迹": "Track","结果在新窗口打开 · 手机端若提示网站不安全，点继续访问即可": "Opens in a new window · if your phone says the site is unsafe, tap Continue","官网：xgdexpress.com": "Website: xgdexpress.com","业务对接（微信同号）": "Sales / WeChat","业务对接（微信同号）：": "Sales / WeChat:","深圳市新港大货运代理有限公司 · Shenzhen SINKUNGDA Freight Forwarder Co., Ltd": "Shenzhen SINKUNGDA Freight Forwarder Co., Ltd","深圳仓：宝安区福永街道兴围社区兴华路21号锦文物流园": "Shenzhen: Jinwen Logistics Park, No.21 Xinghua Rd, Xingwei, Fuyong, Baoan","龙华仓：龙华清湖社区清翠路50号宏泰佑工业园B2栋": "Longhua: Bldg B2, Hongtaiyou Industrial Park, No.50 Qingcui Rd, Qinghu, Longhua","广州仓：白云区均禾街道罗岗白莲南街36号": "Guangzhou: No.36 Bailian South St, Luogang, Junhe, Baiyun","义乌仓：义乌市后宅街道起航路11号": "Yiwu: No.11 Qihang Rd, Houzhai, Yiwu","四国全渠道参考价格（2026年11月22号执行）": "All-channel reference rates (effective 2026-11-22)","马来 / 新加坡 / 菲律宾 / 印尼 / 越南 / 泰国 / 巴西 双清包税到门专线 · 海运拼箱 · 整柜": "Malaysia / Singapore / Philippines / Indonesia / Vietnam / Thailand / Brazil DDP door-to-door · LCL · FCL","元": "CNY","只知道重量？输 KG 直接出空运价": "Only have the weight? Enter KG for air rates","单件重量": "Weight per piece","件数": "Pieces","算价": "Calculate","空运/小包按实重精算；海运按 500kg/方 估算，实价以尺寸方数为准": "Air / parcel billed on actual weight; sea estimated at 500kg per CBM — final price by measured CBM","复制全部": "Copy all","如 12": "e.g. 12","该国家当前没有可按重量出价的渠道。": "No channel in this country can be priced by weight alone",
 "总重": "Total",
 "每件": "Each",
 "如 240": "e.g. 240",
@@ -2098,7 +2098,7 @@ function chPending(ch, zip, addrTxt, country){
 }
 
 /* ===== 校验：批次完整性 / 渠道限制 / 国家与区域 ===== */
-function countryNameOf(c){ return ({MY:'马来西亚', SG:'新加坡', PH:'菲律宾', ID:'印尼'})[c] || '未识别'; }
+function countryNameOf(c){ return ({MY:'马来西亚', SG:'新加坡', PH:'菲律宾', TH:'泰国', ID:'印尼'})[c] || '未识别'; }
 function regionCN(r){ return ({core:'吉隆坡 / 雪兰莪核心区', outer:'西马外省', sabah:'沙巴', sarawak:'砂拉越', unknown:'未知邮区'})[r] || '未知邮区'; }
 
 /* 只要某批开始填了，就必须填全；不完整的批次不允许被忽略 */
@@ -2704,7 +2704,7 @@ function calc(){
   var ch = curCh;
   /* 地址邮编提前取：海运派送区判定要用 */
   var addrTxt0 = (document.getElementById('fAddr').value || '').trim();
-  var dz0 = detectZip(addrTxt0) || {zip:'', c:''};
+  var dz0 = detectZip(addrTxt0, curC) || {zip:'', c:''};
 
   var totalN = 0;
   var volW = 0, actual = 0, cbm = 0;
@@ -3045,7 +3045,7 @@ function calc(){
   }
   document.getElementById('rNote').textContent = note;
   var addrTxt = (document.getElementById('fAddr').value || '').trim();
-  var dz = detectZip(addrTxt) || {zip:'', c:''};
+  var dz = detectZip(addrTxt, curC) || {zip:'', c:''};
   var zipHtml = dz.zip ? dz.zip : ('<b class="warn">' + (LANG === 'en' ? 'Not filled' : '未填') + '</b>');
   var pends = chPending(ch, dz.zip, addrTxt, dz.c).concat(sur.pending || []);
   var rpEl = document.getElementById('rPending');
@@ -3336,44 +3336,45 @@ function calcCbmOnly(){
 })();
 
 /* ===== 地址 / 邮编识别 ===== */
-function detectZip(addr){
-  if(/印尼|印度尼西亚|indonesia|jakarta|雅加达|surabaya|泗水/i.test(addr)) return {zip:'', c:'ID'};
-  if(/泰国|thailand|bangkok|曼谷|chiang\s*mai|清迈|phuket|普吉|pattaya|芭提雅|chonburi|春武里|rayong|罗勇|khon\s*kaen|孔敬|hat\s*yai|合艾|nonthaburi|暖武里|samut|北榄|pathum|巴吞|ubon|乌汶|surat|素叻|nakhon|那空|phitsanulok|彭世洛|mae\s*hong\s*son|夜丰颂|chiang\s*rai|清莱|mae\s*sai|美塞|kanchanaburi|北碧|krabi|甲米|samui|苏梅|ayutthaya|大城|lopburi|华富里|hua\s*hin|华欣|trat|达叻|buriram|武里南|sisaket|四色菊|surin|素林|phrae|帕府|nan|难府|uttaradit|程逸|sukhothai|素可泰|tak|来兴|kamphaeng|甘烹碧|nakhon\s*sawan|北榄坡|chainat|猜纳|sing\s*buri|信武里|ang\s*thong|红统|suphan|素攀|chachoengsao|北柳|prachin|巴真|sa\s*kaeo|沙缴|chanthaburi|尖竹汶|phetchaburi|佛丕|prachuap|巴蜀|chumphon|春蓬|ranong|拉廊|phang\s*nga|攀牙|trang|董里|satun|沙敦|pattani|北大年|yala|也拉|narathiwat|陶公|songkhla|宋卡|phatthalung|博他仑|nakhon\s*si|洛坤|kalasin|加拉信|roi\s*et|黎逸|maha\s*sarakham|玛哈沙拉堪|yasothon|益梭通|amnat|安纳乍能|bueng\s*kan|汶干|nong\s*khai|廊开|nong\s*bua|廊磨|loei|黎府|phayao|帕尧|lamphun|南奔|lampang|南邦|mae\s*chan|美占/i.test(addr)){
-    var t5 = (addr.match(/\b\d{5}\b/g) || [])[0];
-    return {zip: t5 || '', c:'TH'};
+/* 国家强特征词：只认「当前渠道国家」为主，别国命中 → 判别国并提示切换（马来 / 泰国都是 5 位邮编，不能靠位数猜） */
+var CC_STRONG = {
+  TH: /泰国|thailand|bangkok|曼谷|chiang\s*mai|清迈|phuket|普吉|pattaya|芭提雅|hat\s*yai|合艾|nonthaburi|暖武里|chonburi|春武里|rayong|罗勇|khon\s*kaen|孔敬|krabi|甲米府|samui|苏梅|ayutthaya|大城|hua\s*hin|华欣|chiang\s*rai|清莱|mae\s*hong\s*son|夜丰颂|lampang|南邦|lamphun|南奔|phitsanulok|彭世洛|ubon|乌汶|surat\s*thani|素叻|samut|pathum|nakhon|那空|北榄|巴吞|lopburi|华富里|suphan|素攀|phetchaburi|佛丕|prachuap|巴蜀|chumphon|春蓬|ranong|拉廊|phang\s*nga|攀牙|trang|董里|satun|沙敦|pattani|北大年|yala|也拉|narathiwat|陶公|songkhla|宋卡|phatthalung|博他仑|kalasin|加拉信|roi\s*et|黎逸|maha\s*sarakham|玛哈沙拉堪|yasothon|益梭通|amnatcharoen|bueng\s*kan|nong\s*khai|廊开|nong\s*bua|loei|黎府|phayao|帕尧|phrae|帕府|uttaradit|程逸|sukhothai|素可泰|kamphaeng|甘烹碧|chainat|猜纳|sing\s*buri|信武里|ang\s*thong|红统|chachoengsao|北柳|prachin|巴真|sa\s*kaeo|沙缴|chanthaburi|尖竹汶|trat|达叻|buriram|武里南|sisaket|四色菊|surin|素林|chaiyaphum|猜也奔|mukdahan|sakon|色军|udon\s*thani|乌隆|lat\s*krabang|bang\s*na|bangna|chatuchak|恰图恰|din\s*daeng|sathorn|是隆|silom|sukhumvit|素坤逸|huai\s*khwang|huay\s*kwang|汇权|ladprao|lat\s*phrao|拉抛|ratchada|拉差达|bang\s*sue|bang\s*khen|don\s*mueang|廊曼|thon\s*buri|吞武里|pom\s*prap|samphanthawong|pathum\s*wan|暹罗|asok|ekkamai|on\s*nut|phra\s*khanong|rama\s*9|min\s*buri|nong\s*chok|khlong\s*sam\s*wa|sai\s*mai|taling\s*chan|bang\s*khae|phasi\s*charoen|bang\s*bon|nong\s*khaem|bueng\s*kum|khlong\s*san|watthana|khlong\s*toei|khlong\s*tei/i,
+  MY: /马来西亚|malaysia|kuala\s*lumpur|吉隆坡|selangor|雪兰莪|penang|槟城|johor|柔佛|klang|巴生|ipoh|怡保|kuching|古晋|kota\s*kinabalu|亚庇|melaka|马六甲|negeri\s*sembilan|森美兰|perak|kedah|吉打|pahang|彭亨|kelantan|吉兰丹|terengganu|登嘉楼|sarawak|砂拉越|sabah|沙巴|subang|shah\s*alam|puchong|cheras|petaling|damansara|sunway|ampang|kajang|seremban|芙蓉|kuantan|关丹|kota\s*bharu|哥打巴鲁|alor\s*setar|亚罗士打|miri|美里|sandakan|山打根|sibu|诗巫|bintulu|民都鲁|batu\s*pahat|muar|麻坡|kulai|skudai|taiping|太平/i,
+  SG: /新加坡|singapore|jurong|裕廊|woodlands|兀兰|tampines|淡滨尼|bedok|勿洛|sengkang|盛港|hougang|后港/i,
+  PH: /菲律宾|philippines|manila|马尼拉|cebu|宿务|davao|达沃|makati|马卡蒂|quezon|奎松|laguna|拉古纳|cavite|甲米地|bulacan|布拉干|batangas|八打雁|iloilo|伊洛伊洛|pampanga|邦板牙|taguig|pasig|paranaque|paranaque|las\s*pinas|muntinlupa|valenzuela|malabon|navotas|mandaluyong|marikina|caloocan|antipolo|bacoor|dasmarinas|dasmarinas|imus|santa\s*rosa|binan|binan|cainta|baguio|碧瑶|bacolod|巴科洛德|cagayan|zamboanga|general\s*santos/i,
+  ID: /印尼|印度尼西亚|indonesia|jakarta|雅加达|surabaya|泗水|bandung|万隆/i
+};
+var CC_ZIP_LEN = {MY:5, TH:5, SG:6, PH:4, ID:5};
+/* 按指定位数取邮编，跳过重量 / 件数 / 尺寸这类数字 */
+function pickZipLen(addr, len){
+  if(!len) return '';
+  var a = String(addr == null ? '' : addr);
+  var all = a.match(/\b\d{4,7}\b/g) || [];
+  for(var i = 0; i < all.length; i++){
+    var d = all[i];
+    if(d.length !== len) continue;
+    var idx = a.indexOf(d);
+    var pre = a.slice(Math.max(0, idx - 12), idx);
+    if(/(重量|毛重|体积|件数|货值|单价|运费|价格|总重|尺寸|长|宽|高)\s*[:：]?\s*$|\d+\s*(kg|公斤|pcs|件|箱|cm|mm|m|方)\s*$/i.test(pre)) continue;
+    return d;
   }
-  if(typeof curC !== 'undefined' && curC === 'TH'){
-    var tz5 = (addr.match(/\b\d{5}\b/g) || [])[0];
-    if(tz5) return {zip: tz5, c:'TH'};
+  return '';
+}
+/* preferC = 当前渠道所属国家；只按这个国家识别邮编。别国地名出现时才判别国（用于「国家不一致」提示） */
+function detectZip(addr, preferC){
+  var a = String(addr == null ? '' : addr);
+  var pc = (preferC === undefined) ? ((typeof curC !== 'undefined' && curC) ? curC : 'MY') : preferC;
+  if(pc && CC_STRONG[pc] && CC_STRONG[pc].test(a)) return {zip: pickZipLen(a, CC_ZIP_LEN[pc]), c: pc};
+  var order = ['ID', 'TH', 'PH', 'SG', 'MY'];
+  for(var i = 0; i < order.length; i++){
+    var c = order[i];
+    if(c === pc) continue;
+    if(CC_STRONG[c] && CC_STRONG[c].test(a)) return {zip: pickZipLen(a, CC_ZIP_LEN[c]), c: c};
   }
-  var all = addr.match(/\b\d{4,6}\b/g) || [];
-  function pick(len){
-    for(var i = 0; i < all.length; i++){
-      var d = all[i];
-      if(d.length !== len) continue;
-      var idx = addr.indexOf(d);
-      var pre = addr.slice(Math.max(0, idx - 8), idx);
-      if(/(重量|毛重|体积|件数|货值|单价|运费|价格|总重|尺寸|长|宽|高)\s*[:：]?\s*$/i.test(pre)) continue;
-      if(/\d\s*(kg|KG|公斤)\s*$/i.test(pre)) continue;
-      return d;
-    }
-    return null;
+  if(pc && CC_ZIP_LEN[pc]){
+    var z = pickZipLen(a, CC_ZIP_LEN[pc]);
+    if(z) return {zip: z, c: pc};
   }
-  var z6 = pick(6); if(z6) return {zip:z6, c:'SG'};
-  var z5 = pick(5); if(z5) return {zip:z5, c:'MY'};
-  var fours = addr.match(/\b\d{4}\b/g) || [];
-  var z4 = null;
-  for(var k = 0; k < fours.length; k++){
-    var ii = addr.indexOf(fours[k]);
-    var pp = addr.slice(Math.max(0, ii - 8), ii);
-    if(/(重量|毛重|体积|件数|货值|单价|运费|价格|总重|尺寸|长|宽|高)\s*[:：]?\s*$/i.test(pp)) continue;
-    if(/\d\s*(kg|KG|公斤)\s*$/i.test(pp)) continue;
-    z4 = fours[k];
-  }
-  if(z4) return {zip:z4, c:'PH'};
-  if(/philippines|菲律宾|manila|马尼拉|cebu|宿务|davao|达沃|makati|quezon|taguig|pasig|caloocan|laguna|cavite|batangas/i.test(addr)) return {zip:'', c:'PH'};
-  if(/singapore|新加坡|jurong|woodlands|tampines|bedok|sengkang|hougang/i.test(addr)) return {zip:'', c:'SG'};
-  if(/malaysia|马来西亚|selangor|klang|johor|penang|sabah|sarawak|kedah|perak|melaka|negeri|kuala\s*lumpur|shah\s*alam|subang|puchong|cheras|ipoh|kuching|kota\s*kinabalu/i.test(addr)) return {zip:'', c:'MY'};
   return null;
 }
 function myRegion(zip){
@@ -3404,21 +3405,42 @@ function parseAddr(){
   var addr = document.getElementById('fAddr').value.trim();
   var out = document.getElementById('addrResult');
   if(!addr){ out.style.display='block'; out.innerHTML='<div class="warn">请输入收货地址，再点识别。</div>'; return; }
-  var d = detectZip(addr);
+  var d = detectZip(addr, curC);
   if(!d){
     out.style.display='block';
-    out.innerHTML='<div class="warn">未识别到邮编：请确认地址中包含邮编（马来 5 位 / 新加坡 6 位 / 菲律宾 4 位）。</div>';
+    out.innerHTML='<div class="warn">未识别到邮编：当前国家是「' + countryNameOf(curC) + '」，请确认地址里含该国邮编（马来 5 位 / 新加坡 6 位 / 菲律宾 4 位 / 泰国 5 位）。</div>';
     return;
   }
-  var h = '', cls = 'ok';
-  if(d.c === 'SG'){
+  var h = '', cls = 'ok', ahead = '';
+  if(d.c && d.c !== curC){
+    ahead = '<div style="color:#c0392b;font-weight:700;margin-bottom:6px">该地址识别为「' + countryNameOf(d.c) + '」，当前选的是「' + countryNameOf(curC) + '」渠道 —— 国家不一致，请先切到 ' + countryNameOf(d.c) + ' 再算。</div>';
+  }
+  if(d.c === 'TH'){
+    var tz = d.zip ? thZone(d.zip) : '';
+    if(!d.zip){
+      cls = 'warn';
+      h = '<b>泰国</b>：地址里没有 5 位邮编，判不了曼谷市区 / 曼谷以外，请补邮编。';
+    } else if(tz === 'bkk'){
+      h = '<b>泰国（曼谷市区）· ' + d.zip + '</b>：可发，曼谷 26 个邮编包派送。<br>空运快递 TH-1~4（5-12 天）、海运 TH-S1~4（680-950 元/方，12-15 天）、陆运拼柜 TH-5~8（4-6 天）。';
+      if(thIsFar(d.zip)) h += '<br>该邮编同时在超偏远清单内：+40 元/件。';
+    } else if(tz === 'ring'){
+      h = '<b>泰国（曼谷及周边 · 1-2 开头）· ' + d.zip + '</b>：可发。<br>派送费另计：10kg 内首重 15 + 续重 4 元/kg，11kg 起 4 元/kg 阶梯。';
+      if(thIsFar(d.zip)) h += '<br>属超偏远地区：另 +40 元/件。';
+    } else if(tz === 'up'){
+      h = '<b>泰国（曼谷以外 · 3-9 开头）· ' + d.zip + '</b>：可发。<br>派送费另计：10kg 内首重 16 + 续重 5 元/kg，11kg 起 5 元/kg、71kg 起 4 元/kg。';
+      if(thIsFar(d.zip)) h += '<br>属超偏远地区：另 +40 元/件。';
+    } else {
+      cls = 'warn';
+      h = '<b>泰国 · ' + d.zip + '</b>：邮编以 8/9 开头，派送费需单独咨询 19166290491（本站只报运费）。';
+    }
+  } else if(d.c === 'SG'){
     h = '<b>新加坡 · ' + (d.zip || '未含邮编') + '</b>：可发，走 SG 渠道。<br>海运 SG-S1 含派送、不包税，货值超 400 新币 GST 9% 另计；小包 / 空运按渠道规则。';
   } else if(d.c === 'ID'){
-    h = '<b>印尼</b>：本站只走马来 / 新加坡 / 菲律宾三条线，印尼要单独询价，打 19166290491。';
+    h = '<b>印尼</b>：本站只走马来 / 新加坡 / 菲律宾 / 泰国四条线，印尼要单独询价，打 19166290491。';
     cls = 'warn';
   } else if(d.c === 'PH'){
     h = '<b>菲律宾 · ' + (d.zip || '未含邮编') + '</b>：可发，走 PH 渠道。<br>PH-S1 马尼拉市区包派送；宿务 / 达沃走 PH-S6/S7 单询。';
-  } else {
+  } else if(d.c === 'MY'){
     var r = myRegion(d.zip);
     if(r === 'core'){
       h = '<b>马来西亚（西马 · 吉隆坡/雪兰莪核心区）· ' + (d.zip || '未含邮编') + '</b>：可发。<br>建议 MY-S1 海运（自营派送，<b>无额外派送费</b>）或 MY-A 空运；义乌交货 +60/方。';
@@ -3432,9 +3454,12 @@ function parseAddr(){
       cls = 'warn';
       h = '<b>马来西亚 · ' + (d.zip || '未含邮编') + '</b>：邮编段未能自动归类，请联系客服 19166290491 确认派送范围。';
     }
+  } else {
+    cls = 'warn';
+    h = '<b>' + countryNameOf(d.c) + '</b>：该地址暂无对应渠道说明，请联系客服 19166290491。';
   }
   out.style.display = 'block';
-  out.innerHTML = '<div class="' + cls + '">' + h + '</div><div style="font-size:12px;color:#6b7a8d;margin-top:6px">识别结果仅供参考，最终以客服确认的派送范围为准。</div>';
+  out.innerHTML = ahead + '<div class="' + cls + '">' + h + '</div><div style="font-size:12px;color:#6b7a8d;margin-top:6px">识别结果仅供参考，最终以客服确认的派送范围为准。</div>';
 }
 document.getElementById('btnAddr').onclick = parseAddr;
 document.getElementById('fAddr').onkeydown = function(e){ if(e.key === 'Enter') parseAddr(); };
@@ -3635,14 +3660,16 @@ var _smartPending = null;
 function escHtml(s){
   return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
-function smartCountryText(c){ return ({MY:'马来西亚', SG:'新加坡', PH:'菲律宾'})[c] || '未识别'; }
+function smartCountryText(c){ return ({MY:'马来西亚', SG:'新加坡', PH:'菲律宾', TH:'泰国'})[c] || '未识别'; }
 function renderSmartPreview(rows, addrLine, how, msg){
   var box = document.getElementById('smartResult');
-  var info = addrLine ? (detectZip(addrLine) || {zip:'', c:''}) : {zip:'', c:''};
+  var info = addrLine ? (detectZip(addrLine, typeof curC !== 'undefined' ? curC : null) || {zip:'', c:''}) : {zip:'', c:''};
   var h = '';
   if(msg.length) h += '<div class="sp-msg">' + msg.join('<br>') + '</div>';
   h += '<div class="sp-h">识别结果：请逐项核对，确认后再填入</div>';
-  h += '<div class="sp-meta">来源 ' + how + '　｜　国家 ' + smartCountryText(info.c) + '　｜　邮编 ' + (info.zip || '未识别') + '</div>';
+  var ccWarn = (info.c && typeof curC !== 'undefined' && curC && info.c !== curC)
+    ? '　｜　<span style="color:#c0392b">当前选的是' + countryNameOf(curC) + '渠道，请切到 ' + smartCountryText(info.c) + ' 再算</span>' : '';
+  h += '<div class="sp-meta">来源 ' + how + '　｜　国家 ' + smartCountryText(info.c) + '　｜　邮编 ' + (info.zip || '未识别') + ccWarn + '</div>';
   rows.forEach(function(r, i){
     h += '<div class="sp-item"><div class="sp-dim">' + fmt0(r[0]) + ' × ' + fmt0(r[1]) + ' × ' + fmt0(r[2]) + ' cm' +
       (r[5] && r[5] !== '纸箱' ? '<span class="sp-pk">' + r[5] + '</span>' : '') + '</div>' +
