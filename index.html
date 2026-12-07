@@ -3059,12 +3059,12 @@ function calc(){
   if(_nEn){
     document.getElementById('rCheck').innerHTML = 'Input check: ' + batches.length + ' batch / ' + totalN + ' pcs' +
       '　|　actual ' + fmt(actual) + ' kg' +
-      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric')) + ')') +
+      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + (ch.noHalf ? 'max of actual / volumetric' : (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric'))) + ')') +
       '　|　postcode ' + zipHtml + (dz.zip ? '' : ' (affects remote check)');
   } else {
     document.getElementById('rCheck').innerHTML = '录入口径核对：件数 ' + batches.length + ' 批 / ' + totalN + ' 件' +
       '　｜　实重 ' + fmt(actual) + ' kg' +
-      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重')) + '）') +
+      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + (ch.noHalf ? '不分泡' : (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重'))) + '）') +
       '　｜　邮编 ' + zipHtml + (dz.zip ? '' : '（影响偏远判断）');
   }
   /* 报价图/转发数据快照 */
