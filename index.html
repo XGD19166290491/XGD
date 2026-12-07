@@ -705,6 +705,7 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
           <option value="full">全泡（取较大者）</option>
           <option value="actual">实重计费</option>
         </select>
+        <div style="font-size:11px;color:#8a8f98;margin-top:6px;line-height:1.5">泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计</div>
       </div>
       <div class="field"><label>交货仓（决定是否收义乌仓费）</label>
         <select id="fHub">
@@ -1279,7 +1280,7 @@ var I18N_RULES4 = ([["^马来西亚 ·", "Malaysia ·"], ["^新加坡 ·", "Sing
 I18N_RULES = I18N_RULES4.concat(I18N_RULES);
 /* ===== 语言切换 v3 ===== */
 Object.keys({"载入": "Load", "复制": "Copy", "删除": "Delete", "已接受": "Accepted", "待确认": "Pending", "空运普货": "Air General", "空运敏感": "Air Sensitive", "空运敏感货": "Air Sensitive", "空运特货": "Air Special", "空运特敏": "Air Special Sensitive", "海运普货": "Sea General", "海运敏感": "Sea Sensitive", "海运特货": "Sea Special", "海运一般贸易": "Sea General Trade", "海运特快小包": "Sea Express Parcel", "海运手机/平板": "Sea Phones / Tablets", "海运特货（医疗/液体/大机器）": "Sea Special (medical / liquid / machinery)", "普货经济快线": "Economy General Air", "西马普货": "West Malaysia General Air", "西马敏货": "West Malaysia Sensitive Air", "西马敏感": "West Malaysia Sensitive", "西马特货": "West Malaysia Special", "东马市区普货": "East Malaysia Metro General", "东马市区敏感": "East Malaysia Metro Sensitive", "东马偏远普货": "East Malaysia Remote General", "东马偏远敏感": "East Malaysia Remote Sensitive", "吉隆坡/雪兰莪": "Kuala Lumpur / Selangor", "吉隆坡/雪兰莪敏感": "Kuala Lumpur / Selangor Sensitive", "外省/外坡": "Other states", "外省/外坡敏感": "Other states Sensitive", "整柜到港/到门": "FCL to port / door", "西马海运小包包税": "West Malaysia Sea Parcel DDP", "东马古晋普货": "East Malaysia Kuching General", "东马古晋敏感": "East Malaysia Kuching Sensitive", "东马沙巴普货": "East Malaysia Sabah General", "东马沙巴敏感": "East Malaysia Sabah Sensitive", "宿务/达沃普货": "Cebu / Davao General", "宿务/达沃敏感": "Cebu / Davao Sensitive", "西马空运": "West Malaysia air", "西马海运": "West Malaysia sea", "西马海运小包": "West Malaysia sea parcel", "西马整柜": "West Malaysia FCL", "报价记录": "Quote history", "价格与规则": "Rate & rule", "全部": "All"}).forEach(function(k){ I18N[k] = {"载入": "Load", "复制": "Copy", "删除": "Delete", "已接受": "Accepted", "待确认": "Pending", "空运普货": "Air General", "空运敏感": "Air Sensitive", "空运敏感货": "Air Sensitive", "空运特货": "Air Special", "空运特敏": "Air Special Sensitive", "海运普货": "Sea General", "海运敏感": "Sea Sensitive", "海运特货": "Sea Special", "海运一般贸易": "Sea General Trade", "海运特快小包": "Sea Express Parcel", "海运手机/平板": "Sea Phones / Tablets", "海运特货（医疗/液体/大机器）": "Sea Special (medical / liquid / machinery)", "普货经济快线": "Economy General Air", "西马普货": "West Malaysia General Air", "西马敏货": "West Malaysia Sensitive Air", "西马敏感": "West Malaysia Sensitive", "西马特货": "West Malaysia Special", "东马市区普货": "East Malaysia Metro General", "东马市区敏感": "East Malaysia Metro Sensitive", "东马偏远普货": "East Malaysia Remote General", "东马偏远敏感": "East Malaysia Remote Sensitive", "吉隆坡/雪兰莪": "Kuala Lumpur / Selangor", "吉隆坡/雪兰莪敏感": "Kuala Lumpur / Selangor Sensitive", "外省/外坡": "Other states", "外省/外坡敏感": "Other states Sensitive", "整柜到港/到门": "FCL to port / door", "西马海运小包包税": "West Malaysia Sea Parcel DDP", "东马古晋普货": "East Malaysia Kuching General", "东马古晋敏感": "East Malaysia Kuching Sensitive", "东马沙巴普货": "East Malaysia Sabah General", "东马沙巴敏感": "East Malaysia Sabah Sensitive", "宿务/达沃普货": "Cebu / Davao General", "宿务/达沃敏感": "Cebu / Davao Sensitive", "西马空运": "West Malaysia air", "西马海运": "West Malaysia sea", "西马海运小包": "West Malaysia sea parcel", "西马整柜": "West Malaysia FCL", "报价记录": "Quote history", "价格与规则": "Rate & rule", "全部": "All"}[k]; });
-I18N_RULES = ([["首重 (\\d+) 元 [+] 续重 (\\d+) 元/kg", "first $1 CNY + then $2 CNY/kg"], ["首重 (\\d+) 元 [+] 续重 (\\d+) CNY/kg", "first $1 CNY + then $2 CNY/kg"], ["首重 (\\d+) 元 [+] 续重 (\\d+) 元/CBM", "first $1 CNY + then $2 CNY/CBM"], ["首重 (\\d+) 元 [+] 续重 (\\d+) CNY/CBM", "first $1 CNY + then $2 CNY/CBM"], ["除6000不分泡", "volume /6000, max of actual/volumetric"], ["(\\d+) 批", "$1 batch"], ["(\\d+)-(\\d+)天", "$1-$2 days"], ["约(\\d+)天", "approx $1 days"], ["(\\d+)天", "$1 days"], ["(\\d+) 项", "$1 items"], [" 项", " items"], ["分半泡", "half volumetric"], ["全泡", "full volumetric"], ["实重计费", "actual weight billing"], ["不接木箱木架航空箱", "no wooden crate / frame / air case"], ["木箱木架航空箱", "wooden crate / frame / air case"], ["木箱木架", "wooden crate / frame"], ["单价档：", "rate tier: "], [" 档", " tier"], ["÷", "/"], ["×", "x"], ["双清包税到门", "DDP door-to-door"], ["双清包税 DDP", "DDP (duty & tax included)"], ["双清包税", "DDP"], ["除6000分半泡", "volume /6000, half-volumetric"], ["义乌\\+0.6/kg", "Yiwu +0.6 CNY/kg"], ["仅限4、5、6开头邮编", "postcodes starting 4/5/6"], ["可接一般贸易报关件", "general trade customs clearance accepted"], ["单件超68kg或尺寸超120*80*80cm加收150元/件", "over 68kg/pc or 120x80x80cm adds 150 CNY/pc"], ["（超长超重可叠加）", "(oversize / overweight may stack)"], ["马尼拉外单件实重≤30kg、单边≤150cm、三边和≤300cm（超限另请车派送，实报实销，或自提）", "outside Metro Manila: max 30kg actual per pc, single side 150cm, L+W+H 300cm (over limit: dedicated truck at cost, or self-pickup)"], ["｜货类：", " | Cargo: "], ["货类：", "Cargo: "], ["需客服确认本渠道是否接 / 是否加价", "confirm with staff whether this channel accepts it / surcharge applies"], ["以上为估算价", "Estimate only"], ["最终以客服确认", "final price confirmed by staff"], ["，最终以我司客服确认为准。", " — final price confirmed by our staff."], ["未走义乌仓 · 若改义乌交货 ", "Not via Yiwu · Yiwu drop-off adds "], ["未走义乌仓（若义乌交货 +", "Not via Yiwu (Yiwu drop-off adds "], ["未走义乌仓（若义乌交货另加 ", "Not via Yiwu (drop-off adds "], ["（若义乌交货另加 ", " (drop-off adds "], ["未走义乌仓", "Not via Yiwu"], ["若改义乌交货", "Yiwu drop-off adds"], ["录入口径核对：", "Input check: "], [" 件，", " pcs, "], [" 件 ", " pcs "], ["计费 ", "chargeable "], ["（分半泡）", "(half volumetric)"], ["（实重）", "(actual weight)"], ["元$", "CNY"], ["元", " CNY"]]).map(function(r){ return [new RegExp(r[0], 'g'), r[1]]; }).concat(I18N_RULES);
+I18N_RULES = ([["泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计", "Volumetric weight = L×W×H÷6000; if actual and volumetric differ by 10 kg or less, bill on actual weight"], ["首重 (\\d+) 元 [+] 续重 (\\d+) 元/kg", "first $1 CNY + then $2 CNY/kg"], ["首重 (\\d+) 元 [+] 续重 (\\d+) CNY/kg", "first $1 CNY + then $2 CNY/kg"], ["首重 (\\d+) 元 [+] 续重 (\\d+) 元/CBM", "first $1 CNY + then $2 CNY/CBM"], ["首重 (\\d+) 元 [+] 续重 (\\d+) CNY/CBM", "first $1 CNY + then $2 CNY/CBM"], ["除6000不分泡", "volume /6000, max of actual/volumetric"], ["(\\d+) 批", "$1 batch"], ["(\\d+)-(\\d+)天", "$1-$2 days"], ["约(\\d+)天", "approx $1 days"], ["(\\d+)天", "$1 days"], ["(\\d+) 项", "$1 items"], [" 项", " items"], ["分半泡", "half volumetric"], ["全泡", "full volumetric"], ["实重计费", "actual weight billing"], ["不接木箱木架航空箱", "no wooden crate / frame / air case"], ["木箱木架航空箱", "wooden crate / frame / air case"], ["木箱木架", "wooden crate / frame"], ["单价档：", "rate tier: "], [" 档", " tier"], ["÷", "/"], ["×", "x"], ["双清包税到门", "DDP door-to-door"], ["双清包税 DDP", "DDP (duty & tax included)"], ["双清包税", "DDP"], ["除6000分半泡", "volume /6000, half-volumetric"], ["义乌\\+0.6/kg", "Yiwu +0.6 CNY/kg"], ["仅限4、5、6开头邮编", "postcodes starting 4/5/6"], ["可接一般贸易报关件", "general trade customs clearance accepted"], ["单件超68kg或尺寸超120*80*80cm加收150元/件", "over 68kg/pc or 120x80x80cm adds 150 CNY/pc"], ["（超长超重可叠加）", "(oversize / overweight may stack)"], ["马尼拉外单件实重≤30kg、单边≤150cm、三边和≤300cm（超限另请车派送，实报实销，或自提）", "outside Metro Manila: max 30kg actual per pc, single side 150cm, L+W+H 300cm (over limit: dedicated truck at cost, or self-pickup)"], ["｜货类：", " | Cargo: "], ["货类：", "Cargo: "], ["需客服确认本渠道是否接 / 是否加价", "confirm with staff whether this channel accepts it / surcharge applies"], ["以上为估算价", "Estimate only"], ["最终以客服确认", "final price confirmed by staff"], ["，最终以我司客服确认为准。", " — final price confirmed by our staff."], ["未走义乌仓 · 若改义乌交货 ", "Not via Yiwu · Yiwu drop-off adds "], ["未走义乌仓（若义乌交货 +", "Not via Yiwu (Yiwu drop-off adds "], ["未走义乌仓（若义乌交货另加 ", "Not via Yiwu (drop-off adds "], ["（若义乌交货另加 ", " (drop-off adds "], ["未走义乌仓", "Not via Yiwu"], ["若改义乌交货", "Yiwu drop-off adds"], ["录入口径核对：", "Input check: "], [" 件，", " pcs, "], [" 件 ", " pcs "], ["计费 ", "chargeable "], ["（分半泡）", "(half volumetric)"], ["（实重）", "(actual weight)"], ["元$", "CNY"], ["元", " CNY"]]).map(function(r){ return [new RegExp(r[0], 'g'), r[1]]; }).concat(I18N_RULES);
 var I18N_TAG = {"4/5/6邮编": "postcodes 4/5/6"};
 Object.keys(I18N_TAG).forEach(function(k){ I18N[k] = I18N_TAG[k]; });
 var CAT_EN = {"普货": "General cargo", "敏感": "Sensitive", "特货": "Special cargo", "普/敏": "General / sensitive", "特敏": "Special sensitive", "报关": "Customs cleared", "整柜": "FCL"};
@@ -2730,33 +2731,40 @@ function calc(){
   else if(ch.type === 'air'){
     var charge;
     var forced = ch.fixedActual;
-    if(ch.free && actual <= 10 && Math.abs(volW - actual) <= 10){
-      charge = actual;
-      rateText = '免泡按实重计费（实重≤10kg且材积与实重差≤10kg）';
+    var diffW = Math.abs(volW - actual);
+    if(ch.noHalf){
+      charge = Math.max(actual, volW);
+      rateText = '不分泡（除6000，泡重/实重取大）';
     } else if(forced || mode === 'actual'){
       charge = actual;
       rateText = '按实重计费（' + (forced ? '本渠道不分泡' : '手动选择') + '）';
+    } else if(diffW <= 10){
+      charge = actual;
+      rateText = '免泡按实重（实重' + fmt(actual) + ' 与泡重' + fmt(volW) + ' 相差 ' + fmt(diffW) + 'kg，10kg 内免泡）';
+    } else if(mode === 'actual'){
+      charge = actual;
+      rateText = '按实重计费（' + (forced ? '本渠道不分泡' : '手动选择') + '）';
     } else if(mode === 'half'){
-      charge = (actual + volW)/2;
-      rateText = '分半泡（实重' + fmt(actual) + ' + 泡重' + fmt(volW) + '）÷2';
+      var hv = (actual + volW)/2;
+      charge = Math.max(hv, actual);
+      rateText = '分半泡（实重' + fmt(actual) + ' + 泡重' + fmt(volW) + '）÷2' + (hv < actual ? '，低于实重按实重' : '');
     } else {
       charge = Math.max(actual, volW);
       rateText = '全泡（泡重/实重取大）';
     }
-    if(ch.noHalf){ charge = Math.max(actual, volW); rateText = '不分泡（除6000，泡重/实重取大）'; }
     var kg = Math.ceil(charge);
     base = tierPrice(ch.tiers, kg) || 0;
     qFreightOnly = base;
     if(ch.addPerPcs) base += ch.addPerPcs * totalN;
     var kgW = 0;
     if(pack === 'wood' && ch.woodAdd){
-      var chgW = (ch.free && actual <= 10 && Math.abs(volW - actual) <= 10) ? actW : ((forced || mode === 'actual') ? actW : (mode === 'half' ? (actW + volWW)/2 : Math.max(actW, volWW)));
+      var chgW = (!ch.noHalf && (diffW <= 10 || forced || mode === 'actual')) ? actW : ((forced || mode === 'actual') ? actW : (mode === 'half' ? Math.max((actW + volWW)/2, actW) : Math.max(actW, volWW)));
       kgW = Math.min(kg, Math.max(1, Math.ceil(chgW)));
       base += ch.woodAdd * kgW;
       rateText += '，木箱木架+' + ch.woodAdd + '元/kg×' + kgW + 'kg（只算木箱部分，纸箱 ' + Math.max(0, kg - kgW) + 'kg 不加）';
     }
     billText = kg + ' kg（计费重）';
-    qBillMode = ch.noHalf ? '不分泡' : ((ch.free && actual <= 10 && Math.abs(volW - actual) <= 10) ? '免泡按实重' : ((forced || mode === 'actual') ? '按实重' : (mode === 'half' ? '分半泡' : '全泡取大')));
+    qBillMode = ch.noHalf ? '不分泡' : ((forced || mode === 'actual') ? '按实重' : (diffW <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : '全泡取大')));
     qUnitTxt = airUnitText(ch, kg);
     if(ch.addPerPcs) qFreightExtra.push('台数附加 ' + ch.addPerPcs + ' 元/台 × ' + totalN + ' 台 = ' + money(ch.addPerPcs * totalN) + ' 元');
     if(pack === 'wood' && ch.woodAdd) qFreightExtra.push('木箱附加 ' + ch.woodAdd + ' 元/kg × ' + kgW + ' kg（仅木箱部分） = ' + money(ch.woodAdd * kgW) + ' 元');
@@ -3059,12 +3067,12 @@ function calc(){
   if(_nEn){
     document.getElementById('rCheck').innerHTML = 'Input check: ' + batches.length + ' batch / ' + totalN + ' pcs' +
       '　|　actual ' + fmt(actual) + ' kg' +
-      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + (ch.noHalf ? 'max of actual / volumetric' : (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric'))) + ')') +
+      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + (ch.noHalf ? 'max of actual / volumetric' : (Math.abs(volW - actual) <= 10 ? 'actual weight (volumetric diff <= 10kg)' : (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric'))) ) + ')') +
       '　|　postcode ' + zipHtml + (dz.zip ? '' : ' (affects remote check)');
   } else {
     document.getElementById('rCheck').innerHTML = '录入口径核对：件数 ' + batches.length + ' 批 / ' + totalN + ' 件' +
       '　｜　实重 ' + fmt(actual) + ' kg' +
-      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + (ch.noHalf ? '不分泡' : (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重'))) + '）') +
+      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + (ch.noHalf ? '不分泡' : (Math.abs(volW - actual) <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重'))) ) + '）') +
       '　｜　邮编 ' + zipHtml + (dz.zip ? '' : '（影响偏远判断）');
   }
   /* 报价图/转发数据快照 */
