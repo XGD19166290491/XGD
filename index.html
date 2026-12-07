@@ -1036,7 +1036,7 @@ var PRICE = {
       { id:'PH-S1', name:'海运普货', grp:'海运', cat:'普货', type:'sea', eta:'12-15天', tag:'马尼拉市区包派送', yiwu:60,
         price:700, minCbm:0.5, stepCbm:0.1, delMin:{maxCbm:1, fee:100, label:'马尼拉省内派送费'},
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
-        note:'普货700/方·0.5方起、0.1方进位·义乌+60/方·无电磁无牌小家电/衣帽/箱包/瓷砖/塑料玻璃制品·马尼拉省内1方以下派送100元/票（已计入总价，自提可免）' },
+        note:'普货700/方·0.5方起、0.1方进位·义乌+60/方·无电磁无牌小家电/衣帽/箱包/瓷砖/塑料玻璃制品·海运包派送：马尼拉都会区1000-1800 / Bulacan 3019·3020·3023 / Laguna 4023·4024 / Cavite 4100-4127，1方起包派、不足1方100元/票·收件人卸货' },
       { id:'PH-S2', name:'海运敏感', grp:'海运', cat:'敏感', type:'sea', eta:'12-15天', yiwu:60,
         price:780, minCbm:0.5, stepCbm:0.1,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
@@ -1978,7 +1978,8 @@ function chArea(ch){
   if(id.indexOf('SG-') === 0) return '新加坡全岛派送（不含税）';
   if(id === 'PH-S6' || id === 'PH-S7') return '宿务 / 达沃，单询确认派送';
   if(id.indexOf('PH-A') === 0) return '马尼拉都会区包派送；吕宋 / 米沙鄢 / 棉兰老按收货邮编分区加派送费（首重+续重）；不派送邮编只报运费、派送费需核实';
-  if(id.indexOf('PH-') === 0) return '马尼拉省内派送；宿务、达沃等外省需人工确认';
+  if(id.indexOf('PH-S') === 0) return '海运包派送：马尼拉都会区（邮编 1000-1800）、Bulacan 3019/3020/3023、Laguna 4023/4024、Cavite 4100-4127；1 方起包派送、不足 1 方 100 元/票，收件人卸货；区外与超大件派送费实报实销需核实';
+  if(id.indexOf('PH-') === 0) return '宿务、达沃等外省需人工确认';
   return '派送范围以客服确认为准';
 }
 function chAreaEn(ch){
@@ -1998,8 +1999,9 @@ function chAreaEn(ch){
   if(id === 'SG-S4') return 'Singapore islandwide · max 2 pcs & 0.3 CBM per shipment';
   if(id.indexOf('SG-') === 0) return 'Singapore islandwide (tax excluded)';
   if(id === 'PH-S6' || id === 'PH-S7') return 'Cebu / Davao, delivery on request';
+  if(id.indexOf('PH-S') === 0) return 'Sea delivery included: Metro Manila (postcodes 1000-1800), Bulacan 3019/3020/3023, Laguna 4023/4024, Cavite 4100-4127; included from 1 CBM, under 1 CBM 100 CNY per shipment, consignee unloads; outside area and oversize: delivery at actual cost, to be confirmed';
   if(id.indexOf('PH-A') === 0) return 'Metro Manila delivery included; Luzon / Visayas / Mindanao charged by postcode zone (first kg + additional kg); unserved postcodes: freight only, delivery fee on request';
-  if(id.indexOf('PH-') === 0) return 'Manila metro delivery; Cebu / Davao and provinces on request';
+  if(id.indexOf('PH-') === 0) return 'Cebu / Davao and provinces on request';
   return 'Delivery area confirmed by our staff';
 }
 function goodsCheck(goods){
@@ -2012,7 +2014,9 @@ function routeCheck(ch, dz, addrTxt){
     r.push('该渠道只收 4、5、6 开头邮编，本单是 ' + dz.zip + '，请改 MY-A2 / 海运');
   if(ch.id.indexOf('MYE-') === 0 && ch.id.indexOf('MYE-S') !== 0 && /沙巴|sabah|kota\s*kinabalu|亚庇|山打根|sandakan/i.test(addrTxt))
     r.push('东马空运渠道沙巴不接（含亚庇、山打根）');
-  if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-A1' && ch.id !== 'PH-A2' && ch.id !== 'PH-A3' && ch.id !== 'PH-A4' && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && /cebu|davao|宿务|达沃/i.test(addrTxt))
+  if(/^PH-S[1-5]$/.test(ch.id) && /cebu|davao|宿务|达沃/i.test(addrTxt))
+    r.push('海运 S1-S5 只派马尼拉都会区 / Bulacan / Laguna / Cavite，宿务、达沃请改 PH-S6 / PH-S7 或空运 PH-A2');
+  else if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-A1' && ch.id !== 'PH-A2' && ch.id !== 'PH-A3' && ch.id !== 'PH-A4' && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && /cebu|davao|宿务|达沃/i.test(addrTxt))
     r.push('该渠道只派马尼拉，宿务 / 达沃请改 PH-S6 / PH-S7');
   return r;
 }
@@ -2022,7 +2026,7 @@ function chPending(ch, zip, addrTxt, country){
   if(ch.id.indexOf('SG-') === 0) arr.push(en ? 'GST 9% (charged on value above SGD 400 — customer must declare value)' : 'GST 9%（货值超 400 新币按货值另计，需客户提供货值）');
   if(ch.type === 'fcl' || ch.type === 'quote') arr.push(en ? 'FCL / on-request rate, tax and delivery fee to be confirmed' : '整柜 / 单询价、税费与派送费待业务确认');
   if(ch.id === 'MY-S5' || ch.id === 'MY-S6') arr.push(en ? 'Import tax paid as per customs declaration, amount to be confirmed' : '进口税费按报关单实缴，金额待确认');
-  if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && !/^PH-A/.test(ch.id)){
+  if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && !/^PH-A/.test(ch.id) && !/^PH-S[1-5]$/.test(ch.id)){
     var pz = phZone(addrTxt || '', zip || '');
     if(pz === 'outer') arr.push(en ? 'Address outside Manila (provincial), delivery fee to be confirmed' : '该地址在马尼拉以外（外省），外省派送费待确认');
     else if(pz === 'unknown') arr.push(en ? 'Manila metro not detected — province status to be confirmed (add postcode / full address)' : '地址没识别到马尼拉市区，是否属外省待确认（补邮编或详细地址更准）');
@@ -2459,6 +2463,59 @@ function phDelivery(bs, dz, mode){
   return out;
 }
 
+/* ===== 菲律宾海运包派送区 =====
+   包派送：马尼拉都会区 1000-1800（含 Quezon/Makati/Marikina 1800/Pateros 1620 等）
+          Bulacan 3019 Marilao / 3020 Meycauayan / 3023 San Jose del Monte
+          Laguna 4023 San Pedro / 4024 Binan
+          Cavite 全区 4100-4127
+   规则：1方起包派送；不足1方非超大件派送费100元/票；超大件（单件>250kg、长或宽>2m、高>1.7m）派送费实报实销；均收件人卸货 */
+function phSeaServed(zip){
+  var z = String(zip || '').replace(/\D/g, '');
+  if(z.length !== 4) return false;
+  var n = parseInt(z, 10);
+  if(n >= 1000 && n <= 1800) return true;
+  if(n === 3019 || n === 3020 || n === 3023) return true;
+  if(n === 4023 || n === 4024) return true;
+  if(n >= 4100 && n <= 4127) return true;
+  return false;
+}
+function phSeaDelivery(bs, dz, cbm){
+  var out = {served:false, oversize:false, fee:0, detail:'', pending:''};
+  var zip = (dz && dz.c === 'PH') ? String(dz.zip || '') : '';
+  var z = String(zip).replace(/\D/g, '');
+  if(z.length !== 4){
+    out.pending = '派送费待确认：收货地址缺菲律宾 4 位邮编，无法判定是否在包派送区（包派送：马尼拉都会区 1000-1800、Bulacan 3019/3020/3023、Laguna 4023/4024、Cavite 4100-4127）';
+    return out;
+  }
+  var big = [];
+  bs.forEach(function(b){
+    var pcs = b.N || 1, pw = (b.WT || 0) / pcs;
+    var lg = Math.max(b.L, b.W);
+    if(pw > 250.01) big.push('单件 ' + fmt(pw) + 'kg>250kg');
+    if(lg > 200.5) big.push('长/宽 ' + fmt(lg) + 'cm>2m');
+    if(b.H > 170.5) big.push('高 ' + fmt(b.H) + 'cm>1.7m');
+  });
+  out.served = phSeaServed(z);
+  if(!out.served){
+    out.detail = '邮编 ' + z + ' 不在海运包派送区（包派送：马尼拉都会区 1000-1800、Bulacan 3019/3020/3023、Laguna 4023/4024、Cavite 4100-4127），派送费实报实销';
+    out.pending = '该邮编不在海运包派送区，派送费实报实销、需核实（未计入，仅报运费；可到仓自提）';
+    return out;
+  }
+  if(big.length){
+    out.oversize = true;
+    out.detail = '邮编 ' + z + ' 在包派送区，但' + big.join('、') + '属超大件，派送费实报实销（收件人卸货）';
+    out.pending = '本票属超大件，派送费实报实销、需核实（未计入，仅报运费；收件人卸货）';
+    return out;
+  }
+  if(cbm < 1){
+    out.fee = 100;
+    out.detail = '实际 ' + fmt(cbm) + ' 方，不足 1 方按票收 100 元（收件人卸货）';
+    return out;
+  }
+  out.detail = '邮编 ' + z + ' 在包派送区，' + fmt(cbm) + ' 方已满 1 方，包派送（收件人卸货）';
+  return out;
+}
+
 function calc(){
   var bi = batchIssues();
   if(bi.ms.length){
@@ -2475,6 +2532,9 @@ function calc(){
   pack = packs.length ? 'wood' : 'carton';
   var mode = document.getElementById('fMode').value;
   var ch = curCh;
+  /* 地址邮编提前取：海运派送区判定要用 */
+  var addrTxt0 = (document.getElementById('fAddr').value || '').trim();
+  var dz0 = detectZip(addrTxt0) || {zip:'', c:''};
 
   var totalN = 0;
   var volW = 0, actual = 0, cbm = 0;
@@ -2583,7 +2643,7 @@ function calc(){
         qUnitTxt = unit + ' 元/方' + (pack === 'wood' && ch.wood ? '（木箱木架价）' : '');
       }
     }
-    if(ch.delMin && cbm < ch.delMin.maxCbm){
+    if(ch.delMin && cbm < ch.delMin.maxCbm && !/^PH-S[1-5]$/.test(ch.id)){
       var dFee = ch.delMin.fee;
       if(deliveryMode === 'self'){
         sur.list.push({t:'自提', d:'按原规则免 ' + ch.delMin.label + ' ' + dFee + ' 元/票（实际 ' + fmt(cbm) + ' 方），其他费用不变', fee:0});
@@ -2614,8 +2674,6 @@ function calc(){
     kg = wkg;
   }
 
-  var addrTxt0 = (document.getElementById('fAddr').value || '').trim();
-  var dz0 = detectZip(addrTxt0) || {zip:'', c:''};
   /* 马来西马海运：东海岸 +80/CBM；免税岛/高原 +2/kg（自提免收派送附加） */
   if(curC === 'MY' && ch.type === 'sea' && /^MY-S[1-4]$/.test(ch.id) && dz0.c === 'MY' && dz0.zip && deliveryMode !== 'self'){
     var mz = myDeliveryZone(dz0.zip);
@@ -2644,6 +2702,21 @@ function calc(){
     if(phd.notServed){
       sur.list.push({t:'派送费', d:phd.detail, warn:true});
       (sur.pending = sur.pending || []).push('该邮编不包派送，派送费需核实（未计入，仅报运费）');
+    }
+  }
+  /* 菲律宾海运派送费：包派送区 1 方起免派送、不足 1 方 100 元/票；区外与超大件实报实销 */
+  if(/^PH-S[1-5]$/.test(ch.id) && ch.type === 'sea'){
+    if(deliveryMode === 'self'){
+      sur.list.push({t:'自提', d:'自提不收派送费（包派送区到仓自提同样免收）', fee:0});
+    } else {
+      var psd = phSeaDelivery(batches, dz0, billCbm);
+      if(psd.fee > 0){
+        sur.total += psd.fee;
+        sur.list.push({t:'派送费', d:psd.detail, fee:psd.fee});
+      } else if(psd.served && !psd.oversize){
+        sur.list.push({t:'派送费', d:psd.detail, fee:0});
+      }
+      if(psd.pending){ (sur.pending = sur.pending || []).push(psd.pending); }
     }
   }
   var ywFee = (curHub === 'yw' && ch.yiwu) ? fmt(ch.yiwu * calcQty) : 0;
@@ -4259,6 +4332,8 @@ function enYiwu(y){
   return toEn(t);
 }
 var AREA_EN = [
+  [/^海运包派送：.*$/g,
+   'Sea delivery included: Metro Manila (postcodes 1000-1800), Bulacan 3019/3020/3023, Laguna 4023/4024, Cavite 4100-4127; from 1 CBM included, under 1 CBM 100 CNY per shipment, consignee unloads; outside area and oversize goods: delivery at actual cost, to be confirmed'],
   [/^马尼拉都会区包派送；吕宋 \/ 米沙鄢 \/ 棉兰老按收货邮编分区加派送费（首重\+续重）；不派送邮编只报运费、派送费需核实$/g,
    'Metro Manila delivery included; Luzon / Visayas / Mindanao priced by postcode zone (first kg + each additional kg); unserved postcodes: freight only, delivery fee on request'],
   [/宿务、达沃等外省需人工确认/g, 'Cebu / Davao and provincial areas on request'],
@@ -4641,9 +4716,9 @@ function drawQuote(lang){
     ctx.fillStyle = '#c0392b';
     ctx.font = 'bold 15px ' + fontB;
     ctx.textAlign = 'left';
-    ctx.fillText(en ? 'Surcharge' : '附加费', pad, ty);
-    ctx.textAlign = 'right';
     var sy1 = ty - (vs.length - 1) * 12;
+    ctx.fillText(en ? 'Surcharge' : '附加费', pad, sy1);
+    ctx.textAlign = 'right';
     vs.forEach(function(t, i){ ctx.fillText(t, W - pad, sy1 + i * 24); });
     ty = ty + feeH[fi];
     fi++;
