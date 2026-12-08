@@ -171,7 +171,8 @@ select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:
   </div>
 
   <div class="card">
-    <h2>渠道结论 <small>按档位胜负生成，同一渠道内看趋势</h2>
+    <h2>优劣判定 <small>按渠道给出能不能打的结论，优势渠道排在最上</h2>
+    <div id="verdictTop" style="display:none;margin-bottom:10px"></div>
     <div id="summaryBox" class="empty">还没有对比数据，先去「导入对方表」。</div>
   </div>
 
@@ -995,7 +996,9 @@ function runCompare(){
       });
     });
     var avg = diffs.length ? diffs.reduce(function(s,x){ return s+x.r; },0)/diffs.length : 0;
-    perCh.push({name:t.name, mine:mine.id+' '+mine.name, w:w, l:l, e:e, avg:avg, mode:t.mode});
+    var catMis = !!(t.cat && mine.cat && t.cat !== mine.cat && !(t.cat==='普货' && mine.cat==='普货'));
+    perCh.push({name:t.name, mine:mine.id+' '+mine.name, w:w, l:l, e:e, avg:avg, mode:t.mode,
+                 list:diffs, cat:t.cat, myCat:mine.cat, catMis:catMis});
   });
 
   ST.cmp = rows;
@@ -1011,19 +1014,114 @@ function runCompare(){
 
 function renderSummary(perCh){
   var box = document.getElementById('summaryBox');
-  if(!perCh.length){ box.innerHTML = '<div class="empty">没有可对比的渠道</div>'; return; }
-  box.innerHTML = perCh.map(function(p){
+  var top = document.getElementById('verdictTop');
+  if(!perCh.length){ box.innerHTML = '<div class="empty">没有可对比的渠道</div>'; if(top){top.style.display='none';} return; }
+
+  if(perCh[0] && perCh[0].mode==='sea' && perCh.length >= 10){
+    var g = {};
+    perCh.forEach(function(p){
+      var m = String(p.name).match(/[A-Z]+-(\d+)/);
+      var k = m ? (p.cat + '#' + m[1]) : p.name;
+      if(!g[k]) g[k] = [];
+      g[k].push(p);
+    });
+    var merged = [];
+    Object.keys(g).forEach(function(k){
+      var ps = g[k];
+      if(ps.length < 2){ merged.push(ps[0]); return; }
+      var tot = ps[0].list.length || 1;
+      var allWin = ps.every(function(p){ return p.w >= tot*0.7; });
+      var allLose = ps.every(function(p){ return p.l >= tot*0.7; });
+      var avgs = ps.map(function(p){ return p.avg; });
+      merged.push({
+        name: String(ps[0].name).replace(/【[^】]*】/,'') + '（' + ps.length + ' 仓）',
+        mine: ps[0].mine, mode: 'sea', cat: ps[0].cat, catMis: ps[0].catMis,
+        w: allWin ? tot : 0, l: allLose ? tot : 0, e: (allWin||allLose) ? 0 : tot,
+        avg: (Math.min.apply(null,avgs) + Math.max.apply(null,avgs)) / 2,
+        list: ps[0].list, agg: true, n: ps.length,
+        avgMin: Math.min.apply(null,avgs), avgMax: Math.max.apply(null,avgs)
+      });
+    });
+    perCh = merged;
+  }
+
+  var items = perCh.map(function(p){
+    var list = p.list || [];
+    var total = list.length || 1;
+    var winRate = p.w/total, loseRate = p.l/total;
+    var best = list.slice().sort(function(x,y){ return x.r-y.r; })[0] || {q:0,r:0};
+    var worst = list.slice().sort(function(x,y){ return y.r-x.r; })[0] || {q:0,r:0};
     var unit = (p.mode==='sea') ? '方' : 'kg';
-    var trend = p.w>p.l ? '整体我方价格更低' : (p.l>p.w ? '整体对方价格更低' : '两边各有胜负');
-    var avg = (p.avg>0?'+':'') + p.avg.toFixed(1) + '%';
-    var cls = p.w>p.l ? 'w' : (p.l>p.w ? 'l' : 't');
-    return '<div style="padding:9px 0;border-bottom:1px dashed var(--line)">'
-      + '<span class="pill ' + cls + '">' + esc(p.mine) + '</span> '
-      + '<b style="margin-left:6px">' + esc(p.name) + '</b>'
-      + ' <span style="color:var(--sub);font-size:12.5px">赢 ' + p.w + ' 档 / 输 ' + p.l + ' 档 / 平 ' + p.e + ' 档，均价差 ' + avg + '</span>'
-      + '<div style="color:var(--sub);font-size:12.5px;margin-top:2px">' + trend + '（按' + unit + '档位测算）</div>'
+    var tag, cls, act, rank;
+    function it0(q){
+      var tot = q.list.length || 1;
+      if(q.w >= tot*0.7) return '各仓 ' + q.w + ' 档我方更低，均价差 ' + fmtPct(q.avg);
+      if(q.l >= tot*0.7) return '各仓 ' + q.l + ' 档对方更低，均价差 ' + fmtPct(q.avg);
+      return '各仓互有胜负，均价差 ' + fmtPct(q.avg);
+    }
+    if(winRate >= 0.7){
+      tag='可打'; cls='w'; rank=0;
+      act='我方 ' + p.w + '/' + total + ' 档更低，均价差 ' + fmtPct(p.avg) + '，同品类可直接报我方价';
+    }else if(loseRate >= 0.7){
+      tag='对方优势'; cls='l'; rank=2;
+      act='对方 ' + p.l + '/' + total + ' 档更低，均价差 ' + fmtPct(p.avg) + '，不逐档比价，用包税、派送、时效谈差异';
+    }else{
+      tag='部分可打'; cls='t'; rank=1;
+      act='我方在 ' + best.q + unit + ' 档更低（' + fmtPct(best.r) + '），' + worst.q + unit + ' 档对方低（' + fmtPct(worst.r) + '），按客户货量分档报价';
+    }
+    if(p.agg){
+      act = it0(p) + '（' + p.n + ' 仓区间 ' + fmtPct(p.avgMin) + ' ~ ' + fmtPct(p.avgMax) + '）';
+    }
+    if(p.catMis){
+      act += '；品类不同（对方' + p.cat + '／我方' + p.myCat + '），价格不可直接比';
+    }
+    if(String(ST.sheetName||'').indexOf('小包') >= 0){
+      act += '；小包按 KG 起步价，与我方门到门空运口径不同，仅比单价';
+    }
+    return {p:p, tag:tag, cls:cls, act:act, rank:rank};
+  });
+
+  var canGo = items.filter(function(i){ return i.rank===0; }).length;
+  var part  = items.filter(function(i){ return i.rank===1; }).length;
+  var theirs= items.filter(function(i){ return i.rank===2; }).length;
+  var bestOne = items.filter(function(i){ return i.rank===0; }).sort(function(a,b){ return a.p.avg-b.p.avg; })[0];
+  var worstOne = items.filter(function(i){ return i.rank===2; }).sort(function(a,b){ return b.p.avg-a.p.avg; })[0];
+  if(top){
+    top.style.display = 'block';
+    top.innerHTML = '<div class="box" style="display:block;text-align:left;line-height:1.7">'
+      + '<b style="font-size:14px">总体：</b>'
+      + '<span class="pill w">可打 ' + canGo + '</span> '
+      + '<span class="pill t">部分可打 ' + part + '</span> '
+      + '<span class="pill l">对方优势 ' + theirs + '</span>'
+      + (bestOne ? '<div style="font-size:12.5px;color:var(--sub);margin-top:4px">最值得先谈：<b style="color:var(--win)">' + esc(bestOne.p.name) + '</b>，我方价低 ' + Math.abs(bestOne.p.avg).toFixed(1) + '%' : '')
+      + (worstOne ? '<div style="font-size:12.5px;color:var(--sub);margin-top:2px">最需回避：<b style="color:var(--lose)">' + esc(worstOne.p.name) + '</b>，对方全档更低，均价差 ' + Math.abs(worstOne.p.avg).toFixed(1) + '%（别拿这条正面比价）</div>' : '')
+      + '</div>';
+      + '</div>';
+  }
+
+  items.sort(function(a,b){ return a.rank-b.rank || a.p.avg-b.p.avg; });
+  box.className = '';
+  box.innerHTML = items.map(function(it){
+    var p = it.p;
+    var unit = (p.mode==='sea') ? '方' : 'kg';
+    var qSpan = (p.list && p.list.length) ? (p.list[0].q + '–' + p.list[p.list.length-1].q + ' ' + unit) : '';
+    return '<div style="padding:10px 0;border-bottom:1px dashed var(--line)">'
+      + '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+      + '<span class="pill ' + it.cls + '">' + it.tag + '</span>'
+      + '<b style="font-size:14px">' + esc(p.name) + '</b>'
+      + '<span class="pill t" style="font-size:11px">' + esc(p.mine) + '</span>'
+      + '</div>'
+      + '<div style="font-size:12.5px;color:var(--sub);margin-top:3px">'
+      + '赢 ' + p.w + ' / 输 ' + p.l + ' / 平 ' + p.e + ' 档' + (qSpan ? '（' + qSpan + '）' : '') + '，均价差 ' + fmtPct(p.avg)
+      + '</div>'
+      + '<div style="font-size:12.5px;margin-top:2px">' + esc(it.act) + '</div>'
       + '</div>';
   }).join('');
+}
+
+function fmtPct(v){
+  var n = Number(v) || 0;
+  return (n>0?'+':'') + n.toFixed(1) + '%';
 }
 
 function renderCmpTable(){
