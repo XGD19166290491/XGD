@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>渠道比价台 · 同行价 vs 我方价</title>
+<script src="https://fastly.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+:root{
+  --ink:#0F172A; --sub:#64748B; --line:#E2E8F0; --bg:#F8FAFC;
+  --win:#0E7C5A; --winbg:#E7F6EF; --lose:#B42318; --losebg:#FDECEA; --tie:#475467; --tiebg:#F2F4F7;
+  --brand:#1B4DB1;
+}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);background:var(--bg);font-size:14px;line-height:1.6}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--line);padding:12px 20px 0}
+.hd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.hd h1{font-size:19px;margin:0;font-weight:700;letter-spacing:.5px}
+.hd .meta{font-size:12px;color:var(--sub)}
+.tabs{display:flex;gap:4px;margin-top:10px}
+.tab{border:1px solid var(--line);border-bottom:none;background:#fff;padding:7px 16px;border-radius:8px 8px 0 0;cursor:pointer;font-size:13px;color:var(--sub)}
+.tab.on{color:var(--brand);font-weight:600;box-shadow:inset 0 2px 0 var(--brand)}
+main{padding:18px 20px 60px;max-width:1180px;margin:0 auto}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.card h2{font-size:15px;margin:0 0 10px;font-weight:700}
+.card h2 small{font-weight:400;color:var(--sub);font-size:12px;margin-left:8px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 14px;cursor:pointer;font-size:13px}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand);font-weight:600}
+.btn.ghost{color:var(--brand);border-color:#C7D6F2}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+input[type=file]{display:none}
+.scroll{overflow:auto;max-height:420px;border:1px solid var(--line);border-radius:8px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:left;white-space:nowrap}
+th{background:#F1F5F9;font-weight:600;position:sticky;top:0;z-index:2}
+td span,th span{display:inline}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:12px;border:1px solid transparent}
+.pill.w{background:var(--winbg);color:var(--win);border-color:#B7E3CE}
+.pill.l{background:var(--losebg);color:var(--lose);border-color:#F5C6C0}
+.pill.t{background:var(--tiebg);color:var(--tie);border-color:#DDE1E7}
+.pill.g{background:#EEF2FF;color:#3730A3;border-color:#D7DBF5}
+textarea{width:100%;min-height:120px;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:inherit;font-size:13px;resize:vertical}
+select{border:1px solid var(--line);border-radius:6px;padding:5px 8px;font-size:13px;background:#fff;max-width:280px}
+.editable{width:74px;border:1px solid var(--line);border-radius:6px;padding:3px 6px;font-size:13px;text-align:right;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--sub);margin:6px 0 0}
+.kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.kpi .box{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#fff}
+.kpi .box b{display:block;font-size:24px;line-height:1.2}
+.kpi .box span{font-size:12px;color:var(--sub)}
+.empty{color:var(--sub);font-size:13px;padding:20px;text-align:center}
+.foot{font-size:12px;color:var(--sub);line-height:1.7;border-top:1px solid var(--line);padding-top:12px;margin-top:8px}
+.warn{background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:9px 12px;font-size:12.5px}
+@media(max-width:760px){.kpi{grid-template-columns:repeat(2,1fr)}main{padding:14px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <h1>渠道比价台</h1>
+    <span class="meta">同行价目表 ↔ 我方价目表 · 逐档对比</span>
+  </div>
+  <div class="tabs">
+    <div class="tab on" data-v="rates">我的价目</div>
+    <div class="tab" data-v="import">导入对方表</div>
+    <div class="tab" data-v="cmp">对比结果</div>
+  </div>
+</header>
+
+<main>
+<!-- ===== 视图：我的价目 ===== -->
+<section id="v-rates">
+  <div class="card">
+    <h2>我方基准价 <small>生效日 2026-11-22 · 数字可直接改，改完点保存，存在本机</small></h2>
+    <div class="row" style="margin-bottom:10px">
+      <span>国家</span>
+      <select id="rateCountry">
+        <option value="MY">马来西亚</option>
+        <option value="SG">新加坡</option>
+        <option value="PH">菲律宾</option>
+      </select>
+      <span class="btn ghost" onclick="resetRates()">恢复站内价</span>
+      <span class="btn ghost" onclick="exportRates()">导出价目 JSON</span>
+    </div>
+    <div class="scroll">
+      <table>
+        <thead><tr><th><span>编号</span></th><th><span>渠道</span></th><th><span>方式</span></th><th><span>品类</span></th><th><span>首重/元</span></th><th><span>续重/元</span></th><th><span>单价/档位</span></th></tr></thead>
+        <tbody id="rateBody"></tbody>
+      </table>
+    </div>
+    <p class="hint">空运：首重档写在「首重/续重」，其余档位写在「单价/档位」，格式 50:25|100:24.5|300:24|9999:23.5。海运：单价即每方价。</p>
+  </div>
+</section>
+
+<!-- ===== 视图：导入对方表 ===== -->
+<section id="v-import" style="display:none">
+  <div class="card">
+    <h2>1. 对方的价格表 <small>支持 xlsx / xls / csv，也可直接从 Excel 复制粘贴</small></h2>
+    <div class="row">
+      <label class="btn primary" for="fileIn">选择文件</label>
+      <input type="file" id="fileIn" accept=".xlsx,.xls,.csv">
+      <span class="btn primary" onclick="autoCompare()">一键对比</span>
+      <span id="fileName" class="hint"></span>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <span>对方表属于</span>
+      <select id="cmpCountry">
+        <option value="MY">马来西亚</option>
+        <option value="SG">新加坡</option>
+        <option value="PH" selected>菲律宾</option>
+      </select>
+      <span class="hint">选错国家，渠道就对不上</span>
+    </div>
+    <p class="hint">或者把表格内容直接粘在下面（含表头一行，列之间用 Tab 或逗号分隔）：</p>
+    <textarea id="pasteBox" placeholder="渠道&#9;品类&#9;单价&#9;首重&#9;续重&#10;X01 普货&#9;普货&#9;24&#9;&#9;&#10;Y01 敏感&#9;敏感&#9;32&#9;&#9;"></textarea>
+    <div class="row" style="margin-top:10px">
+      <span class="btn primary" onclick="parsePaste()">解析粘贴内容</span>
+      <span class="btn" onclick="clearImport()">清空</span>
+    </div>
+  </div>
+
+  <div class="card" id="sheetCard" style="display:none">
+    <h2>2. 选择工作表与表头</h2>
+    <div class="row" style="margin-bottom:10px">
+      <span>工作表</span>
+      <select id="sheetSel" onchange="loadSheet()"></select>
+      <span>表头在第</span>
+      <select id="hdrRow" onchange="rebuildPreview()"></select>
+      <span>行</span>
+    </div>
+    <div class="scroll"><table><thead id="prevHead"></thead><tbody id="prevBody"></tbody></table></div>
+  </div>
+
+  <div class="card" id="mapCard" style="display:none">
+    <h2>3. 列对应 <small>系统已按关键词猜了一版，不对就改</h2>
+    <div class="row">
+      <span>渠道列</span><select id="colName"></select>
+      <span>品类列</span><select id="colCat"></select>
+      <span>单价列</span><select id="colPrice"></select>
+      <span>首重列</span><select id="colFirst"></select>
+      <span>续重列</span><select id="colAdd"></select>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <span class="btn primary" onclick="buildTheirs()">生成对方渠道</span>
+      <span class="hint">空运首重没填的，按「首重=单价×2、续重=单价」估，可在下一步改</span>
+    </div>
+  </div>
+
+  <div class="card" id="theirCard" style="display:none">
+    <h2>4. 对方渠道 <small>逐行核对方式、品类、单价，可改</small></h2>
+    <div class="scroll"><table>
+      <thead><tr><th><span>原表名称</span></th><th><span>方式</span></th><th><span>品类</span></th><th><span>首重</span></th><th><span>续重</span></th><th><span>单价</span></th><th><span>起量</span></th><th><span>删</span></th></tr></thead>
+      <tbody id="theirBody"></tbody>
+    </table></div>
+    <div class="row" style="margin-top:10px">
+      <span class="btn primary" onclick="runCompare()">开始对比</span>
+      <span class="hint">先在这里核对，错一行后面全错</span>
+    </div>
+  </div>
+</section>
+
+<!-- ===== 视图：对比结果 ===== -->
+<section id="v-cmp" style="display:none">
+  <div class="kpi">
+    <div class="box"><span>已对比渠道</span><b id="kCh">0</b></div>
+    <div class="box"><span>我方占优档位</span><b id="kWin" style="color:var(--win)">0</b></div>
+    <div class="box"><span>对方占优档位</span><b id="kLose" style="color:var(--lose)">0</b></div>
+    <div class="box"><span>双方持平档位</span><b id="kTie">0</b></div>
+  </div>
+
+  <div class="card">
+    <h2>渠道结论 <small>按档位胜负生成，同一渠道内看趋势</h2>
+    <div id="summaryBox" class="empty">还没有对比数据，先去「导入对方表」。</div>
+  </div>
+
+  <div class="card">
+    <h2>逐档明细 <small>差额＝我方－对方，负数说明我方低</h2>
+    <div class="row" style="margin-bottom:8px">
+      <span class="btn ghost" onclick="exportCsv()">导出 CSV</span>
+      <span class="hint" id="cmpMeta"></span>
+    </div>
+    <div class="scroll" style="max-height:560px">
+      <table>
+        <thead><tr><th><span>对方渠道</span></th><th><span>我方渠道</span></th><th><span>品类</span></th><th><span>档位</span></th><th class="num"><span>我方/元</span></th><th class="num"><span>对方/元</span></th><th class="num"><span>差额</span></th><th class="num"><span>差率</span></th><th><span>判断</span></th></tr></thead>
+        <tbody id="cmpBody"><tr><td colspan="9" class="empty"><span>还没有对比数据</span></td></tr></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="foot">
+    价格对比基于双方公开价目表，按相同档位测算，不含各自的仓储、报关、保险及特殊附加费；实际费用以双方确认的报价单及平台实付价为准。差异判断以 ±3% 为持平区间。
+  </div>
+</section>
+</main>
+
+<script>
+/* ===== 基准价目（新港大 2026-11-22 执行版，取自站内渠道定义） ===== */
+var BASE = [
+  {id:'MY-A1',c:'MY',name:'西马普货经济快线',mode:'air',cat:'普货',tiers:[[30,19.5],[100,19.5],[500,19],[9999,18.5]]},
+  {id:'MY-A2',c:'MY',name:'西马普货',mode:'air',cat:'普货',first:35,add:21,tiers:[[10,null],[30,21],[100,21],[500,20.5],[9999,20]]},
+  {id:'MY-A3',c:'MY',name:'西马敏货',mode:'air',cat:'敏感',tiers:[[30,27],[100,27],[500,27],[9999,26]]},
+  {id:'MY-A4',c:'MY',name:'西马敏感',mode:'air',cat:'敏感',first:40,add:31,tiers:[[10,null],[30,29],[100,28.5],[500,27.5],[9999,27]]},
+  {id:'MY-A5',c:'MY',name:'西马特货',mode:'air',cat:'特货',first:42,add:31,tiers:[[10,null],[30,30],[100,29],[500,28.5],[9999,28]]},
+  {id:'MYE-1',c:'MY',name:'东马市区普货',mode:'air',cat:'普货',tiers:[[10,45],[20,44],[9999,48]]},
+  {id:'MYE-2',c:'MY',name:'东马市区敏感',mode:'air',cat:'敏感',tiers:[[10,51],[20,50],[9999,49]]},
+  {id:'MY-S1',c:'MY',name:'吉隆坡/雪兰莪',mode:'sea',cat:'普货',price:550,min:0.3},
+  {id:'MY-S2',c:'MY',name:'吉隆坡/雪兰莪敏感',mode:'sea',cat:'敏感',price:600,min:0.3},
+  {id:'MY-S3',c:'MY',name:'外省/外坡',mode:'sea',cat:'普货',price:610,min:0.3},
+  {id:'MY-S4',c:'MY',name:'外省/外坡敏感',mode:'sea',cat:'敏感',price:630,min:0.3},
+  {id:'MYE-S1',c:'MY',name:'东马古晋普货',mode:'sea',cat:'普货',price:900,min:1},
+  {id:'MYE-S2',c:'MY',name:'东马古晋敏感',mode:'sea',cat:'敏感',price:950,min:1},
+  {id:'SG-A1',c:'SG',name:'空运普货',mode:'air',cat:'普货',first:42,add:24,tiers:[[10,null],[50,24],[100,22.5],[300,21.5],[500,20.5],[9999,20]]},
+  {id:'SG-A2',c:'SG',name:'空运敏感',mode:'air',cat:'敏感',first:45,add:25,tiers:[[10,null],[50,23.5],[100,23.5],[300,23.5],[500,22.5],[9999,22]]},
+  {id:'SG-A3',c:'SG',name:'空运特货',mode:'air',cat:'特货',first:48,add:28,tiers:[[10,null],[50,25],[100,25],[300,25],[500,24],[9999,24]]},
+  {id:'SG-S1',c:'SG',name:'海运普货',mode:'sea',cat:'普货',seaTiers:[[0.3,220],[0.6,280],[9999,330]],min:0.1},
+  {id:'SG-S2',c:'SG',name:'海运敏感',mode:'sea',cat:'敏感',seaTiers:[[0.3,250],[0.6,300],[9999,350]],min:0.1},
+  {id:'PH-A1',c:'PH',name:'空运普货',mode:'air',cat:'普货',first:55,add:40,tiers:[[10,null],[50,25],[100,24.5],[300,24],[9999,23.5]]},
+  {id:'PH-A2',c:'PH',name:'空运敏感',mode:'air',cat:'敏感',first:62,add:50,tiers:[[10,null],[50,34],[100,33],[300,32],[9999,31]]},
+  {id:'PH-A3',c:'PH',name:'空运特货',mode:'air',cat:'特货',first:65,add:50,tiers:[[10,null],[50,36],[100,35],[300,35],[9999,34]]},
+  {id:'PH-A4',c:'PH',name:'空运特敏',mode:'air',cat:'特敏',tiers:[[9999,55]]},
+  {id:'PH-S1',c:'PH',name:'海运普货',mode:'sea',cat:'普货',price:700,min:0.5},
+  {id:'PH-S2',c:'PH',name:'海运敏感',mode:'sea',cat:'敏感',price:780,min:0.5},
+  {id:'PH-S3',c:'PH',name:'海运特货',mode:'sea',cat:'特货',price:880,min:0.5},
+  {id:'PH-S4',c:'PH',name:'海运特货（医疗/液体）',mode:'sea',cat:'特货',price:1100,min:0.5},
+  {id:'PH-S5',c:'PH',name:'海运手机/平板',mode:'sea',cat:'特敏',price:1250,min:0.5}
+];
+
+var AIR_Q = [1,2,5,10,20,50,100,300];
+var SEA_Q = [0.3,0.5,1,2,3,5];
+var ST = {
+  rates: null,
+  sheetRows: null,
+  headers: [],
+  theirs: [],
+  cmp: [],
+  country: 'PH'
+};
+
+function deepCopy(o){ return JSON.parse(JSON.stringify(o)); }
+
+function loadRates(){
+  try{
+    var s = localStorage.getItem('xgd_compare_rates');
+    if(s){ var d = JSON.parse(s); if(d && d.length){ ST.rates = d; return; } }
+  }catch(e){}
+  ST.rates = deepCopy(BASE);
+}
+function saveRates(){
+  try{ localStorage.setItem('xgd_compare_rates', JSON.stringify(ST.rates)); }catch(e){}
+}
+function resetRates(){
+  if(!confirm('恢复为站内 2026-11-22 价格？本机改动会丢。')) return;
+  ST.rates = deepCopy(BASE); saveRates(); renderRates();
+}
+
+function tierText(ch){
+  if(ch.mode==='sea') return ch.price!=null ? String(ch.price) : '';
+  if(ch.tiers && ch.tiers.length){
+    return ch.tiers.map(function(t){ return (t[0]>=9999?'9999':t[0]) + ':' + (t[1]==null?'首重':t[1]); }).join('|');
+  }
+  return '';
+}
+function parseTierText(ch, txt){
+  if(!txt) return;
+  if(ch.mode==='sea'){ var n = parseFloat(txt.replace(/[^\d.]/g,'')); if(!isNaN(n)) ch.price = n; return; }
+  var arr = txt.split('|').map(function(s){
+    var p = s.split(':');
+    if(p.length < 2) return null;
+    var mx = parseFloat(p[0]); var v = p[1].indexOf('首')>=0 ? null : parseFloat(p[1]);
+    if(isNaN(mx)) return null;
+    return [mx, (v===null||isNaN(v))?null:v];
+  }).filter(Boolean);
+  if(arr.length) ch.tiers = arr.sort(function(a,b){ return a[0]-b[0]; });
+}
+
+function renderRates(){
+  var c = document.getElementById('rateCountry').value;
+  var tb = document.getElementById('rateBody');
+  tb.innerHTML = '';
+  ST.rates.filter(function(r){ return r.c===c; }).forEach(function(ch, i){
+    var tr = document.createElement('tr');
+    var tiers = tierText(ch);
+    tr.innerHTML = '<td><span>' + ch.id + '</span></td>'
+      + '<td><span>' + ch.name + '</span></td>'
+      + '<td><span>' + (ch.mode==='air'?'空运':'海运') + '</span></td>'
+      + '<td><span>' + ch.cat + '</span></td>'
+      + '<td class="num"><span>' + (ch.first==null?'—':ch.first) + '</span></td>'
+      + '<td class="num"><span>' + (ch.add==null?'—':ch.add) + '</span></td>'
+      + '<td><span>' + tiers + '</span></td>';
+    tr.dataset.id = ch.id;
+    tr.onclick = function(){ editRate(ch.id); };
+    tb.appendChild(tr);
+  });
+  if(!tb.children.length){ tb.innerHTML = '<tr><td colspan="7" class="empty">这个国家没有基准价</td></tr>'; }
+}
+
+function editRate(id){
+  var ch = ST.rates.find(function(r){ return r.id===id; });
+  if(!ch) return;
+  var tiers = prompt('单价/档位（海运填一个数；空运格式 50:25|100:24.5|9999:23.5）', tierText(ch));
+  if(tiers===null) return;
+  parseTierText(ch, tiers);
+  if(ch.mode==='air'){
+    var f = prompt('首重价格（1kg 收多少，留空表示没有首重档）', ch.first==null?'':String(ch.first));
+    if(f!==null){ ch.first = f===''?null:parseFloat(f); }
+    var a = prompt('续重单价（1-10kg 每多 1kg 加多少）', ch.add==null?'':String(ch.add));
+    if(a!==null){ ch.add = a===''?null:parseFloat(a); }
+  }
+  saveRates(); renderRates();
+}
+
+function exportRates(){
+  var blob = new Blob([JSON.stringify(ST.rates, null, 2)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = '我方价目.json'; a.click();
+}
+
+/* ===== 价格计算 ===== */
+function airPrice(ch, q){
+  q = Math.max(1, Math.ceil(q));
+  if(ch.first!=null && ch.add!=null && q<=10){
+    return ch.first + (q-1)*ch.add;
+  }
+  var tiers = ch.tiers || [];
+  if(!tiers.length) return q * (ch.price || 0);
+  var hit = null;
+  for(var i=0;i<tiers.length;i++){ if(q<=tiers[i][0]){ hit = tiers[i]; break; } }
+  if(!hit) hit = tiers[tiers.length-1];
+  var p = (hit && hit[1]!=null) ? hit[1] : (ch.price || ch.first || 0);
+  return q * p;
+}
+function seaPrice(ch, q){
+  if(ch.seaTiers){
+    var hit = null;
+    for(var i=0;i<ch.seaTiers.length;i++){ if(q<=ch.seaTiers[i][0]){ hit = ch.seaTiers[i]; break; } }
+    if(!hit) hit = ch.seaTiers[ch.seaTiers.length-1];
+    return q * hit[1];
+  }
+  var p = ch.price;
+  if(p==null) return null;
+  return q * p;
+}
+function priceOf(ch, q){
+  if(!ch) return null;
+  if(ch.mode==='sea') return seaPrice(ch, q);
+  if(ch.first!=null && ch.add!=null && q<=10) return ch.first + (q-1)*ch.add;
+  return airPrice(ch, q);
+}
+
+/* ===== 导入 ===== */
+var WB = null, SHEETS = [];
+
+function readFile(f){
+  var fr = new FileReader();
+  fr.onload = function(e){
+    try{
+      WB = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      SHEETS = WB.SheetNames;
+      var sel = document.getElementById('sheetSel');
+      sel.innerHTML = SHEETS.map(function(s){ return '<option>' + s + '</option>'; }).join('');
+      document.getElementById('sheetCard').style.display = 'block';
+      document.getElementById('fileName').textContent = f.name + '（' + SHEETS.length + ' 个表页）';
+      var best = bestSheetName();
+      if(best) sel.value = best;
+      loadSheet();
+      var got = (parseInt(document.getElementById('colName').value,10) >= 0) && (parseInt(document.getElementById('colPrice').value,10) >= 0);
+      document.getElementById('fileName').textContent = f.name + '（' + SHEETS.length + ' 个表页）' + (got ? ' · 已认出渠道和单价，可直接点「一键对比」' : ' · 列没认全，下面手动选一下');
+    }catch(err){
+      alert('这个文件读不了：' + err.message + '\n可以退回用粘贴方式。');
+    }
+  };
+  fr.readAsArrayBuffer(f);
+}
+
+function loadSheet(){
+  var name = document.getElementById('sheetSel').value;
+  var ws = WB.Sheets[name];
+  var rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
+  rows = rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+  ST.sheetRows = rows;
+  var hs = document.getElementById('hdrRow');
+  var max = Math.min(rows.length, 12);
+  var opt = '';
+  for(var i=0;i<max;i++){
+    var t = rows[i].filter(function(c){ return String(c).trim()!==''; }).slice(0,6).join(' / ');
+    opt += '<option value="' + i + '">第 ' + (i+1) + ' 行：' + t.slice(0,60) + '</option>';
+  }
+  hs.innerHTML = opt;
+  hs.value = guessHeaderRow(rows);
+  rebuildPreview();
+}
+
+function guessHeaderRow(rows){
+  var best = 0, bestScore = -1;
+  for(var i=0;i<Math.min(rows.length,10);i++){
+    var s = 0;
+    rows[i].forEach(function(c){
+      var t = String(c);
+      if(/渠道|产品|线路|服务|名称|品类|类型|价格|单价|运费|首重|续重|渠道名|code|name|rate/i.test(t)) s++;
+    });
+    if(s>bestScore){ bestScore = s; best = i; }
+  }
+  return best;
+}
+
+function rebuildPreview(){
+  var idx = parseInt(document.getElementById('hdrRow').value || '0', 10);
+  ST.hdrIdx = idx;
+  var rows = ST.sheetRows || [];
+  if(!rows.length) return;
+  var head = rows[idx] || [];
+  ST.headers = head.map(function(h,i){ return String(h).trim() || ('列' + (i+1)); });
+  var hh = document.getElementById('prevHead');
+  hh.innerHTML = '<tr>' + ST.headers.map(function(h){ return '<th><span>' + esc(h) + '</span></th>'; }).join('') + '</tr>';
+  var body = rows.slice(idx+1, idx+16);
+  document.getElementById('prevBody').innerHTML = body.map(function(r){
+    return '<tr>' + ST.headers.map(function(_,i){ return '<td><span>' + esc(r[i]==null?'':r[i]) + '</span></td>'; }).join('') + '</tr>';
+  }).join('');
+  buildColSelectors();
+}
+
+function buildColSelectors(){
+  ['colName','colCat','colPrice','colFirst','colAdd'].forEach(function(id){
+    var sel = document.getElementById(id);
+    sel.innerHTML = '<option value="-1">（不用）</option>' + ST.headers.map(function(h,i){ return '<option value="' + i + '">' + esc(h) + '</option>'; }).join('');
+  });
+  var guess = {
+    colName:['渠道','产品','线路','服务','名称','品名','name','code','渠道名'],
+    colCat:['品类','类型','类别','货物','cat','type'],
+    colPrice:['价格','单价','运费','元/kg','元/方','rate','price','单价（元）'],
+    colFirst:['首重','首重价','1kg','首kg'],
+    colAdd:['续重','续重价','加价']
+  };
+  Object.keys(guess).forEach(function(id){
+    var keys = guess[id];
+    for(var i=0;i<ST.headers.length;i++){
+      var h = ST.headers[i].toLowerCase();
+      for(var k=0;k<keys.length;k++){
+        if(h.indexOf(keys[k].toLowerCase())>=0){ document.getElementById(id).value = String(i); return; }
+      }
+    }
+  });
+  document.getElementById('mapCard').style.display = 'block';
+}
+
+function parsePaste(){
+  var txt = document.getElementById('pasteBox').value.trim();
+  if(!txt){ alert('粘点内容进来'); return; }
+  var lines = txt.split(/\r?\n/).filter(function(l){ return l.trim()!==''; });
+  var sep = lines[0].indexOf('\t')>=0 ? '\t' : ',';
+  var rows = lines.map(function(l){ return l.split(sep); });
+  ST.sheetRows = rows;
+  ST.hdrIdx = 0;
+  document.getElementById('sheetCard').style.display = 'none';
+  ST.headers = rows[0].map(function(h,i){ return String(h).trim() || ('列'+(i+1)); });
+  buildColSelectors();
+  document.getElementById('prevHead').innerHTML = '<tr>' + ST.headers.map(function(h){ return '<th><span>' + esc(h) + '</span></th>'; }).join('') + '</tr>';
+  document.getElementById('prevBody').innerHTML = rows.slice(1).map(function(r){
+    return '<tr>' + ST.headers.map(function(_,i){ return '<td><span>' + esc(r[i]==null?'':r[i]) + '</span></td>'; }).join('') + '</tr>';
+  }).join('');
+}
+
+function clearImport(){
+  ST.sheetRows = null; ST.theirs = []; ST.cmp = [];
+  document.getElementById('sheetCard').style.display='none';
+  document.getElementById('mapCard').style.display='none';
+  document.getElementById('theirCard').style.display='none';
+  document.getElementById('pasteBox').value = '';
+  document.getElementById('fileName').textContent = '';
+}
+
+function guessMode(text){
+  if(/海|海运|海派|方|CBM|cbm|LCL/.test(text)) return 'sea';
+  return 'air';
+}
+function guessCat(text){
+  if(/特货|液体|食品|医疗|大机器/.test(text)) return '特货';
+  if(/敏感|敏货|带电|F牌|化妆品|电池/.test(text)) return '敏感';
+  if(/特敏|手机|平板|笔记本/.test(text)) return '特敏';
+  return '普货';
+}
+
+function buildTheirs(){
+  var idxHdr = (ST.hdrIdx!=null) ? ST.hdrIdx : (parseInt(document.getElementById('hdrRow').value || '0', 10) || 0);
+  var rows = ST.sheetRows || [];
+  var iName = parseInt(document.getElementById('colName').value, 10);
+  var iCat = parseInt(document.getElementById('colCat').value, 10);
+  var iP = parseInt(document.getElementById('colPrice').value, 10);
+  var iF = parseInt(document.getElementById('colFirst').value, 10);
+  var iA = parseInt(document.getElementById('colAdd').value, 10);
+  if(iName<0 || iP<0){ alert('渠道列和单价列必须选'); return; }
+  var out = [];
+  rows.slice(idxHdr+1).forEach(function(r){
+    var nm = String(r[iName]||'').trim();
+    if(!nm) return;
+    var pv = parseFloat(String(r[iP]).replace(/[^\d.]/g,''));
+    if(isNaN(pv)) return;
+    var cat = iCat>=0 ? String(r[iCat]||'').trim() : '';
+    if(!cat) cat = nm;
+    var f = iF>=0 ? parseFloat(String(r[iF]).replace(/[^\d.]/g,'')) : NaN;
+    var a = iA>=0 ? parseFloat(String(r[iA]).replace(/[^\d.]/g,'')) : NaN;
+    out.push({
+      name: nm,
+      mode: guessMode(nm + ' ' + (r[iCat]||'')),
+      cat: guessCat(cat),
+      first: isNaN(f)?null:f,
+      add: isNaN(a)?null:a,
+      price: pv,
+      min: 0
+    });
+  });
+  if(!out.length){ alert('没读到有效行，检查列对应'); return; }
+  ST.theirs = out;
+  renderTheirs();
+  document.getElementById('theirCard').style.display = 'block';
+  var tc = document.getElementById('theirCard');
+  if(tc && tc.scrollIntoView){ try{ tc.scrollIntoView({behavior:'smooth'}); }catch(e){} }
+}
+
+function renderTheirs(){
+  var tb = document.getElementById('theirBody');
+  tb.innerHTML = ST.theirs.map(function(t, i){
+    return '<tr>'
+      + '<td><span>' + esc(t.name) + '</span></td>'
+      + '<td><select onchange="setT(' + i + ',\'mode\',this.value)"><option value="air"' + (t.mode==='air'?' selected':'') + '>空运</option><option value="sea"' + (t.mode==='sea'?' selected':'') + '>海运</option></select></td>'
+      + '<td><select onchange="setT(' + i + ',\'cat\',this.value)">'
+      + ['普货','敏感','特货','特敏'].map(function(c){ return '<option value="' + c + '"' + (t.cat===c?' selected':'') + '>' + c + '</option>'; }).join('')
+      + '</select></td>'
+      + '<td><input class="editable" value="' + (t.first==null?'':t.first) + '" onchange="setT(' + i + ',\'first\',this.value)"></td>'
+      + '<td><input class="editable" value="' + (t.add==null?'':t.add) + '" onchange="setT(' + i + ',\'add\',this.value)"></td>'
+      + '<td><input class="editable" value="' + t.price + '" onchange="setT(' + i + ',\'price\',this.value)"></td>'
+      + '<td><input class="editable" value="' + (t.min||0) + '" onchange="setT(' + i + ',\'min\',this.value)"></td>'
+      + '<td><span class="btn" onclick="delT(' + i + ')">删</span></td>'
+      + '</tr>';
+  }).join('');
+}
+function setT(i, k, v){
+  var t = ST.theirs[i];
+  if(k==='mode'||k==='cat'){ t[k] = v; }
+  else { var n = parseFloat(v); t[k] = isNaN(n)?(k==='min'?0:null):n; }
+}
+function delT(i){ ST.theirs.splice(i,1); renderTheirs(); }
+
+/* ===== 一键对比 ===== */
+function sheetScore(rows){
+  var txt = rows.slice(0, 12).map(function(r){ return r.join(' '); }).join(' ');
+  var sc = 0;
+  if(/渠道|产品|线路|服务|专线|渠道名/.test(txt)) sc += 3;
+  if(/价格|单价|运费|元\/kg|元\/方|rate/.test(txt)) sc += 3;
+  if(/品类|类型|货物|类别/.test(txt)) sc += 1;
+  sc += Math.min(rows.length / 12, 3);
+  return sc;
+}
+
+function bestSheetName(){
+  if(!WB || !SHEETS || !SHEETS.length) return null;
+  var best = null, bestScore = -1;
+  SHEETS.forEach(function(n){
+    var rows = XLSX.utils.sheet_to_json(WB.Sheets[n], {header:1, raw:true, defval:''});
+    rows = rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
+    if(rows.length < 3) return;
+    var sc = sheetScore(rows);
+    if(sc > bestScore){ bestScore = sc; best = n; }
+  });
+  return best;
+}
+
+function autoCompare(){
+  if(!ST.sheetRows || !ST.sheetRows.length){
+    alert('先选一个 xlsx / csv 文件，或把表格粘到下面的框里再点解析。');
+    return;
+  }
+  var iName = parseInt(document.getElementById('colName').value, 10);
+  var iP = parseInt(document.getElementById('colPrice').value, 10);
+  if(iName < 0 || iP < 0){
+    buildColSelectors();
+    iName = parseInt(document.getElementById('colName').value, 10);
+    iP = parseInt(document.getElementById('colPrice').value, 10);
+  }
+  if(iName < 0 || iP < 0){
+    document.getElementById('mapCard').style.display = 'block';
+    alert('没认出「渠道」和「单价」两列，在下面手动选好后点「生成对方渠道」。');
+    return;
+  }
+  buildTheirs();
+  if(ST.theirs.length) runCompare();
+}
+
+/* ===== 对比 ===== */
+function bestMatch(t){
+  var c = document.getElementById('cmpCountry').value;
+  var pool = ST.rates.filter(function(r){ return r.c===c && r.mode===t.mode; });
+  if(!pool.length) pool = ST.rates.filter(function(r){ return r.mode===t.mode; });
+  var exact = pool.filter(function(r){ return r.cat===t.cat; });
+  if(!exact.length) exact = pool.filter(function(r){ return (t.cat==='特敏'&&r.cat==='特货') || (t.cat==='特货'&&r.cat==='敏感'); });
+  if(!exact.length) exact = pool;
+  exact.sort(function(a,b){
+    var qb = t.mode==='sea' ? 1 : 20;
+    var tp = t.mode==='sea' ? (t.price || 0) : (t.first!=null ? t.first + (qb-1)*t.add : (t.price || 0));
+    var ua = (priceOf(a, qb) || 0) / qb;
+    var ub = (priceOf(b, qb) || 0) / qb;
+    return Math.abs(ua-tp) - Math.abs(ub-tp);
+  });
+  return exact[0];
+}
+
+function runCompare(){
+  ST.country = document.getElementById('cmpCountry').value;
+  var rows = [];
+  var win=0, lose=0, tie=0;
+  var perCh = [];
+
+  ST.theirs.forEach(function(t){
+    var mine = bestMatch(t);
+    if(!mine) return;
+    var qs = (t.mode==='sea') ? SEA_Q : AIR_Q;
+    var w=0,l=0,e=0, diffs=[];
+    qs.forEach(function(q){
+      var a = priceOf(mine, q);
+      var b = priceOf(t, q);
+      if(a==null || b==null) return;
+      var d = a - b;
+      var rate = b===0?0:(d/a*100);
+      var judge = '持平';
+      if(rate <= -3){ judge='我方低'; w++; win++; }
+      else if(rate >= 3){ judge='对方低'; l++; lose++; }
+      else { judge='持平'; e++; tie++; }
+      diffs.push({q:q, d:d, r:rate, judge:judge});
+      rows.push({
+        name:t.name, mine:mine.id+' '+mine.name, cat:t.cat, q:q,
+        a:a, b:b, d:d, r:rate, judge:judge, mode:t.mode
+      });
+    });
+    var avg = diffs.length ? diffs.reduce(function(s,x){ return s+x.r; },0)/diffs.length : 0;
+    perCh.push({name:t.name, mine:mine.id+' '+mine.name, w:w, l:l, e:e, avg:avg, mode:t.mode});
+  });
+
+  ST.cmp = rows;
+  document.getElementById('kCh').textContent = perCh.length;
+  document.getElementById('kWin').textContent = win;
+  document.getElementById('kLose').textContent = lose;
+  document.getElementById('kTie').textContent = tie;
+  document.getElementById('cmpMeta').textContent = '对比时间 ' + new Date().toLocaleString('zh-CN') + ' · 国家 ' + ST.country;
+  renderSummary(perCh);
+  renderCmpTable();
+  document.querySelector('.tab[data-v="cmp"]').click();
+}
+
+function renderSummary(perCh){
+  var box = document.getElementById('summaryBox');
+  if(!perCh.length){ box.innerHTML = '<div class="empty">没有可对比的渠道</div>'; return; }
+  box.innerHTML = perCh.map(function(p){
+    var unit = (p.mode==='sea') ? '方' : 'kg';
+    var trend = p.w>p.l ? '整体我方价格更低' : (p.l>p.w ? '整体对方价格更低' : '两边各有胜负');
+    var avg = (p.avg>0?'+':'') + p.avg.toFixed(1) + '%';
+    var cls = p.w>p.l ? 'w' : (p.l>p.w ? 'l' : 't');
+    return '<div style="padding:9px 0;border-bottom:1px dashed var(--line)">'
+      + '<span class="pill ' + cls + '">' + esc(p.mine) + '</span> '
+      + '<b style="margin-left:6px">' + esc(p.name) + '</b>'
+      + ' <span style="color:var(--sub);font-size:12.5px">赢 ' + p.w + ' 档 / 输 ' + p.l + ' 档 / 平 ' + p.e + ' 档，均价差 ' + avg + '</span>'
+      + '<div style="color:var(--sub);font-size:12.5px;margin-top:2px">' + trend + '（按' + unit + '档位测算）</div>'
+      + '</div>';
+  }).join('');
+}
+
+function renderCmpTable(){
+  var tb = document.getElementById('cmpBody');
+  if(!ST.cmp.length){ tb.innerHTML = '<tr><td colspan="9" class="empty">没有数据</td></tr>'; return; }
+  tb.innerHTML = ST.cmp.map(function(r){
+    var cls = r.judge==='我方低' ? 'w' : (r.judge==='对方低' ? 'l' : 't');
+    var qtx = r.mode==='sea' ? (r.q + ' 方') : (r.q + ' kg');
+    return '<tr>'
+      + '<td><span>' + esc(r.name) + '</span></td>'
+      + '<td><span>' + esc(r.mine) + '</span></td>'
+      + '<td><span>' + esc(r.cat) + '</span></td>'
+      + '<td><span>' + qtx + '</span></td>'
+      + '<td class="num"><span>' + r.a.toFixed(2) + '</span></td>'
+      + '<td class="num"><span>' + r.b.toFixed(2) + '</span></td>'
+      + '<td class="num"><span>' + (r.d>0?'+':'') + r.d.toFixed(2) + '</span></td>'
+      + '<td class="num"><span>' + (r.r>0?'+':'') + r.r.toFixed(1) + '%</span></td>'
+      + '<td><span class="pill ' + cls + '">' + r.judge + '</span></td>'
+      + '</tr>';
+  }).join('');
+}
+
+function exportCsv(){
+  if(!ST.cmp.length){ alert('先跑一次对比'); return; }
+  var head = ['对方渠道','我方渠道','品类','档位','我方/元','对方/元','差额','差率','判断'];
+  var lines = [head.join(',')];
+  ST.cmp.forEach(function(r){
+    var qtx = r.mode==='sea' ? (r.q+'方') : (r.q+'kg');
+    lines.push([r.name, r.mine, r.cat, qtx, r.a.toFixed(2), r.b.toFixed(2), r.d.toFixed(2), r.r.toFixed(1)+'%', r.judge]
+      .map(function(x){ return '"' + String(x).replace(/"/g,'""') + '"'; }).join(','));
+  });
+  var blob = new Blob(['\ufeff' + lines.join('\n')], {type:'text/csv;charset=utf-8'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '渠道对比_' + ST.country + '_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"]/g, function(c){
+    return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c];
+  });
+}
+
+/* ===== 交互 ===== */
+document.querySelectorAll('.tab').forEach(function(t){
+  t.onclick = function(){
+    document.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+    t.classList.add('on');
+    var v = t.dataset.v;
+    ['rates','import','cmp'].forEach(function(k){
+      document.getElementById('v-' + k).style.display = (k===v ? 'block' : 'none');
+    });
+  };
+});
+document.getElementById('rateCountry').onchange = renderRates;
+document.getElementById('fileIn').onchange = function(e){ if(e.target.files[0]) readFile(e.target.files[0]); };
+
+loadRates();
+renderRates();
+</script>
+</body>
+</html>
