@@ -374,11 +374,24 @@ function readFile(f){
   fr.readAsArrayBuffer(f);
 }
 
+function trimCols(rows, max){
+  var last = 0;
+  rows.forEach(function(r){
+    var lim = Math.min(r.length, 200);
+    for(var i=lim-1;i>=0;i--){
+      if(String(r[i]==null?'':r[i]).trim() !== ''){ if(i+1 > last) last = i+1; break; }
+    }
+  });
+  last = Math.min(Math.max(last, 1), max || 40);
+  return rows.map(function(r){ return r.slice(0, last); });
+}
+
 function loadSheet(){
   var name = document.getElementById('sheetSel').value;
   var ws = WB.Sheets[name];
   var rows = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:''});
   rows = rows.filter(function(r){ return r.some(function(c){ return String(c).trim()!==''; }); });
+  rows = trimCols(rows, 40);
   ST.sheetRows = rows;
   ST.sheetName = name || '';
   var hs = document.getElementById('hdrRow');
@@ -395,19 +408,30 @@ function loadSheet(){
 
 function guessHeaderRow(rows){
   var lim = Math.min(rows.length, 24);
-  for(var i=0;i<lim;i++){
-    var r = rows[i] || [];
-    var rt = r.join(' ');
-    var nt = (rows[i+1]||[]).join(' ');
-    var hasCh = /渠道|产品名称|线路|服务|code|channel/i.test(rt);
-    var hasFeeHdr = /首重|续重|kg|公斤|cbm|立方|方|单价|价格|运费|rmb|元\//i.test(rt);
-    var hasFeeVal = /\d+(?:\.\d+)?\s*(?:元|rmb)?\s*\/\s*(?:kg|公斤|m3|方|cbm)|\d+(?:\.\d+)?\s*元\s*\//i.test(nt);
-    if(hasCh && (hasFeeHdr || hasFeeVal)){
-      var dg = 0;
-      (rows[i+1]||[]).forEach(function(c){ if(/^\s*[\d.]+\s*$/.test(String(c))) dg++; });
-      if(dg >= 1 || hasFeeVal) return i;
+  function scan(strict){
+    for(var i=0;i<lim;i++){
+      var r = rows[i] || [];
+      var hasCh = false, hasFee = false, cells = 0;
+      r.forEach(function(c){
+        var t = String(c).toLowerCase().replace(/\s/g,'');
+        if(!t) return;
+        cells++;
+        if(t.length > 24) return;
+        if(strict){
+          if(/渠道代码|渠道编码|渠道名称|线路名称|channelcode/i.test(t)) hasCh = true;
+        } else {
+          if(/渠道|目的地|产品名称|线路|货物类型|品名|code|channel/i.test(t) && !/说明|备注/i.test(t)) hasCh = true;
+        }
+        if(/首重|续重|^\d+(?:\.\d+)?[-~～]\d+(?:\.\d+)?(kg|cbm)?$|^\d+(?:\.\d+)?(kg|cbm)?\+|kg|cbm|立方|方数|单价|价格|运费/.test(t) && t.length <= 14) hasFee = true;
+      });
+      if(hasCh && hasFee && cells >= 2 && cells <= 24) return i;
     }
+    return -1;
   }
+  var hit = scan(true);
+  if(hit < 0) hit = scan(false);
+  if(hit >= 0) return hit;
+
   var best = 0, bestScore = 0;
   for(var k=0;k<lim;k++){
     var sc = 0, nums = 0;
@@ -450,101 +474,137 @@ function isBandHeader(h){
   var t = String(h).toLowerCase().replace(/\s+/g,'').replace(/[（()）]/g,'');
   if(!t) return null;
   if(/首重|续重|首\d|续\d|首kg|续kg/.test(t)) return null;
-  if(/rmb|元|价|单价|rate|price|收费|时效|备注|重量段|区间/.test(t)) return null;
-  t = t.replace(/o/g,'0');
+  if(/备注|说明|时效|region|area/.test(t)) return null;
+  if(/(rmb|元\/|元每|kgs?\/元)/.test(t)) return null;
   var unit = null;
   if(/cbm|立方|方/.test(t)) unit = 'sea';
   else if(/kg|公斤|千克/.test(t)) unit = 'air';
   else if(/(?:^|\d)g(?![a-z])/.test(t)) unit = 'air';
   if(!unit) return null;
+  t = t.replace(/o/g,'0');
   var m = t.match(/(\d+(?:\.\d+)?)(?:kg|公斤|千克|cbm|立方|方|g)?[-~～至](\d+(?:\.\d+)?)/);
-  if(m) return {mode:unit, lo:+m[1], hi:+m[2]};
+  if(m) return {mode:unit, lo:+m[1], hi:+m[2], kind:'band'};
   m = t.match(/(\d+(?:\.\d+)?)(?:kg|公斤|千克|cbm|立方|方|g)?\+/);
-  if(m) return {mode:unit, lo:+m[1], hi:null};
+  if(m) return {mode:unit, lo:+m[1], hi:null, kind:'open'};
+  if(/≤|<|＜/.test(t)){
+    m = t.match(/(\d+(?:\.\d+)?)/);
+    if(m) return {mode:unit, lo:0, hi:+m[1], kind:'low'};
+  }
+  if(/≥|>|＞/.test(t)){
+    m = t.match(/(\d+(?:\.\d+)?)/);
+    if(m) return {mode:unit, lo:+m[1], hi:null, kind:'high'};
+  }
   return null;
 }
 
 function isPriceHeader(h){
   var t = String(h).toLowerCase().replace(/\s/g,'');
   if(/首重|续重|首\d|续\d/.test(t)) return false;
-  return /单价|价格|运费|元\/|\/元|rmb|rate|price|m3|元每/.test(t);
+  if(/≤|<|＜|≥|>|＞/.test(t)) return false;
+  return /单价|价格|运费|元\/|元每|rmb\/|rate|price|m3/.test(t);
 }
 
+
 function pickCols(headers, rows){
-  var iName=-1, iCat=-1, iFirst=-1, iAdd=-1, iPrice=-1, bands=[];
-  headers.forEach(function(h,i){
-    if(/渠道代码|渠道编码|线路代码|channel\s*code/i.test(String(h))) iName = i;
-  });
-  if(iName < 0){
-    headers.forEach(function(h,i){
-      if(/渠道|产品名称|产品|线路|服务|品名|^code$|channel/i.test(String(h))) iName = i;
+  var hstr = headers.map(function(h){ return String(h); });
+  var nameCols = [];
+  hstr.forEach(function(h,i){ if(/渠道代码|渠道编码|线路代码|channel\s*code/i.test(h)) nameCols.push(i); });
+  if(!nameCols.length){
+    hstr.forEach(function(h,i){
+      if(/渠道|目的地|产品名称|产品|线路名称|线路|品名|^code$|channel/i.test(h) && !/说明|备注|备注栏/.test(h)) nameCols.push(i);
     });
   }
-  headers.forEach(function(h,i){
-    var t = String(h).replace(/\s/g,'');
-    if(iFirst<0 && /^(首重|首)(\d+(?:\.\d+)?)?(kg|公斤|g)?$/i.test(t)) iFirst = i;
-    if(iAdd<0 && /^(续重|续)(\d+(?:\.\d+)?)?(kg|公斤|g)?$/i.test(t)) iAdd = i;
-    if(iPrice<0 && isPriceHeader(t)) iPrice = i;
-    if(i !== iFirst && i !== iAdd){
+  if(!nameCols.length) nameCols = [-1];
+
+  var groups = nameCols.map(function(nc, k){
+    var to = (k+1 < nameCols.length) ? nameCols[k+1] : hstr.length;
+    return {name:nc, from:(nc<0?0:nc), to:to, first:-1, add:-1, price:-1, bands:[]};
+  });
+
+  groups.forEach(function(g){
+    for(var i=g.from;i<g.to;i++){
+      var t = String(hstr[i]).replace(/\s/g,'');
+      if(i===g.name) continue;
+      if(g.first<0 && /^(首重|首)(\d+(?:\.\d+)?)?(kg|公斤|g)?$/i.test(t)){ g.first = i; continue; }
+      if(g.add<0 && /^(续重|续)(\d+(?:\.\d+)?)?(kg|公斤|g)?$/i.test(t)){ g.add = i; continue; }
+      if(g.price<0 && isPriceHeader(t)){ g.price = i; continue; }
       var b = isBandHeader(t);
-      if(b) bands.push({col:i, lo:b.lo, hi:b.hi, mode:b.mode});
+      if(b) g.bands.push({col:i, lo:b.lo, hi:b.hi, kind:b.kind, mode:b.mode});
     }
   });
-  var cands = [];
-  headers.forEach(function(h,i){
-    if(i===iName || i===iFirst || i===iAdd || i===iPrice) return;
-    if(/渠道名称|品类|类型|类别|货物|cat|type/i.test(String(h))) cands.push(i);
+
+  var isNameCol = function(i){ return groups.some(function(g){ return g.name === i; }); };
+
+  var iCat = -1;
+  var strict = [], notes = [];
+  hstr.forEach(function(h,i){
+    if(isNameCol(i)) return;
+    if(/渠道名称|品类|类型|类别|货物|cat|type/i.test(h)) strict.push(i);
+    else if(/备注|说明|remark/i.test(h)) notes.push(i);
   });
-  if(cands.length){
-    var bestC = -1, bestCover = -1;
-    cands.forEach(function(i){
-      var nz = 0, tot = 0;
-      for(var r=1;r<Math.min(rows.length,20);r++){
+  function pickBest(list){
+    var best = -1, bc = -1;
+    var ncol = groups[0].name;
+    list.forEach(function(i){
+      var nz=0, tot=0;
+      for(var r=0;r<Math.min(rows.length,30);r++){
+        if(ncol>=0 && !String((rows[r]||[])[ncol]==null?'':(rows[r]||[])[ncol]).trim()) continue;
         var v = String((rows[r]||[])[i]==null?'':(rows[r]||[])[i]).trim();
         tot++; if(v) nz++;
       }
       var cv = tot ? nz/tot : 0;
-      if(cv > bestCover){ bestCover = cv; bestC = i; }
+      if(cv > bc){ bc = cv; best = i; }
     });
-    if(bestC >= 0 && bestCover >= 0.3) iCat = bestC;
+    return bc >= 0.25 ? best : -1;
   }
-  if(iCat<0){
-    headers.forEach(function(h,i){
-      if(i===iName || i===iFirst || i===iAdd || i===iPrice) return;
+  iCat = pickBest(strict);
+  if(iCat < 0) iCat = pickBest(notes);
+  if(iCat < 0){
+    hstr.forEach(function(h,i){
+      if(isNameCol(i)) return;
       var hit=0, tot=0;
-      for(var r=1;r<Math.min(rows.length,14);r++){
+      for(var r=0;r<Math.min(rows.length,20);r++){
+        if(groups[0].name>=0 && !String((rows[r]||[])[groups[0].name]==null?'':(rows[r]||[])[groups[0].name]).trim()) continue;
         var v = String((rows[r]||[])[i]==null?'':(rows[r]||[])[i]).trim();
         if(!v) continue; tot++;
-        if(/普货|敏感|特货|敏货|特敏|一般贸易|商检/.test(v)) hit++;
+        if(/普货|敏感|特货|敏货|特敏|一般贸易|商检/.test(v) || guessCat(v) !== '普货') hit++;
       }
       if(tot>=2 && hit/tot>=0.5 && iCat<0) iCat = i;
     });
   }
-  if(iPrice<0 && !bands.length && iFirst<0){
-    headers.forEach(function(h,i){
-      if(i===iName) return;
+
+  groups.forEach(function(g){
+    if(g.price >= 0 || g.bands.length) return;
+    for(var i=g.from;i<g.to;i++){
+      if(i===g.name || i===iCat) continue;
       var hit=0, tot=0;
-      for(var r=1;r<Math.min(rows.length,14);r++){
+      for(var r=0;r<Math.min(rows.length,20);r++){
+        if(g.name>=0 && !String((rows[r]||[])[g.name]==null?'':(rows[r]||[])[g.name]).trim()) continue;
         var v = String((rows[r]||[])[i]==null?'':(rows[r]||[])[i]).trim();
         if(!v) continue; tot++;
-        if(/\d+(?:\.\d+)?\s*元\s*\/\s*(?:m3|方|kg|公斤|cbm)/i.test(v)) hit++;
+        if(/\d+(?:\.\d+)?\s*(?:元|rmb)?\s*\/\s*(?:kg|公斤|m3|方|cbm)/i.test(v)) hit++;
       }
-      if(tot>=2 && hit/tot>=0.5 && iPrice<0) iPrice = i;
-    });
-  }
-  if(iName<0){
-    headers.forEach(function(h,i){
+      if(tot>=1 && hit>=1 && hit/tot>=0.5){ g.price = i; break; }
+    }
+  });
+
+  if(groups[0].name < 0){
+    hstr.forEach(function(h,i){
       var hit=0, tot=0;
       for(var r=1;r<Math.min(rows.length,14);r++){
         var v = String((rows[r]||[])[i]==null?'':(rows[r]||[])[i]).trim();
         if(!v) continue; tot++;
         if(/[A-Za-z]{1,4}[-_]\w+/.test(v)) hit++;
       }
-      if(tot>=2 && hit/tot>=0.5 && iName<0) iName = i;
+      if(tot>=2 && hit/tot>=0.5){ groups[0].name = i; groups[0].from = i; }
     });
   }
-  return {name:iName, cat:iCat, first:iFirst, add:iAdd, price:iPrice, bands:bands};
+
+  var g0 = groups[0];
+  return {name:g0.name, cat:iCat, first:g0.first, add:g0.add, price:g0.price,
+          bands:g0.bands, groups:groups, multi:nameCols.length>1, nameCols:nameCols};
 }
+
 
 function buildColSelectors(){
   ['colName','colCat','colPrice','colFirst','colAdd'].forEach(function(id){
@@ -561,12 +621,36 @@ function buildColSelectors(){
   document.getElementById('colAdd').value = String(p.add);
   var info = document.getElementById('bandInfo');
   if(info){
-    var bs = p.bands || [];
-    info.textContent = bs.length
-      ? '认出 ' + bs.length + ' 个档位列：' + bs.map(function(b){ return ST.headers[b.col] + '→' + b.lo + (b.hi!=null?'-'+b.hi:'+'); }).join('、')
-      : '没认到档位列，按单价列计算';
+    var txt = '';
+    if(p.multi){
+      var labels = (p.groups||[]).map(function(g, i){
+        var lb = groupLabel(ST.sheetRows, (ST.hdrIdx||0), g.name);
+        return lb || ('第' + (i+1) + '组');
+      });
+      txt = '表里有 ' + p.groups.length + ' 组渠道列（' + labels.join('、') + '），会全部生成';
+    } else {
+      var bs = p.bands || [];
+      txt = bs.length
+        ? '认出 ' + bs.length + ' 个档位列：' + bs.map(function(b){
+            return ST.headers[b.col] + '→' + (b.kind==='low' ? '≤' : '') + b.lo + (b.kind==='band' ? '-' + b.hi : (b.kind==='open' ? '+' : ''));
+          }).join('、')
+        : '没认到档位列，按单价列计算';
+    }
+    info.textContent = txt;
   }
   document.getElementById('mapCard').style.display = 'block';
+}
+
+function groupLabel(rows, idx, col){
+  for(var r=idx; r>=0 && r>=idx-3; r--){
+    var v = (rows[r]||[])[col];
+    if(v!=null && String(v).trim() !== ''){
+      var t = String(v).replace(/\s+/g,'');
+      if(/渠道代码|渠道名称/.test(t)) continue;
+      return t.slice(0,10);
+    }
+  }
+  return '';
 }
 
 
@@ -602,9 +686,10 @@ function guessMode(text){
   return 'air';
 }
 function guessCat(text){
-  if(/特货|液体|食品|医疗|大机器/.test(text)) return '特货';
-  if(/敏感|敏货|带电|F牌|化妆品|电池/.test(text)) return '敏感';
-  if(/特敏|手机|平板|笔记本/.test(text)) return '特敏';
+  var t = String(text || '').replace(/无[^，,。；;：:（）()\s无]{0,6}/g, ' ');
+  if(/特敏|手机|平板|笔记本/.test(t)) return '特敏';
+  if(/特货|医疗|液体|粉末|纯电|充电宝|药品|大机器|危险品/.test(t)) return '特货';
+  if(/敏感|敏货|F牌|仿牌|化妆品|内电|带电|带牌|电线电缆|食品|药贴|软糖|保健品/.test(t)) return '敏感';
   return '普货';
 }
 
@@ -649,77 +734,118 @@ function buildTheirs(){
   var idxHdr = (ST.hdrIdx!=null) ? ST.hdrIdx : 0;
   var sel = ST.sel || pickCols(ST.headers || [], rows.slice(idxHdr+1));
   ST.sel = sel;
-  var iName = sel.name, iCat = sel.cat, iFirst = sel.first, iAdd = sel.add, iPrice = sel.price;
-  var bands = (sel.bands || []).slice().sort(function(a,b){ return a.lo - b.lo; });
-  if(iName < 0){
+  var groups = sel.groups || [{name:sel.name, from:0, to:(ST.headers||[]).length, first:sel.first, add:sel.add, price:sel.price, bands:sel.bands||[]}];
+  var iCat = sel.cat;
+  var multi = groups.length > 1;
+  var gLabels = groups.map(function(g, i){ return multi ? (groupLabel(rows, idxHdr, g.name) || ('第' + (i+1) + '组')) : ''; });
+
+  if(sel.name < 0){
     document.getElementById('mapCard').style.display='block';
     alert('没认出渠道列，在「列对应」里手动选一下就再生成');
     return;
   }
-  if(!bands.length && iPrice < 0 && iFirst < 0){
+  var hasPrice = groups.some(function(g){ return g.bands.length || g.price >= 0 || g.first >= 0; });
+  if(!hasPrice){
     document.getElementById('mapCard').style.display='block';
     alert('没认出价格（单价列和重量/方数档位列都没找到），在「列对应」里手动选');
     return;
   }
-  var defs = bands.map(function(b, i){
-    var hi = (b.hi!=null) ? b.hi : ((i+1<bands.length) ? bands[i+1].lo - 1 : 9999);
-    return {col:b.col, hi:hi, mode:b.mode};
-  });
+
   var mainMode = 'air';
   var hintTxt = (ST.sheetName || '') + ' ' + (rows[idxHdr]||[]).join(' ');
   if(/海运|海派|CBM|立方|\bLCL/i.test(hintTxt)) mainMode = 'sea';
-  if(defs.length) mainMode = defs[0].mode;
   var sampleTxt = rows.slice(idxHdr+1, idxHdr+6).map(function(r){ return r.join(' '); }).join(' ');
   if(/元\s*\/\s*(m3|方|m³)|rmb\s*\/\s*(m3|方)/i.test(sampleTxt)) mainMode = 'sea';
 
-  var hdrNameCell = (iName>=0) ? String((rows[idxHdr]||[])[iName]==null?'':(rows[idxHdr]||[])[iName]).trim() : '';
-  var out = [], lastRaw = '';
+  var out = [];
+  var lastNm = groups.map(function(){ return ''; });
+  var lastCat = groups.map(function(){ return ''; });
+  var hdrNames = groups.map(function(g){ return g.name>=0 ? String((rows[idxHdr]||[])[g.name]==null?'':(rows[idxHdr]||[])[g.name]).trim() : ''; });
 
   for(var ri = idxHdr+1; ri < rows.length; ri++){
     var r = rows[ri] || [];
-    var nm = (iName>=0) ? String(r[iName]==null?'':r[iName]).replace(/\s+/g,' ').trim() : '';
-    if(nm && (nm === hdrNameCell || /^(渠道代码|渠道编码|渠道名称|产品名称|线路名称|服务标准|价格表|备注|合计|小计|序号)$/.test(nm))) break;
-    if(/^[\/\-—.]+$/.test(nm)) continue;
-    if(/^\d+$/.test(nm)) continue;
-    if(nm && /^Luzon|^Visayas|^Mindanao|吕宋|米沙鄢|棉兰老|^Region|^Area/i.test(nm)) break;
-    if(nm && /派送区域|参考地址|偏远地区|邮编表|以下地区/.test(r.join(' ')) && !/^[A-Za-z]{1,4}[-_]/i.test(nm)) break;
-    var pv = (iPrice>=0) ? numOf(r[iPrice]) : NaN;
-    var f  = (iFirst>=0) ? numOf(r[iFirst]) : NaN;
-    var a  = (iAdd>=0)   ? numOf(r[iAdd])   : NaN;
-    var tiers = [], seaTiers = [];
-    defs.forEach(function(d){
-      var v = numOf(r[d.col]);
-      if(isNaN(v)) return;
-      if(d.mode==='sea') seaTiers.push([d.hi, v]); else tiers.push([d.hi, v]);
+    var rowTxt = r.join(' ');
+    var firstNm = groups[0].name>=0 ? String(r[groups[0].name]==null?'':r[groups[0].name]).replace(/\s+/g,' ').trim() : '';
+    if(firstNm && (firstNm === hdrNames[0] || /^(渠道代码|渠道编码|渠道名称|产品名称|线路名称|服务标准|价格表|合计|小计|序号)$/.test(firstNm))) break;
+    if(firstNm && /派送区域|参考地址|偏远地区|邮编表|以下地区/.test(rowTxt) && !/^[A-Za-z]{1,4}[-_]/i.test(firstNm)) break;
+
+    groups.forEach(function(g, gi){
+      if(g.name < 0) return;
+      var nm = String(r[g.name]==null?'':r[g.name]).replace(/\s+/g,' ').trim();
+      if(/^[\/\-—.]+$/.test(nm)) return;
+      if(!nm){ if(!lastNm[gi]) return; nm = lastNm[gi]; }
+      else { lastNm[gi] = nm; }
+      if(/^\d+$/.test(nm)) return;
+      if(/^Luzon|^Visayas|^Mindanao|吕宋|米沙鄢|棉兰老|^Region|^Area/i.test(nm)) return;
+
+      var pv = (g.price>=0) ? numOf(r[g.price]) : NaN;
+      var f  = (g.first>=0) ? numOf(r[g.first]) : NaN;
+      var a  = (g.add>=0)   ? numOf(r[g.add])   : NaN;
+
+      var tiers = [], seaTiers = [], lowB = null, highV = null, openV = [];
+      var sorted = (g.bands||[]).slice().sort(function(x,y){ return (x.lo||0) - (y.lo||0); });
+      sorted.forEach(function(b, bi){
+        var v = numOf(r[b.col]);
+        if(isNaN(v)) return;
+        if(b.kind === 'low'){ lowB = {x:b.hi, v:v}; return; }
+        if(b.kind === 'high'){ highV = v; return; }
+        if(b.kind === 'open'){
+          var hi = 9999;
+          for(var j=bi+1;j<sorted.length;j++){
+            if(sorted[j].kind==='open' && sorted[j].lo > b.lo){ hi = sorted[j].lo - 1; break; }
+          }
+          if(b.mode==='sea') seaTiers.push([hi, v]); else tiers.push([hi, v]);
+          return;
+        }
+        if(b.mode==='sea') seaTiers.push([b.hi, v]); else tiers.push([b.hi, v]);
+      });
+      if(lowB && highV != null){
+        var eq = lowB.v / highV;
+        var useRate = (eq/lowB.x > 0.7 && eq/lowB.x < 1.3);
+        seaTiers = [[lowB.x, useRate ? (lowB.v/lowB.x) : lowB.v], [9999, highV]];
+      } else if(lowB && highV == null && !seaTiers.length){
+        seaTiers = [[lowB.x, lowB.v/lowB.x]];
+      }
+
+      var hasBand = tiers.length || seaTiers.length;
+      if(!hasBand && isNaN(pv) && isNaN(f)) return;
+
+      var mode = mainMode;
+      if(seaTiers.length && !tiers.length) mode = 'sea';
+      else if(tiers.length && !seaTiers.length) mode = 'air';
+      var priceTxt = g.price>=0 ? String(r[g.price]==null?'':r[g.price]) : '';
+      if(/\/\s*kg/i.test(priceTxt)) mode = 'air';
+      else if(/\/\s*(cbm|方|m3)/i.test(priceTxt)) mode = 'sea';
+
+      var catRaw = (iCat>=0) ? String(r[iCat]==null?'':r[iCat]).replace(/\s+/g,' ').trim() : '';
+      if(iCat>=0){
+        if(!catRaw){ catRaw = lastCat[gi]; }
+        else { lastCat[gi] = catRaw; }
+      }
+      var catTxt = catRaw.length > 16 ? (catRaw.slice(0,16) + '…') : catRaw;
+      var labelPrefix = multi ? ('【' + gLabels[gi] + '】') : '';
+      var ch = {
+        rawName: nm,
+        name: labelPrefix + nm + (catTxt ? ' · ' + catTxt : ''),
+        mode: mode,
+        cat: guessCat(nm + ' ' + catTxt),
+        first: isNaN(f)?null:f,
+        add: isNaN(a)?null:a,
+        price: isNaN(pv)?null:pv,
+        min: 0
+      };
+      if(mode==='sea'){
+        if(seaTiers.length) ch.seaTiers = seaTiers;
+        else if(tiers.length) ch.seaTiers = tiers;
+      } else {
+        if(tiers.length) ch.tiers = tiers;
+        else if(seaTiers.length) ch.tiers = seaTiers;
+      }
+      if(!ch.tiers && !ch.seaTiers && ch.price==null && ch.first==null) return;
+      var base = ch.name, dup = 1;
+      while(out.some(function(x){ return x.name === ch.name; })){ dup++; ch.name = base + ' #' + dup; }
+      out.push(ch);
     });
-    var hasBand = tiers.length || seaTiers.length;
-    if(!hasBand && isNaN(pv) && isNaN(f) && isNaN(a)) continue;
-    if(!nm){ if(!lastRaw) continue; nm = lastRaw; } else lastRaw = nm;
-    var catTxt = (iCat>=0) ? String(r[iCat]==null?'':r[iCat]).replace(/\s+/g,' ').trim() : '';
-    var mode = mainMode;
-    if(seaTiers.length && !tiers.length) mode = 'sea';
-    else if(tiers.length && !seaTiers.length) mode = 'air';
-    var ch = {
-      rawName: nm,
-      name: nm + (catTxt ? ' · ' + catTxt : ''),
-      mode: mode,
-      cat: guessCat(nm + ' ' + catTxt),
-      first: isNaN(f)?null:f,
-      add: isNaN(a)?null:a,
-      price: isNaN(pv)?null:pv,
-      min: 0
-    };
-    if(mode==='sea'){
-      if(seaTiers.length) ch.seaTiers = seaTiers;
-      else if(tiers.length) ch.seaTiers = tiers;
-    } else {
-      if(tiers.length) ch.tiers = tiers;
-      else if(seaTiers.length) ch.tiers = seaTiers;
-    }
-    if(!ch.tiers && !ch.seaTiers && ch.price==null && ch.first==null) continue;
-    var base = ch.name, dup = 1;
-    while(out.some(function(x){ return x.name === ch.name; })){ dup++; ch.name = base + ' #' + dup; }
-    out.push(ch);
   }
 
   if(!out.length){ alert('没读到有效行，检查表头行和列对应'); return; }
@@ -795,7 +921,7 @@ function bestSheetName(){
     var rows = XLSX.utils.sheet_to_json(WB.Sheets[n], {header:1, raw:true, defval:''});
     rows = rows.filter(function(r){ return r.some(function(c){ return String(c).trim() !== ''; }); });
     if(rows.length < 3) return;
-    var sc = sheetScore(rows);
+    var sc = sheetScore(rows.map(function(r){ return r.slice(0, 30); }));
     if(keyRe && keyRe.test(n)) sc += 6;
     if(/目录|说明|分类|地址|偏远|参考/.test(n)) sc -= 4;
     if(sc > bestScore){ bestScore = sc; best = n; }
