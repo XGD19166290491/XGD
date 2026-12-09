@@ -587,19 +587,28 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
 .top-notice .ndot{width:6px;height:6px;border-radius:50%;background:#c8102e;animation:npulse 2s infinite}
 @keyframes npulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}70%{box-shadow:0 0 0 7px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
 .nt-en{display:none}
-.notice-pop{position:fixed;top:62px;right:16px;width:322px;max-width:calc(100vw - 32px);background:#fff;border:1px solid #ece4e6;border-radius:14px;box-shadow:0 16px 44px rgba(16,24,40,.16);padding:14px 16px 16px;z-index:95;display:none;font-size:13px;line-height:1.75;color:#33404e}
+.notice-pop{position:fixed;top:62px;right:16px;width:362px;max-width:calc(100vw - 32px);max-height:calc(100vh - 96px);overflow-y:auto;background:#fff;border:1px solid #ece4e6;border-radius:14px;box-shadow:0 16px 44px rgba(16,24,40,.16);padding:14px 16px 16px;z-index:95;display:none;font-size:13px;line-height:1.72;color:#33404e}
 .notice-pop.show{display:block}
 .np-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
 .np-head b{font-size:14px;color:#0f1b2d}
 .np-x{border:0;background:transparent;font-size:16px;color:#98a2b3;cursor:pointer;line-height:1;padding:0 2px}
 .notice-pop ul{margin:6px 0 0;padding-left:16px}
 .notice-pop li{margin:3px 0}
+.np-title{font-size:15px;font-weight:700;color:#0f1b2d;letter-spacing:.5px}
+.np-sub{margin:5px 0 4px}
+.np-sec{margin:11px 0 2px;font-weight:700;color:#1a2b3c}
+.np-row{margin:1px 0 1px 10px;color:#33404e}
+.np-row .tag{display:inline-block;min-width:52px;color:#667085}
+.down,.up,.hl{color:#c8102e;font-weight:700}
+.np-note{margin:12px 0 0;padding-top:10px;border-top:1px dashed #e7dfe1}
+.np-warn{color:#c8102e;font-weight:700}
+.np-sign{margin-top:10px;text-align:right;color:#667085;font-size:12px;line-height:1.6}
 .notice-pop .np-en{display:none}
 body.lang-en .notice-pop .np-en{display:block}
 body.lang-en .notice-pop .np-zh{display:none}
 body.lang-en .nt-zh{display:none}
 body.lang-en .nt-en{display:inline}
-@media (max-width:560px){.notice-pop{right:8px;width:auto;max-width:calc(100vw - 16px)}.top-notice{padding:5px 10px}}
+@media (max-width:560px){.notice-pop{right:8px;width:auto;max-width:calc(100vw - 16px);font-size:12.5px;line-height:1.66;max-height:calc(100vh - 84px)}.notice-pop .np-row .tag{min-width:44px}.top-notice{padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -618,22 +627,54 @@ body.lang-en .nt-en{display:inline}
       <div class="notice-pop" id="noticePop">
         <div class="np-head"><b class="nt-zh">公告</b><b class="nt-en">Notice</b><button class="np-x" type="button" onclick="toggleNotice(event)" aria-label="关闭">×</button></div>
         <div class="np-zh">
-          <div><b>价格表已更新（2026-12-10 执行）</b></div>
-          <ul>
-            <li>马来、新加坡、菲律宾、泰国四国全渠道已按最新价格表同步</li>
-            <li>马来空运 17 元/kg 起，菲律宾海运 680 元/方起</li>
-            <li>菲律宾新增海运小包：马尼拉市区 / 外省，普货敏感分渠道按 kg 计费</li>
-            <li>报价以本页实时计算结果为准，要正式价格表请联系 19166290491</li>
-          </ul>
+          <div class="np-title">XGD 通知</div>
+          <div class="np-sub">我司价格有所更新，于 2026 年 12 月 10 日开始执行！</div>
+
+          <div class="np-sec">⑴ 马来西亚</div>
+          <div class="np-row"><span class="tag">① 西马空运</span>“普货”<span class="down">〈下调〉</span>·“敏感”<span class="down">〈下调〉</span>·“特货”<span class="down">〈下调〉</span></div>
+
+          <div class="np-sec">⑵ 菲律宾</div>
+          <div class="np-row"><span class="tag">① 空运</span>“普货”<span class="down">〈下调〉</span>·“敏感”<span class="down">〈下调〉</span>·“特货”<span class="down">〈下调〉</span></div>
+          <div class="np-row"><span class="tag">② 海运</span>“普货”<span class="down">〈下调〉</span></div>
+          <div class="np-row"><span class="tag"></span><span class="hl">新增菲律宾海运小包渠道！</span></div>
+
+          <div class="np-sec">⑶ 新加坡空运</div>
+          <div class="np-row">“普货”<span class="down">〈下调〉</span>·“敏感”<span class="down">〈下调〉</span>·“特货”<span class="down">〈下调〉</span></div>
+
+          <div class="np-sec">⑷ 泰国陆运小包</div>
+          <div class="np-row">“D类”<span class="up">〈上调〉</span></div>
+
+          <div class="np-note">
+            <div><b>新仓库</b>：深圳龙华仓、义乌仓 大力收货</div>
+            <div><span class="np-warn">每个渠道的注意事项有变动，特殊地址区域一定要注意！！！</span></div>
+            <div>若没有收到价格表的，请联系我们，感谢！</div>
+          </div>
+          <div class="np-sign">新港大货运代理有限公司<br>2026 年 12 月 09 日</div>
         </div>
         <div class="np-en">
-          <div><b>Rate card updated (effective 2026-12-10)</b></div>
-          <ul>
-            <li>All channels for Malaysia, Singapore, Philippines and Thailand synced to the latest rate card</li>
-            <li>Malaysia air from 17 CNY/kg; Philippines sea from 680 CNY/CBM</li>
-            <li>New Philippines sea parcel: Metro Manila / provincial, general and sensitive, billed per kg</li>
-            <li>Live result on this page is authoritative. Rate card: 19166290491</li>
-          </ul>
+          <div class="np-title">XGD Notice</div>
+          <div class="np-sub">Our rates have been updated, effective 10 Dec 2026.</div>
+
+          <div class="np-sec">(1) Malaysia</div>
+          <div class="np-row"><span class="tag">West air</span>general / sensitive / special — <span class="down">down</span></div>
+
+          <div class="np-sec">(2) Philippines</div>
+          <div class="np-row"><span class="tag">Air</span>general / sensitive / special — <span class="down">down</span></div>
+          <div class="np-row"><span class="tag">Sea</span>general — <span class="down">down</span></div>
+          <div class="np-row"><span class="tag"></span><span class="hl">New: Philippines sea parcel channel</span></div>
+
+          <div class="np-sec">(3) Singapore air</div>
+          <div class="np-row">general / sensitive / special — <span class="down">down</span></div>
+
+          <div class="np-sec">(4) Thailand land parcel</div>
+          <div class="np-row">Class D — <span class="up">up</span></div>
+
+          <div class="np-note">
+            <div><b>New warehouses</b>: Shenzhen Longhua and Yiwu, receiving cargo.</div>
+            <div><span class="np-warn">Notes for each channel have changed — pay close attention to remote and special postcode areas.</span></div>
+            <div>Contact us if you have not received the rate card.</div>
+          </div>
+          <div class="np-sign">Shenzhen SINKUNGDA Freight Forwarder Co., Ltd<br>9 Dec 2026</div>
         </div>
       </div>
       <div class="contact">业务对接（微信同号）<b>19166290491</b> <a class="wa-link" href="https://wa.me/8619166290491" target="_blank" rel="noopener" title="WhatsApp +86 191 6629 0491">WhatsApp<span class="wa-num"> +86 191 6629 0491</span></a></div>
