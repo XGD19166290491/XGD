@@ -5135,7 +5135,7 @@ try{ xgdDlSync(); }catch(e){}
 </script>
 <script>
 /* ===== 船期表 · 数据在 SHIP 里改，改完同步改 SHIP_UPDATED ===== */
-var SHIP_UPDATED = '2026-12-07';
+var SHIP_UPDATED = '2026-12-09';
 var SHIP_LANES = {
   MY:{zh:'南沙 → 巴生北（西马）', en:'Nansha → Port Klang North (West MY)', sub:{zh:'西马主要邮编', en:'main West MY postcodes'}},
   SG:{zh:'南沙 → 新加坡', en:'Nansha → Singapore', sub:{zh:'新加坡全境', en:'nationwide'}},
@@ -5154,11 +5154,9 @@ var SHIP = [
   {lane:'SG',car:'OOCL', vsl:'FUTURE',           voy:'060S',      cut:'2026-12-05', etd:'2026-12-07', eta:'2026-12-11'},
   {lane:'SG',car:'EMC',  vsl:'BENYAPAR BHUM',    voy:'002W',      cut:'2026-12-08', etd:'2026-12-10', eta:'2026-12-15'},
   {lane:'SG',car:'WHL',  vsl:'WAN HAI 367',      voy:'S037',      cut:'2026-12-10', etd:'2026-12-13', eta:'2026-12-17'},
-  /* 南沙 → 马尼拉北（菲律宾）· 待更新 */
-  {lane:'PH',car:'SITC', vsl:'SITC SHANGDE',     voy:'2630S',     cut:'2026-11-25', etd:'2026-11-26', eta:'2026-11-28'},
-  {lane:'PH',car:'WHL',  vsl:'WAN HAI 311',      voy:'S265',      cut:'2026-11-26', etd:'2026-11-28', eta:'2026-12-01'},
-  {lane:'PH',car:'TSL',  vsl:'TS KWANGYANG',     voy:'2622S',     cut:'2026-11-27', etd:'2026-11-28', eta:'2026-12-02'},
-  {lane:'PH',car:'TSL',  vsl:'TS QINGDAO',       voy:'2621S',     cut:'2026-12-01', etd:'2026-12-04', eta:'2026-12-07'}
+  /* 南沙 → 马尼拉北（菲律宾） */
+  {lane:'PH',car:'WHL',  vsl:'WAN HAI 316',      voy:'S258',      cut:'2026-12-17', etd:'2026-12-19', eta:'2026-12-23'},
+  {lane:'PH',car:'TSL',  vsl:'ZHONG GU XIA MEN', voy:'2612S',     cut:'2026-12-18', etd:'2026-12-20', eta:'2026-12-24'}
 ];
 var SHIP_TXT = {
   zh:{title:'当周船期 · 南沙出港', upd:'更新于 {d} · 每周更新',
