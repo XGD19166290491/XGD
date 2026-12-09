@@ -581,6 +581,25 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
 .lv2-fold-btn{margin-left:auto;align-self:flex-start;flex:0 0 auto;font-size:11.5px;color:#c8102e;background:#fff;border:1px solid #f0d5d8;border-radius:6px;padding:3px 9px;font-family:inherit;cursor:pointer}
 .lv2-fold-head{display:flex;align-items:center;gap:8px}
 @media(min-width:820px){ .lv2-nav{margin:0 0 16px;justify-content:center} .lv2-step{margin:30px 0 14px} }
+/* 顶部公告 */
+.top-notice{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;border:1px solid #f2c9cf;background:linear-gradient(135deg,#fff3f4,#fff);color:#c8102e;font-size:12px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.top-notice:hover{border-color:#c8102e;background:#fff}
+.top-notice .ndot{width:6px;height:6px;border-radius:50%;background:#c8102e;animation:npulse 2s infinite}
+@keyframes npulse{0%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}70%{box-shadow:0 0 0 7px rgba(200,16,46,0)}100%{box-shadow:0 0 0 0 rgba(200,16,46,0)}}
+.nt-en{display:none}
+.notice-pop{position:fixed;top:62px;right:16px;width:322px;max-width:calc(100vw - 32px);background:#fff;border:1px solid #ece4e6;border-radius:14px;box-shadow:0 16px 44px rgba(16,24,40,.16);padding:14px 16px 16px;z-index:95;display:none;font-size:13px;line-height:1.75;color:#33404e}
+.notice-pop.show{display:block}
+.np-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.np-head b{font-size:14px;color:#0f1b2d}
+.np-x{border:0;background:transparent;font-size:16px;color:#98a2b3;cursor:pointer;line-height:1;padding:0 2px}
+.notice-pop ul{margin:6px 0 0;padding-left:16px}
+.notice-pop li{margin:3px 0}
+.notice-pop .np-en{display:none}
+body.lang-en .notice-pop .np-en{display:block}
+body.lang-en .notice-pop .np-zh{display:none}
+body.lang-en .nt-zh{display:none}
+body.lang-en .nt-en{display:inline}
+@media (max-width:560px){.notice-pop{right:8px;width:auto;max-width:calc(100vw - 16px)}.top-notice{padding:5px 10px}}
 </style>
 </head>
 <body>
@@ -592,6 +611,30 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
       <div class="lang-switch">
         <button class="lang-btn on" data-lang="zh" onclick="setLang('zh')">中文</button>
         <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+      </div>
+      <button class="top-notice" id="noticeBtn" type="button" onclick="toggleNotice(event)" title="查看公告">
+        <span class="ndot"></span><span class="nt-zh">公告</span><span class="nt-en">Notice</span>
+      </button>
+      <div class="notice-pop" id="noticePop">
+        <div class="np-head"><b class="nt-zh">公告</b><b class="nt-en">Notice</b><button class="np-x" type="button" onclick="toggleNotice(event)" aria-label="关闭">×</button></div>
+        <div class="np-zh">
+          <div><b>价格表已更新（2026-12-10 执行）</b></div>
+          <ul>
+            <li>马来、新加坡、菲律宾、泰国四国全渠道已按最新价格表同步</li>
+            <li>马来空运 17 元/kg 起，菲律宾海运 680 元/方起</li>
+            <li>菲律宾新增海运小包：马尼拉市区 / 外省，普货敏感分渠道按 kg 计费</li>
+            <li>报价以本页实时计算结果为准，要正式价格表请联系 19166290491</li>
+          </ul>
+        </div>
+        <div class="np-en">
+          <div><b>Rate card updated (effective 2026-12-10)</b></div>
+          <ul>
+            <li>All channels for Malaysia, Singapore, Philippines and Thailand synced to the latest rate card</li>
+            <li>Malaysia air from 17 CNY/kg; Philippines sea from 680 CNY/CBM</li>
+            <li>New Philippines sea parcel: Metro Manila / provincial, general and sensitive, billed per kg</li>
+            <li>Live result on this page is authoritative. Rate card: 19166290491</li>
+          </ul>
+        </div>
       </div>
       <div class="contact">业务对接（微信同号）<b>19166290491</b> <a class="wa-link" href="https://wa.me/8619166290491" target="_blank" rel="noopener" title="WhatsApp +86 191 6629 0491">WhatsApp<span class="wa-num"> +86 191 6629 0491</span></a></div>
     </div>
@@ -1056,16 +1099,16 @@ var PRICE = {
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'1250/方+10/台·不分品牌、不分全套/单机头、不分新旧' },
       { id:'PH-S8', name:'海运小包·马尼拉普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
-        first:30, add:15, bulk:14, bulkFrom:10.1, dimDiv:3500,
+        first:30, add:15, bulk:14, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
         note:'首重30+续重15·10.1kg+按14/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S9', name:'海运小包·马尼拉敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
-        first:35, add:16, bulk:15, bulkFrom:10.1, dimDiv:3500,
+        first:35, add:16, bulk:15, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
         note:'首重35+续重16·10.1kg+按15/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S10', name:'海运小包·外省普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
-        first:50, add:20, bulk:19, bulkFrom:10.1, dimDiv:3500,
+        first:50, add:20, bulk:19, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
         note:'首重50+续重20·10.1kg+按19/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S11', name:'海运小包·外省敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
-        first:52, add:21, bulk:20, bulkFrom:10.1, dimDiv:3500,
+        first:52, add:21, bulk:20, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
         note:'首重52+续重21·10.1kg+按20/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S6', name:'宿务/达沃普货', grp:'整柜/单询', cat:'普货', type:'quote', eta:'单询',
         price:null,
@@ -1225,6 +1268,19 @@ function setLang(l){
     setTimeout(function(){ if(LANG === 'en') translateAll(); }, ms);
   });
 }
+/* 顶部公告：点按钮展开，点空白收起 */
+function toggleNotice(ev){
+  if(ev && ev.stopPropagation) ev.stopPropagation();
+  var p = document.getElementById('noticePop');
+  if(!p) return;
+  p.classList.toggle('show');
+}
+document.addEventListener('click', function(e){
+  var p = document.getElementById('noticePop'), b = document.getElementById('noticeBtn');
+  if(!p || !p.classList.contains('show')) return;
+  if(p.contains(e.target) || (b && b.contains(e.target))) return;
+  p.classList.remove('show');
+});
 
 (function langBoot(){
   /* 默认中文：不读本地缓存的英文偏好，只有 URL 显式带 ?lang=en 才进英文 */
@@ -2741,6 +2797,23 @@ function calc(){
     else { cbmC += cb1; }
   });
   var sur = calcSurcharge(ch, batches);
+  /* 海运小包单件超限硬拦截：单件计费重超上限 / 最长边超限，直接不出价 */
+  var capBlockFlag = false;
+  if(ch.type === 'parcel' && ch.capKg){
+    var capWhy = [];
+    batches.forEach(function(b, i){
+      var per = Math.max(b.WT || 0, ((b.L||0)*(b.W||0)*(b.H||0))/(ch.dimDiv || 6000));
+      if(per > ch.capKg) capWhy.push('第' + (i+1) + '批单件计费重 ' + fmt(per) + 'kg');
+      var mx = Math.max(b.L || 0, b.W || 0, b.H || 0);
+      if(ch.maxSide && mx > ch.maxSide) capWhy.push('第' + (i+1) + '批单边 ' + mx + 'cm');
+    });
+    if(capWhy.length){
+      sur.blocked = true;
+      capBlockFlag = true;
+      if(!sur.list) sur.list = [];
+      sur.list.push({t:'超小包限制', d: capWhy.join('；') + ' — 本渠道单件≤' + ch.capKg + 'kg、最长边≤' + ch.maxSide + 'cm，超限请改海运大货或单询', warn:true});
+    }
+  }
   var base = 0, billText = '', rateText = '';
   var qBillMode = '', qUnitTxt = '', qFreightExtra = [], qFreightOnly = null, qRateDetail = '';
 
@@ -3041,7 +3114,7 @@ function calc(){
     (qRateDetail ? '<div>运费构成：' + escHtml(qRateDetail) + '</div>' : '');
   document.getElementById('rEta').textContent = ch.eta;
   var rp = document.getElementById('rPrice');
-  rp.textContent = blocked ? '需人工确认' : ((ch.type === 'fcl' || ch.type === 'quote') ? '单询' : money(total));
+  rp.textContent = blocked ? (capBlockFlag ? '超限·需单询' : '需人工确认') : ((ch.type === 'fcl' || ch.type === 'quote') ? '单询' : money(total));
   rp.className = blocked ? 'txt' : '';
   document.getElementById('rUnit').textContent = (blocked || ch.type === 'fcl' || ch.type === 'quote') ? '' : ' 元';
   }
