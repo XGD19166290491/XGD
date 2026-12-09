@@ -1055,6 +1055,18 @@ var PRICE = {
         price:1250, minCbm:0.5, stepCbm:0.1, addPerPcs:10,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'1250/方+10/台·不分品牌、不分全套/单机头、不分新旧' },
+      { id:'PH-S8', name:'海运小包·马尼拉普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
+        first:30, add:15, bulk:14, bulkFrom:10.1, dimDiv:3500,
+        note:'首重30+续重15·10.1kg+按14/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+      { id:'PH-S9', name:'海运小包·马尼拉敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
+        first:35, add:16, bulk:15, bulkFrom:10.1, dimDiv:3500,
+        note:'首重35+续重16·10.1kg+按15/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+      { id:'PH-S10', name:'海运小包·外省普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
+        first:50, add:20, bulk:19, bulkFrom:10.1, dimDiv:3500,
+        note:'首重50+续重20·10.1kg+按19/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+      { id:'PH-S11', name:'海运小包·外省敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
+        first:52, add:21, bulk:20, bulkFrom:10.1, dimDiv:3500,
+        note:'首重52+续重21·10.1kg+按20/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S6', name:'宿务/达沃普货', grp:'整柜/单询', cat:'普货', type:'quote', eta:'单询',
         price:null,
         note:'宿务/达沃地区海运单询·普货（无电磁无牌/无牌家电/3C类）·1方起·不接报关件' },
@@ -1324,7 +1336,10 @@ var refs = {
       ['PH-A1 普货', '1-10kg|首50续35/kg<br>11-50kg|24/kg<br>51-100kg|24/kg<br>101-300kg|23.5/kg<br>301kg+|23/kg'],['PH-A2 敏感', '1-10kg|首55续45/kg<br>11-50kg|31/kg<br>51-100kg|31/kg<br>101-300kg|30/kg<br>301kg+|30/kg'],['PH-A3 特货', '1-10kg|首60续45/kg<br>11-50kg|32/kg<br>51-100kg|32/kg<br>101-300kg|31/kg<br>301kg+|31/kg'],['PH-A4 手机/笔记本', '55/kg+10/台']
     ]],
     ['海运（包税）', [
-      ['PH-S1 普货', '680 元/方'],['PH-S2 敏感', '780'],['PH-S3 特货', '880'],['PH-S4 医疗/液体', '1100'],['PH-S5 手机/平板', '1250+10/台'],['PH-S6/7 宿务达沃', '单询']
+      ['PH-S1 普货', '680 元/方'],['PH-S2 敏感', '780'],['PH-S3 特货', '880'],['PH-S4 医疗/液体', '1100'],['PH-S5 手机/平板', '1250+10/台']
+    ]],
+    ['海运小包（包税）', [
+      ['PH-S8 马尼拉普货', '1-10kg|首30续15/kg<br>10.1kg+|14/kg'],['PH-S9 马尼拉敏感', '1-10kg|首35续16/kg<br>10.1kg+|15/kg'],['PH-S10 外省普货', '1-10kg|首50续20/kg<br>10.1kg+|19/kg'],['PH-S11 外省敏感', '1-10kg|首52续21/kg<br>10.1kg+|20/kg'],['PH-S6/7 宿务达沃', '单询']
     ]]
   ],
   TH: [
@@ -2317,7 +2332,13 @@ function kgQuote(){
 
   var rows = [];
   PRICE[curC].channels.forEach(function(ch){
-    if(ch.type !== 'air') return;   /* 重量速算只覆盖空运：海运按方、小包按票都要实际尺寸/件数 */
+    if(ch.type === 'parcel'){
+      var pp = fmt(parcelPrice(ch, total));
+      rows.push({id:ch.id, name:ch.name, grp:ch.grp, cat:ch.cat || '', eta:ch.eta || '',
+                 price:pp, detail:parcelLabel(ch, total), warn:'', east:(ch.grp.indexOf('东马') >= 0)});
+      return;
+    }
+    if(ch.type !== 'air') return;   /* 重量速算覆盖空运与小包：海运按方、整柜单询走尺寸模式 */
     var price = null, detail = '', warn = '';
     price = tierPrice(ch.tiers, total);
     if(price == null) return;
@@ -2848,12 +2869,19 @@ function calc(){
   }
   else if(ch.type === 'parcel'){
     var wkg = Math.ceil(Math.max(actual, volW));
+    var dimD = 6000;
+    if(ch.dimDiv && ch.dimDiv !== 6000){
+      var vwP = 0;
+      batches.forEach(function(b){ vwP += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
+      wkg = Math.ceil(Math.max(actual, vwP));
+      dimD = ch.dimDiv;
+    }
     base = fmt(parcelPrice(ch, wkg));
     qFreightOnly = base;
     rateText = parcelLabel(ch, wkg);
     qUnitTxt = parcelLabel(ch, wkg);
     qBillMode = '泡重/实重取大';
-    billText = wkg + ' kg（计费重·泡重/实重取大）';
+    billText = wkg + ' kg（计费重·除' + dimD + '泡重/实重取大）';
     calcQty = wkg;
     kg = wkg;
   }
@@ -2989,7 +3017,13 @@ function calc(){
     document.getElementById('rUnit').textContent = (blocked || ch.type === 'fcl' || ch.type === 'quote') ? '' : ' CNY';
   } else {
   document.getElementById('rBill').textContent = billText;
-  document.getElementById('rVolW').textContent = fmt(volW) + ' kg（体积重合计）';
+  var volDisp = volW, volNote = '';
+  if(ch.type === 'parcel' && ch.dimDiv && ch.dimDiv !== 6000){
+    volDisp = 0;
+    batches.forEach(function(b){ volDisp += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
+    volNote = '·除' + ch.dimDiv;
+  }
+  document.getElementById('rVolW').textContent = fmt(volDisp) + ' kg（体积重合计' + volNote + '）';
   document.getElementById('rActual').textContent = fmt(actual) + ' kg';
   document.getElementById('rCnt').textContent = batches.length + ' 批 / ' + totalN + ' 件';
   document.getElementById('rBase').textContent = (ch.type === 'fcl' || ch.type === 'quote' || blocked) ? '—' : money(qFreightOnly != null ? qFreightOnly : base) + ' 元';
