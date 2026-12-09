@@ -3042,6 +3042,13 @@ function calc(){
     routeMs.forEach(function(x){ sur.list.push({t:'不符合渠道要求', d:x, warn:true}); });
   }
   var blocked = !!sur.blocked || routeMs.length > 0;
+  /* 小包按表内口径算体积重，供计费说明与详情页统一显示 */
+  var volDisp = volW, volNote = '';
+  if(ch.type === 'parcel' && ch.dimDiv && ch.dimDiv !== 6000){
+    volDisp = 0;
+    batches.forEach(function(b){ volDisp += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
+    volNote = '·除' + ch.dimDiv;
+  }
   var _rEn = (typeof LANG !== 'undefined' && LANG === 'en');
   var _rNm = (_rEn && typeof CH_EN !== 'undefined' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name;
   var _rCt = (_rEn && PRICE[curC].en) ? PRICE[curC].en : PRICE[curC].name;
@@ -3080,7 +3087,7 @@ function calc(){
     }
     document.getElementById('rYiwu').innerHTML = yiwuTxt;
     document.getElementById('rRate').innerHTML =
-      '<div>Basis: ' + escHtml(_bModeEn || '—') + ' (actual ' + fmt(actual) + ' / volumetric ' + fmt(volW) + ')</div>' +
+      '<div>Basis: ' + escHtml(_bModeEn || '—') + ' (actual ' + fmt(actual) + ' / volumetric ' + fmt(volDisp) + ')</div>' +
       '<div>Rate: ' + escHtml(_cnToEn(qUnitTxt) || 'on request') + '</div>' +
       (qRateDetail ? '<div>Freight breakdown: ' + escHtml(_cnToEn(qRateDetail)) + '</div>' : '');
     document.getElementById('rEta').textContent = ch.eta;
@@ -3090,12 +3097,6 @@ function calc(){
     document.getElementById('rUnit').textContent = (blocked || ch.type === 'fcl' || ch.type === 'quote') ? '' : ' CNY';
   } else {
   document.getElementById('rBill').textContent = billText;
-  var volDisp = volW, volNote = '';
-  if(ch.type === 'parcel' && ch.dimDiv && ch.dimDiv !== 6000){
-    volDisp = 0;
-    batches.forEach(function(b){ volDisp += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
-    volNote = '·除' + ch.dimDiv;
-  }
   document.getElementById('rVolW').textContent = fmt(volDisp) + ' kg（体积重合计' + volNote + '）';
   document.getElementById('rActual').textContent = fmt(actual) + ' kg';
   document.getElementById('rCnt').textContent = batches.length + ' 批 / ' + totalN + ' 件';
@@ -3109,7 +3110,7 @@ function calc(){
   }
   document.getElementById('rYiwu').innerHTML = yiwuTxt;
   document.getElementById('rRate').innerHTML =
-    '<div>计费方式：' + escHtml(qBillMode || '—') + '（实重 ' + fmt(actual) + ' / 泡重 ' + fmt(volW) + '）</div>' +
+    '<div>计费方式：' + escHtml(qBillMode || '—') + '（实重 ' + fmt(actual) + ' / 泡重 ' + fmt(volDisp) + '）</div>' +
     '<div>单价：' + escHtml(qUnitTxt || '单询') + '</div>' +
     (qRateDetail ? '<div>运费构成：' + escHtml(qRateDetail) + '</div>' : '');
   document.getElementById('rEta').textContent = ch.eta;
