@@ -274,7 +274,7 @@ footer .dl-note{font-size:12px;color:#98A2B3}
 .wa-num{font-weight:600;letter-spacing:.02em;margin-left:5px}
 .wa-tel{color:#5ce8a0;text-decoration:none;font-weight:600}
 .wa-tel:hover{text-decoration:underline}
-@media (max-width:560px){.wa-num{display:none}.topbar-right{flex-direction:column;align-items:flex-end;gap:6px}.lang-switch{flex-shrink:0;white-space:nowrap}}
+@media (max-width:560px){.wa-num{display:none}.topbar-right{flex-wrap:wrap;justify-content:flex-end;gap:8px}.lang-switch{flex-shrink:0;white-space:nowrap}}
 .wx-overlay{position:fixed;inset:0;background:rgba(9,15,24,.86);display:flex;align-items:center;justify-content:center;z-index:999;cursor:zoom-out}
 .wx-overlay img{width:min(80vw,380px);border-radius:6px;background:#fff;padding:14px}
 
@@ -1142,17 +1142,17 @@ var PRICE = {
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'1250/方+10/台·不分品牌、不分全套/单机头、不分新旧' },
       { id:'PH-S8', name:'海运小包·马尼拉普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
-        first:30, add:15, bulk:14, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
-        note:'首重30+续重15·10.1kg+按14/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+        first:30, add:15, bulk:14, bulkFrom:10.1, capDiv:3500, capKg:50, maxSide:120,
+        note:'首重30+续重15·10.1kg+按14/kg·1kg起·运费材积÷6000与实重取大·末端派送材积÷3500·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S9', name:'海运小包·马尼拉敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
-        first:35, add:16, bulk:15, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
-        note:'首重35+续重16·10.1kg+按15/kg·1kg起·材积除3500与实重取大·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+        first:35, add:16, bulk:15, bulkFrom:10.1, capDiv:3500, capKg:50, maxSide:120,
+        note:'首重35+续重16·10.1kg+按15/kg·1kg起·运费材积÷6000与实重取大·末端派送材积÷3500·市区邮编1000-1800·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S10', name:'海运小包·外省普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
-        first:50, add:20, bulk:19, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
-        note:'首重50+续重20·10.1kg+按19/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+        first:50, add:20, bulk:19, bulkFrom:10.1, capDiv:3500, capKg:50, maxSide:120,
+        note:'首重50+续重20·10.1kg+按19/kg·1kg起·运费材积÷6000与实重取大·末端派送材积÷3500·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S11', name:'海运小包·外省敏感', grp:'海运小包', cat:'敏感', type:'parcel', yiwu:1, eta:'20-28天', tag:'马尼拉以外',
-        first:52, add:21, bulk:20, bulkFrom:10.1, dimDiv:3500, capKg:50, maxSide:120,
-        note:'首重52+续重21·10.1kg+按20/kg·1kg起·材积除3500与实重取大·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
+        first:52, add:21, bulk:20, bulkFrom:10.1, capDiv:3500, capKg:50, maxSide:120,
+        note:'首重52+续重21·10.1kg+按20/kg·1kg起·运费材积÷6000与实重取大·末端派送材积÷3500·马尼拉以外地区·单件最长边≤120cm、≤50kg、计费重上限50kg·义乌与派送费另计' },
       { id:'PH-S6', name:'宿务/达沃普货', grp:'整柜/单询', cat:'普货', type:'quote', eta:'单询',
         price:null,
         note:'宿务/达沃地区海运单询·普货（无电磁无牌/无牌家电/3C类）·1方起·不接报关件' },
@@ -2845,8 +2845,8 @@ function calc(){
   if(ch.type === 'parcel' && ch.capKg){
     var capWhy = [];
     batches.forEach(function(b, i){
-      var per = Math.max(b.WT || 0, ((b.L||0)*(b.W||0)*(b.H||0))/(ch.dimDiv || 6000));
-      if(per > ch.capKg) capWhy.push('第' + (i+1) + '批单件计费重 ' + fmt(per) + 'kg');
+      var per = Math.max(b.WT || 0, ((b.L||0)*(b.W||0)*(b.H||0))/(ch.capDiv || 3500));
+      if(per > ch.capKg) capWhy.push('第' + (i+1) + '批末端派送材积重 ' + fmt(per) + 'kg');
       var mx = Math.max(b.L || 0, b.W || 0, b.H || 0);
       if(ch.maxSide && mx > ch.maxSide) capWhy.push('第' + (i+1) + '批单边 ' + mx + 'cm');
     });
@@ -2854,7 +2854,7 @@ function calc(){
       sur.blocked = true;
       capBlockFlag = true;
       if(!sur.list) sur.list = [];
-      sur.list.push({t:'超小包限制', d: capWhy.join('；') + ' — 本渠道单件≤' + ch.capKg + 'kg、最长边≤' + ch.maxSide + 'cm，超限请改海运大货或单询', warn:true});
+      sur.list.push({t:'超小包限制', d: capWhy.join('；') + ' — 末端派送口径单件≤' + ch.capKg + 'kg、最长边≤' + ch.maxSide + 'cm，超限请改海运大货或单询', warn:true});
     }
   }
   var base = 0, billText = '', rateText = '';
@@ -2985,19 +2985,12 @@ function calc(){
   }
   else if(ch.type === 'parcel'){
     var wkg = Math.ceil(Math.max(actual, volW));
-    var dimD = 6000;
-    if(ch.dimDiv && ch.dimDiv !== 6000){
-      var vwP = 0;
-      batches.forEach(function(b){ vwP += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
-      wkg = Math.ceil(Math.max(actual, vwP));
-      dimD = ch.dimDiv;
-    }
     base = fmt(parcelPrice(ch, wkg));
     qFreightOnly = base;
     rateText = parcelLabel(ch, wkg);
     qUnitTxt = parcelLabel(ch, wkg);
     qBillMode = '泡重/实重取大';
-    billText = wkg + ' kg（计费重·除' + dimD + '泡重/实重取大）';
+    billText = wkg + ' kg（计费重·泡重/实重取大）';
     calcQty = wkg;
     kg = wkg;
   }
@@ -3087,11 +3080,6 @@ function calc(){
   var blocked = !!sur.blocked || routeMs.length > 0;
   /* 小包按表内口径算体积重，供计费说明与详情页统一显示 */
   var volDisp = volW, volNote = '';
-  if(ch.type === 'parcel' && ch.dimDiv && ch.dimDiv !== 6000){
-    volDisp = 0;
-    batches.forEach(function(b){ volDisp += b.L*b.W*b.H*(b.N||0)/ch.dimDiv; });
-    volNote = '·除' + ch.dimDiv;
-  }
   var _rEn = (typeof LANG !== 'undefined' && LANG === 'en');
   var _rNm = (_rEn && typeof CH_EN !== 'undefined' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name;
   var _rCt = (_rEn && PRICE[curC].en) ? PRICE[curC].en : PRICE[curC].name;
