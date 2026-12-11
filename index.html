@@ -791,7 +791,7 @@ body.lang-en .nt-en{display:inline}
           <option value="full">全泡（取较大者）</option>
           <option value="actual">实重计费</option>
         </select>
-        <div id="modeHint" style="font-size:11px;color:#8a8f98;margin-top:6px;line-height:1.5">泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计</div>
+        <div style="font-size:11px;color:#8a8f98;margin-top:6px;line-height:1.5">泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计</div>
       </div>
       <div class="field"><label>交货仓（决定是否收义乌仓费）</label>
         <select id="fHub">
@@ -800,29 +800,6 @@ body.lang-en .nt-en{display:inline}
           <option value="gz">广州白云仓 · 不收义乌费</option>
           <option value="yw">义乌仓 · 按渠道加收义乌仓费</option>
         </select>
-      </div>
-    </div>
-
-    <div id="baoCard" style="margin:0 0 14px;padding:10px 12px;background:#fff;border:1px solid #e4e7ec;border-radius:10px">
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        <span style="font-size:13px;color:#B54708;font-weight:800">报关件（一般贸易）</span>
-        <span id="baoBadge" style="font-size:12px;color:#B54708;font-weight:700"></span>
-        <button type="button" onclick="try{setSvc('off')}catch(e){setBao('off')}" style="margin-left:auto;background:#fff;border:1px solid #e4e7ec;color:#667085;font-size:11px;padding:3px 9px;border-radius:6px;cursor:pointer;white-space:nowrap;flex:0 0 auto">改回包税 DDP ×</button>
-      </div>
-      <div id="baoFields" style="display:none;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:10px">
-        <div class="field"><label>报关费（表内固定）</label><div class="unit-wrap"><input type="number" id="fBaoFee" min="0" step="1" readonly style="background:#f5f5f4;color:#8a4b00;font-weight:700;cursor:not-allowed"><span class="u">元/票</span></div></div>
-        <div class="field"><label>资料页数</label><div class="unit-wrap"><input type="number" id="fBaoPage" min="1" step="1" value="1" oninput="onBaoInput()"><span class="u">页</span></div></div>
-        <div class="field" id="baoHkRow"><label style="white-space:nowrap">起飞地</label>
-          <select id="fBaoHk" onchange="setBaoHk(this.value)">
-            <option value="cn">国内飞（深圳 / 广州仓）</option>
-            <option value="hk">香港飞（香港仓交仓）</option>
-          </select>
-        </div>
-      </div>
-      <div id="baoSum" style="display:none;font-size:12px;color:#8a6b3d;line-height:1.75;margin-top:9px"></div>
-      <div id="baoMore" style="display:none;margin-top:4px">
-        <button type="button" onclick="toggleBaoOrig()" id="baoOrigBtn" style="background:none;border:none;padding:0;color:#98a2b3;font-size:11px;cursor:pointer">查看价格表原文 ▾</button>
-        <div id="baoOrig" style="display:none;font-size:11px;color:#98a2b3;line-height:1.65;margin-top:6px;padding:8px 10px;background:#fafafa;border-radius:6px"></div>
       </div>
     </div>
 
@@ -1107,13 +1084,13 @@ var PRICE = {
         sur:{air:{w:100,l:180,consult:'单件超100kg或双边超180*100*100cm需提前咨询派送附加费'}},
         note:'真空包装干货食品、化妆品、保健品、少量液体、F牌、电池等·粉末不接·不包税·GST9%另计' },
       { id:'SG-S1', name:'海运普货', grp:'海运', cat:'普货', type:'sea', yiwu:60, eta:'12-20天',
-        seaTiers:[{max:0.3,p:220,flat:true},{max:0.6,p:280,flat:true},{max:1,p:330,flat:true},{max:Infinity,p:330}],
+        seaTiers:[{max:0.3,p:220},{max:0.6,p:280},{max:Infinity,p:330}],
         sur:{sea:{w:300,l:200,fee:150,per:'票',l2:250,fee2:200,per2:'票',w3:800,l3:300,consult:'单件超800kg或单边超3米需单询费用'}},
-        note:'0.1-0.3方 220元/票、0.31-0.6方 280元/票、0.61-1方 330元/票（每档整票收，不按方乘）、1方以上 330元/方·含派送·不包税，GST9%另计' },
+        note:'分段计价：0.1-0.3方220/方、0.4-0.6方280/方、0.7方+330/方·含派送·不包税，GST9%另计' },
       { id:'SG-S2', name:'海运敏感', grp:'海运', cat:'敏感', type:'sea', yiwu:60, eta:'12-20天',
-        seaTiers:[{max:0.3,p:250,flat:true},{max:0.6,p:300,flat:true},{max:1,p:350,flat:true},{max:Infinity,p:350}],
+        seaTiers:[{max:0.3,p:250},{max:0.6,p:300},{max:Infinity,p:350}],
         sur:{sea:{w:300,l:200,fee:150,per:'票',l2:250,fee2:200,per2:'票',w3:800,l3:300,consult:'单件超800kg或单边超3米需单询费用'}},
-        note:'0.1-0.3方 250元/票、0.31-0.6方 300元/票、0.61-1方 350元/票、1方以上 350元/方·含派送·不包税，GST9%另计' },
+        note:'敏感250/300/350分段·含派送·不包税，GST9%另计' },
       { id:'SG-S3', name:'海运一般贸易', grp:'海运', cat:'报关', type:'sea', yiwu:60, eta:'单询',
         price:450, minCbm:1,
         sur:{sea:{w:300,l:200,fee:150,per:'票',l2:250,fee2:200,per2:'票',w3:800,l3:300,consult:'单件超800kg或单边超3米需单询费用'}},
@@ -1145,23 +1122,23 @@ var PRICE = {
         sur:{air:{w:68,lims:{L:120,W:80,H:80},fee:150,per:'件'}},
         note:'手机55/kg+附加10/台·笔记本55/kg+附加10/台·不分品牌' },
       { id:'PH-S1', name:'海运普货', grp:'海运', cat:'普货', type:'sea', eta:'12-15天', tag:'马尼拉市区包派送', yiwu:60,
-        price:680, minCbm:0.5, stepCbm:0.1, wRatio:500, delMin:{maxCbm:1, fee:100, label:'马尼拉省内派送费'},
+        price:680, minCbm:0.5, stepCbm:0.1, delMin:{maxCbm:1, fee:100, label:'马尼拉省内派送费'},
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'普货680/方·0.5方起、0.1方进位·义乌+60/方·无电磁无牌小家电/衣帽/箱包/瓷砖/塑料玻璃制品·海运包派送：马尼拉都会区1000-1800 / Bulacan 3019·3020·3023 / Laguna 4023·4024 / Cavite 4100-4127，1方起包派、不足1方100元/票·收件人卸货' },
       { id:'PH-S2', name:'海运敏感', grp:'海运', cat:'敏感', type:'sea', eta:'12-15天', yiwu:60,
-        price:780, minCbm:0.5, stepCbm:0.1, wRatio:500,
+        price:780, minCbm:0.5, stepCbm:0.1,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'敏感780/方·家具/非危小内电/电线电缆/显示屏/大家电/普通小机器/竹木制品/铜铝材/高货值' },
       { id:'PH-S3', name:'海运特货', grp:'海运', cat:'特货', type:'sea', eta:'12-15天', yiwu:60,
-        price:880, minCbm:0.5, stepCbm:0.1, wRatio:500,
+        price:880, minCbm:0.5, stepCbm:0.1,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'特货880/方·F牌/食品/化妆品/电钻/太阳能灯/大功率内电（需非危报告）/手表/电子手表/淘宝集件' },
       { id:'PH-S4', name:'海运特货（医疗/液体/大机器）', grp:'海运', cat:'特货', type:'sea', eta:'12-15天', yiwu:60,
-        price:1100, minCbm:0.5, stepCbm:0.1, wRatio:500,
+        price:1100, minCbm:0.5, stepCbm:0.1,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'特货1100/方·医疗类产品/纯液体类/大机器设备' },
       { id:'PH-S5', name:'海运手机/平板', grp:'海运', cat:'特敏', type:'sea', eta:'12-15天', yiwu:60,
-        price:1250, minCbm:0.5, stepCbm:0.1, wRatio:500, addPerPcs:10,
+        price:1250, minCbm:0.5, stepCbm:0.1, addPerPcs:10,
         sur:{sea:{w:250,l:200,fee:100,per:'件',w2:500,l2:300,fee2:600,per2:'票'}},
         note:'1250/方+10/台·不分品牌、不分全套/单机头、不分新旧' },
       { id:'PH-S8', name:'海运小包·马尼拉普货', grp:'海运小包', cat:'普货', type:'parcel', yiwu:1, eta:'18-25天', tag:'1000-1800邮编',
@@ -1450,7 +1427,7 @@ var refs = {
       ['SG-A1 普货', '1-10kg|首42续24/kg<br>11-50kg|20/kg<br>51-100kg|19/kg<br>101-300kg|18/kg<br>301-500kg|18/kg<br>501kg+|18/kg'],['SG-A2 敏感', '1-10kg|首45续25/kg<br>11-50kg|23/kg<br>51-100kg|23/kg<br>101-300kg|23/kg<br>301-500kg|22/kg<br>501kg+|22/kg'],['SG-A3 特货', '1-10kg|首48续28/kg<br>11-50kg|24/kg<br>51-100kg|24/kg<br>101-300kg|24/kg<br>301-500kg|23/kg<br>501kg+|23/kg'],['GST 9%', '超400新币另计']
     ]],
     ['海运（不包税）', [
-      ['SG-S1 普货', '0.1-0.3方|220/票<br>0.31-0.6方|280/票<br>0.61-1方|330/票<br>1方+|330/方'],['SG-S2 敏感', '0.1-0.3方|250/票<br>0.31-0.6方|300/票<br>0.61-1方|350/票<br>1方+|350/方'],['SG-S3 一般贸易', '深圳450 / 广州500 元/方起'],['SG-S4 特快小包', '1-6kg|80/票<br>6.1-10kg|10/kg<br>10.1kg+|9/kg']
+      ['SG-S1 普货', '0.1-0.3方|220/方<br>0.4-0.6方|280/方<br>0.7方+|330/方'],['SG-S2 敏感', '0.1-0.3方|250/方<br>0.4-0.6方|300/方<br>0.7方+|350/方'],['SG-S3 一般贸易', '深圳450 / 广州500 元/方起'],['SG-S4 特快小包', '1-6kg|80/票<br>6.1-10kg|10/kg<br>10.1kg+|9/kg']
     ]]
   ],
   PH: [
@@ -1482,182 +1459,18 @@ var GROUP_ORDER = ['空运','东马空运','陆运快递','陆运拼柜','海运
 function chBtn(ch){
   var b = document.createElement('button');
   b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '');
-  var _tag = '';
-  b.innerHTML = '<div class="t">' + ch.id + ' ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + _tag + '</div><div class="m">' +
+  b.innerHTML = '<div class="t">' + ch.id + ' ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + '</div><div class="m">' +
     (ch.cat ? '[' + (LANG === 'en' ? (CAT_EN[ch.cat] || trText(ch.cat)) : ch.cat) + '] ' : '') +
     (LANG === 'en' ? toEnEta(ch.eta) : ch.eta) +
     (ch.tag ? ' · ' + (LANG === 'en' ? trText(ch.tag) : ch.tag) : '') + '</div>';
   b.onclick = function(){ selectChannel(ch, b); };
   return b;
 }
-/* ===== 报关件（一般贸易报关）配置 =====
-   数字全部取自《新港大价格表 2026年12月10号执行》原文，改口径先改价格表再改这里。
-   报关件 = 一般贸易正式报关，不含包税；税费按实缴，报价只算报关相关服务费。 */
-var BAO_RULES = [
-  { re:/^MY-A[1-5]$/, ok:true, fee:400, add:{per:1, minKg:100, capKg:500}, hk:{fee:350, opFee:450, perKg:2, minKg:10, minBillKg:100, noAdd:true},
-    note:'马来空运：国内飞报关费 400 元/票，材积除 6000、不分泡，按 100kg 起计，单票不足 500kg 单价 +1 元/kg；香港飞 350/票 + 操作费 450 + 中港费 2 元/kg、10kg 起收分半泡（单出提单最低 100kg）' },
-  { re:/^MY-S[1-4]$/, ok:true, fee:350, contPage:50, minCbm:1, pageItems:5,
-    note:'西马海派：报关费 350 元/票，续页 50 元/页，5 项一页（第 6 项起算第 2 页），1 方起收，申报金额 10 万 USD 以内' },
-  { re:/^MY-S[5-6]$/, ok:true, fee:0, selfBao:true,
-    note:'本渠道价格本身就是报关件专价（深圳交仓 600 元/方、10 万 USD 内或木箱 620；广州交仓 610/630），已含报关费，开「报关件」不会再加收，只做口径标注' },
-  { re:/^MYE-/, ok:false, why:'东马暂不接报关件（价格表注明）' },
-  { re:/^PH-A[1-4]$/, ok:true, fee:350, contPage:50, add:{per:4, minKg:100, capKg:500}, hk:{fee:500, perKg:3, reg:350, park:120, minTotal:1500, noAdd:true},
-    note:'菲律宾空运：普货报关费 350 元/票，续页 50 元/页，500kg 内单价 +4 元/kg、100kg 起计；香港飞另计（500/票 + 中港费 3 元/kg + 登记 350 + 停车 120，最低 1500/票）' },
-  { re:/^PH-S[1-5]$/, ok:true, fee:500, contPage:50, minCbm:1, hubAdd:{sz:100, gz:150},
-    note:'菲律宾海运：报关费 500 元/票，1 方起收，续页 50 元/页；深圳交仓 +100 元/方、广州交仓 +150 元/方；报关件末端派送同包税规则，符合包派送区条件即包派送' },
-  { re:/^PH-S[6-7]$/, ok:false, why:'宿务 / 达沃不接报关件（已确认口径，如需报关走马尼拉海运）' },
-  { re:/^SG-A/, ok:true, fee:600, add:{per:1, minKg:100}, hk:{fee:1000},
-    note:'新加坡空运：国内飞报关费 600 元/票，单价 +1 元/kg、100kg 起计；香港飞 1000 元/票' },
-  { re:/^SG-S/, ok:true, fee:500, minCbm:1,
-    note:'新加坡海运：一般贸易 1 方起收，报关费 500 元/票，无提单费' },
-  { re:/^ID-A/, ok:true, fee:250, add:{per:2, minKg:20},
-    note:'印尼空运：报关费 250 元/票，单价 +2 元/kg、20kg 起计；中港抵消 200 元、香港交仓登记及杂费 650 元另计' },
-  { re:/^ID-S/, ok:true, fee:500, minCbm:5,
-    note:'印尼海运：报关件 5 方起收，报关费 500 元/票' },
-  { re:/^TH-S/, ok:true, fee:600, contPage:50, minCbm:3,
-    note:'泰国海运：单独报关 600 元/份报关资料，续页 50 元/页，3 方起收（不足 3 方按 3 方计）' },
-  { re:/^TH-[5-8]$/, ok:false, why:'泰国陆运暂停单独报关件' },
-  { re:/^TH-[1-4]$/, ok:false, why:'泰国空运报价不接受单独报关货物' },
-  { re:/^VN-/, ok:false, why:'越南报关件按三类价另算（单证出口最低 3 方起），需单询' }
-];
-function baoRuleOf(ch){
-  if(!ch) return null;
-  for(var i = 0; i < BAO_RULES.length; i++){ if(BAO_RULES[i].re.test(ch.id)) return BAO_RULES[i]; }
-  return null;
-}
-var baoMode = 'off';
-var baoHk = 'cn';
-var MODE_HINT_RAW = '泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计';
-var MODE_HINT_LOCK = '报关件：按价格表材积除 6000、不分泡（泡重 / 实重取大），计费方式已锁定';
-/* 报关件 = 空运且价格表写“不分泡”时，计费方式强制锁成全泡 */
-function baoNoHalfNow(){
-  var br = baoRuleOf(curCh);
-  return !!(baoMode === 'on' && br && br.ok && curCh && curCh.type === 'air');
-}
-var _modePrev = null;
-function setBaoHk(v){
-  baoHk = v;
-  updateBaoHint(false);
-  if(document.getElementById('result').className.indexOf('show') >= 0) calc();
-}
-function syncBaoMode(){
-  var sel = document.getElementById('fMode'); if(!sel) return;
-  var lock = baoNoHalfNow();
-  var wasLocked = sel.disabled;
-  if(lock){ if(!wasLocked) _modePrev = sel.value; sel.value = 'full'; }
-  else if(wasLocked && _modePrev){ sel.value = _modePrev; }
-  sel.disabled = lock;
-  sel.style.background = lock ? '#f5f5f4' : '';
-  sel.style.color = lock ? '#8a4b00' : '';
-  sel.style.cursor = lock ? 'not-allowed' : '';
-  var h = document.getElementById('modeHint');
-  if(h){ h.textContent = lock ? MODE_HINT_LOCK : MODE_HINT_RAW; h.style.color = lock ? '#8a4b00' : '#8a8f98'; h.style.fontWeight = lock ? '700' : '400'; }
-}
-function setBao(v){
-  baoMode = v;
-  var btns = document.querySelectorAll('[data-bao]');
-  for(var i = 0; i < btns.length; i++){
-    var on = btns[i].getAttribute('data-bao') === v;
-    btns[i].style.background = on ? '#8a4b00' : '#fff';
-    btns[i].style.color = on ? '#fff' : '#8a4b00';
-    btns[i].style.borderColor = '#8a4b00';
-  }
-  var open = (v === 'on');
-  document.getElementById('baoFields').style.display = open ? 'grid' : 'none';
-  var card = document.getElementById('baoCard');
-  if(card){ card.style.display = open ? 'block' : 'none'; card.style.background = '#fff9f0'; card.style.borderColor = '#f2d8b0'; }
-  var sum = document.getElementById('baoSum'); if(sum) sum.style.display = open ? 'block' : 'none';
-  var more = document.getElementById('baoMore'); if(more) more.style.display = open ? 'block' : 'none';
-  var offTip = document.getElementById('baoOffTip'); if(offTip) offTip.style.display = open ? 'none' : 'inline';
-  updateBaoHint(true);
-  syncBaoMode();
-  if(window._lv2UpdCh) window._lv2UpdCh();
-  if(document.getElementById('result').className.indexOf('show') >= 0) calc();
-}
-function updateBaoHint(resetFee){
-  var badge = document.getElementById('baoBadge');
-  if(baoMode !== 'on'){ if(badge) badge.textContent = ''; return; }
-  var br0 = baoRuleOf(curCh);
-  if(!br0 || !br0.hk) baoHk = 'cn';   /* 该渠道没写香港飞口径，自动回到国内飞 */
-  var ch = curCh, br = baoRuleOf(ch);
-  if(!br || !br.ok){
-    var _sm = document.getElementById('baoSum');
-    if(_sm) _sm.innerHTML = '<b style="color:#b42318">该渠道不接报关件：</b>' + ((br && br.why) || '价格表没有该渠道的报关口径') + '。请换渠道，或报关件单询 19166290491。';
-    var _og = document.getElementById('baoOrig'); if(_og) _og.innerHTML = '';
-    if(badge) badge.textContent = '本渠道不可报关';
-    var fe0 = document.getElementById('fBaoFee'); if(fe0) fe0.value = '';
-    return;
-  }
-  /* 起飞地：只有价格表写了香港飞口径的空运渠道才显示 */
-  var hkRow = document.getElementById('baoHkRow');
-  var useHk = !!(br.hk && baoHk === 'hk');
-  if(hkRow) hkRow.style.display = br.hk ? 'flex' : 'none';
-  var hkSel = document.getElementById('fBaoHk'); if(hkSel) hkSel.value = useHk ? 'hk' : 'cn';
-  var hkBtns = document.querySelectorAll('[data-hk]');
-  for(var hi = 0; hi < hkBtns.length; hi++){
-    var hon = hkBtns[hi].getAttribute('data-hk') === (useHk ? 'hk' : 'cn');
-    hkBtns[hi].style.background = hon ? '#8a4b00' : '#fff';
-    hkBtns[hi].style.color = hon ? '#fff' : '#8a4b00';
-    hkBtns[hi].style.borderColor = '#8a4b00';
-  }
-  var fe = document.getElementById('fBaoFee');
-  if(fe) fe.value = useHk ? br.hk.fee : br.fee;   /* 价格表固定，用户改不了 */
-  var sum = document.getElementById('baoSum');
-  var orig = document.getElementById('baoOrig');
-  if(orig) orig.innerHTML = br.note || '';
-  if(sum){
-    if(br.selfBao){
-      sum.innerHTML = '本渠道价格已含报关费（报关件专价），开报关件不再叠加';
-    } else {
-      var l1 = '报关费 <b>' + fmt(useHk ? br.hk.fee : br.fee) + ' 元/票</b>（表内固定）';
-      if(br.minCbm) l1 += ' · ' + br.minCbm + ' 方起收';
-      if(br.add && !(useHk && br.hk && br.hk.noAdd)) l1 += ' · 单价 +' + br.add.per + ' 元/kg（' + (br.add.minKg || 0) + 'kg 起）';
-      if(br.pageItems) l1 += ' · 续页 ' + br.contPage + ' 元/页（每页 ' + br.pageItems + ' 项）';
-      else if(br.contPage) l1 += ' · 续页 ' + br.contPage + ' 元/页';
-      if(br.hubAdd) l1 += ' · 交仓附加 深圳 +100 / 广州 +150 元/方';
-      var l2 = '';
-      if(useHk){
-        var hp = [];
-        if(br.hk.opFee) hp.push('操作费 ' + br.hk.opFee + ' 元/票');
-        if(br.hk.perKg) hp.push('中港费 ' + br.hk.perKg + ' 元/kg（' + (br.hk.minKg || 0) + 'kg 起收）');
-        if(br.hk.reg) hp.push('港仓登记 ' + br.hk.reg + ' 元');
-        if(br.hk.park) hp.push('停车 ' + br.hk.park + ' 元');
-        var l2s = '香港飞另加：' + hp.join(' + ');
-        if(br.hk.minTotal) l2s += ' · 报关相关合计最低 ' + br.hk.minTotal + ' 元/票';
-        if(br.hk.minBillKg) l2s += ' · 单出提单最低 ' + br.hk.minBillKg + 'kg';
-        if(br.hk.noAdd) l2s += ' · 香港口径不写单价加成';
-        l2 = '<span style="color:#b42318;font-weight:600">' + l2s + '</span>';
-      }
-      sum.innerHTML = l1 + (l2 ? '<br>' + l2 : '');
-    }
-  }
-  if(badge) badge.textContent = br.selfBao ? '已含报关费' : ('报关费 ' + (useHk ? '香港飞 ' : '') + fmt(useHk ? br.hk.fee : br.fee) + ' 元/票 · 税费实缴');
-}
-function toggleBaoOrig(){
-  var o = document.getElementById('baoOrig'), b = document.getElementById('baoOrigBtn');
-  if(!o) return;
-  var show = (o.style.display === 'none' || !o.style.display);
-  o.style.display = show ? 'block' : 'none';
-  if(b) b.textContent = show ? '收起价格表原文 ▴' : '查看价格表原文 ▾';
-}
-function onBaoInput(){
-  updateBaoHint(false);
-  if(document.getElementById('result').className.indexOf('show') >= 0) calc();
-}
 function renderChannels(){
   var box = document.getElementById('channels');
   box.innerHTML = '';
-  var isBao = (baoMode === 'on');
-  var pool = PRICE[curC].channels.slice();
-  if(isBao){
-    pool = pool.filter(function(ch){ var br = baoRuleOf(ch); return br && br.ok; });
-    if(pool.length && !pool.some(function(c){ return c.id === curCh.id; })){
-      var _brc = baoRuleOf(curCh);
-      if(!_brc || _brc.ok !== false) curCh = pool[0];   /* 明确不接（宿务/达沃）就保留原渠道，让报关卡说明原因 */
-    }
-  }
   var groups = {};
-  pool.forEach(function(ch){ (groups[ch.grp] = groups[ch.grp] || []).push(ch); });
+  PRICE[curC].channels.forEach(function(ch){ (groups[ch.grp] = groups[ch.grp] || []).push(ch); });
   GROUP_ORDER.forEach(function(g, gi){
     if(!groups[g]) return;
     var list = groups[g];
@@ -1681,14 +1494,14 @@ function renderChannels(){
           '<span class="acc-count">' + subList.length + (LANG === 'en' ? (subList.length === 1 ? ' item' : ' items') : ' 个') + '</span><span class="acc-arrow">▾</span></div>' +
           '<div class="acc-body"><div class="ch-grid"></div></div>';
         var grid2 = sub.querySelector('.ch-grid');
-        subList.forEach(function(ch){ grid2.appendChild(isBao ? baoBtn(ch) : chBtn(ch)); });
+        subList.forEach(function(ch){ grid2.appendChild(chBtn(ch)); });
         sub.querySelector('.acc-head').onclick = function(){ sub.classList.toggle('open'); };
         body.appendChild(sub);
       });
     } else {
       var grid = document.createElement('div');
       grid.className = 'ch-grid';
-      list.forEach(function(ch){ grid.appendChild(isBao ? baoBtn(ch) : chBtn(ch)); });
+      list.forEach(function(ch){ grid.appendChild(chBtn(ch)); });
       body.appendChild(grid);
     }
     acc.querySelector('.acc-head').onclick = function(){ acc.classList.toggle('open'); };
@@ -1697,69 +1510,9 @@ function renderChannels(){
   document.getElementById('modeRow').style.display = (curCh.type === 'air' && !curCh.noHalf) ? 'grid' : 'none';
   document.getElementById('cbmCard').style.display = (curCh.type === 'sea') ? 'block' : 'none';
   updateDeliveryRow();
-  try{ updateBaoHint(true); syncBaoMode(); }catch(e){}
-  try{ updateSvcUI(); }catch(e){}
   if(curCh.type === 'sea') calcCbmOnly();
 }
-function baoBtn(ch){
-  var b = document.createElement('button');
-  var br = baoRuleOf(ch);
-  b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '');
-  var feeTxt = (br && br.selfBao) ? '已含报关费' : (br ? br.fee + ' 元/票' : '');
-  b.innerHTML = '<div class="t">' + ch.id + ' · 报关件</div><div class="m">[报关] ' + feeTxt + ' · ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + '</div>';
-  b.onclick = function(){ selectChannel(ch, b, true); };
-  return b;
-}
-function updateSvcUI(){
-  var row = document.getElementById('svcRow');
-  if(row){
-    var en = (typeof LANG !== 'undefined' && LANG === 'en');
-    var lab = row.querySelector('.svc-lab');
-    if(lab) lab.textContent = en ? 'Service type' : '服务类型';
-    var b0 = row.querySelector('button[data-svc="off"]'), b1 = row.querySelector('button[data-svc="on"]');
-    if(b0) b0.textContent = en ? 'DDP (tax incl.)' : '包税 DDP';
-    if(b1) b1.textContent = en ? 'Formal declaration' : '报关件（一般贸易）';
-    var bs = row.querySelectorAll('button');
-    for(var i=0;i<bs.length;i++){
-      var on = bs[i].getAttribute('data-svc') === baoMode;
-      bs[i].style.background = on ? '#8a4b00' : '#fff';
-      bs[i].style.color = on ? '#fff' : '#8a4b00';
-      bs[i].style.borderColor = on ? '#8a4b00' : '#e4e7ec';
-    }
-  }
-  var tip = document.getElementById('svcTip');
-  if(tip){
-    var en2 = (typeof LANG !== 'undefined' && LANG === 'en');
-    tip.style.display = (baoMode === 'on') ? 'block' : 'none';
-    tip.textContent = en2 ? 'Declaration channels only · fee fixed per rate table · duty & tax paid at actual (not DDP) · pick one to calculate'
-                          : '当前只显示报关件渠道 · 报关费按价格表固定 · 税费实缴不包税 · 选好直接算';
-  }
-}
-function setSvc(v){
-  if(v === baoMode) return;
-  if(v === 'on'){
-    var brc = baoRuleOf(curCh);
-    var keep = !!(brc && brc.ok);
-    var blocked = !!(brc && brc.ok === false);
-    if(!keep && !blocked){
-      var first = null;
-      PRICE[curC].channels.forEach(function(ch){ if(first) return; var br = baoRuleOf(ch); if(br && br.ok) first = ch; });
-      if(!first){ alert('该国家暂无报关件渠道，换国家或报关件单询 19166290491'); return; }
-      curCh = first;
-    }
-    baoMode = 'on';
-  } else {
-    baoMode = 'off';
-  }
-  renderChannels();
-  setBao(baoMode);
-  var chEl = document.getElementById('channels');
-  var bt = document.getElementById('lv2ChBtn');
-  if(v === 'on' && chEl && chEl.style.display === 'none' && bt){ bt.click(); }
-  if(window._lv2UpdCh) window._lv2UpdCh();
-  if(document.getElementById('result').className.indexOf('show') >= 0) calc();
-}
-function selectChannel(ch, btn, baoEntry){
+function selectChannel(ch, btn){
   curCh = ch;
   var btns = document.getElementById('channels').querySelectorAll('.ch-btn');
   for(var i=0;i<btns.length;i++) btns[i].className = 'ch-btn';
@@ -1768,8 +1521,6 @@ function selectChannel(ch, btn, baoEntry){
   document.getElementById('cbmCard').style.display = (ch.type === 'sea') ? 'block' : 'none';
   updateDeliveryRow();
   if(ch.type === 'sea') calcCbmOnly();
-  if(baoEntry && baoMode !== 'on'){ setBao('on'); }
-  else if(!baoEntry && baoMode !== 'off'){ setBao('off'); }
   if(document.getElementById('result').className.indexOf('show') >= 0) calc();
 }
 
@@ -1903,6 +1654,7 @@ function renderBatches(){
       mkField('件数', i, 'N', '箱', b.N) +
       mkField('单箱实重', i, 'WT', 'kg', b.WT) +
       mkPackSelect(i, b.PK) +
+      mkGoodsSelect(i, b.GD) +
       '</div>';
     box.innerHTML = head + grid;
     list.appendChild(box);
@@ -1938,8 +1690,12 @@ function mkGoodsSelect(i, val){
   return '<div class="field"><label>货物属性</label><select class="goods-sel" data-b="' + i + '" data-k="GD">' + opts + '</select></div>';
 }
 function goodsOfBatches(){
-  /* 2026-12-11：货类不再由客户手填，渠道本身已按 普货 / 敏感 / 特货 分组，属性由所选渠道决定 */
-  return '普货';
+  var hit = '';
+  for(var i = 0; i < batches.length; i++){
+    var g = batches[i].GD;
+    if(g && g !== '普货'){ if(g !== '带电产品') return g; if(!hit) hit = g; }
+  }
+  return hit || '普货';
 }
 function bindBatchInputs(){
   var list = document.getElementById('batchList');
@@ -3121,7 +2877,6 @@ function calc(){
   pack = packs.length ? 'wood' : 'carton';
   var mode = document.getElementById('fMode').value;
   var ch = curCh;
-  var baoNoHalf = baoNoHalfNow();   /* 报关件 + 空运：强制不分泡（价格表口径） */
   /* 地址邮编提前取：海运派送区判定要用 */
   var addrTxt0 = (document.getElementById('fAddr').value || '').trim();
   var dz0 = detectZip(addrTxt0, curC) || {zip:'', c:''};
@@ -3168,10 +2923,7 @@ function calc(){
     var charge;
     var forced = ch.fixedActual;
     var diffW = Math.abs(volW - actual);
-    if(baoNoHalf){
-      charge = Math.max(actual, volW);
-      rateText = '报关件不分泡（价格表：材积除 6000、不分泡；泡重 / 实重取大）';
-    } else if(ch.noHalf){
+    if(ch.noHalf){
       charge = Math.max(actual, volW);
       rateText = '不分泡（除6000，泡重/实重取大）';
     } else if(forced || mode === 'actual'){
@@ -3203,7 +2955,7 @@ function calc(){
       rateText += '，木箱木架+' + ch.woodAdd + '元/kg×' + kgW + 'kg（只算木箱部分，纸箱 ' + Math.max(0, kg - kgW) + 'kg 不加）';
     }
     billText = kg + ' kg（计费重）';
-    qBillMode = baoNoHalf ? '不分泡（报关件）' : (ch.noHalf ? '不分泡' : ((forced || mode === 'actual') ? '按实重' : (diffW <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : '全泡取大'))));
+    qBillMode = ch.noHalf ? '不分泡' : ((forced || mode === 'actual') ? '按实重' : (diffW <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : '全泡取大')));
     qUnitTxt = airUnitText(ch, kg);
     if(ch.addPerPcs) qFreightExtra.push('台数附加 ' + ch.addPerPcs + ' 元/台 × ' + totalN + ' 台 = ' + money(ch.addPerPcs * totalN) + ' 元');
     if(pack === 'wood' && ch.woodAdd) qFreightExtra.push('木箱附加 ' + ch.woodAdd + ' 元/kg × ' + kgW + ' kg（仅木箱部分） = ' + money(ch.woodAdd * kgW) + ' 元');
@@ -3220,18 +2972,11 @@ function calc(){
     if(ch.seaTiers){
       for(var i=0;i<ch.seaTiers.length;i++){
         if(cbm <= ch.seaTiers[i].max){
-          var _st = ch.seaTiers[i];
           billCbm = cbm;
-          if(_st.flat){
-            base = _st.p;
-            rateText = _st.p + ' 元/票（该区间整票收，不按方乘）';
-            qUnitTxt = _st.p + ' 元/票（区间整票）';
-          } else {
-            base = _st.p * cbm;
-            rateText = _st.p + ' 元/方 × ' + fmt(cbm) + '方（分段计价）';
-            qUnitTxt = _st.p + ' 元/方（分段计价）';
-          }
+          base = ch.seaTiers[i].p * cbm;
           qFreightOnly = base;
+          rateText = ch.seaTiers[i].p + ' 元/方 × ' + fmt(cbm) + '方（分段计价）';
+          qUnitTxt = ch.seaTiers[i].p + ' 元/方（分段计价）';
           break;
         }
       }
@@ -3369,107 +3114,6 @@ function calc(){
     else if(thc.served){ sur.list.push({t:'派送费', d:thc.detail, dEn:thc.detailEn, fee:0}); }
     if(thc.pending){ (sur.pending = sur.pending || []).push(thc.pending); }
   }
-  /* ===== 报关件（一般贸易报关）：报关费 / 续页费 / 单价加成 / 起收补差 / 交仓附加 ===== */
-  var _baoMs = [];
-  var _baoCfg = null;
-  var _baoParts = [];
-  if(baoMode === 'on'){
-    var _br = baoRuleOf(ch);
-    _baoCfg = _br;
-    if(!_br){
-      _baoMs.push('报关件：该渠道价格表没有报关口径，请单询 19166290491');
-    } else if(!_br.ok){
-      _baoMs.push('报关件：' + (_br.why || '该渠道不接报关件'));
-    } else {
-      var _hkOn = !!(_br.hk && baoHk === 'hk');
-      var _bFee = _hkOn ? _br.hk.fee : _br.fee;   /* 一律按价格表写的报关费，不接受手改 */
-      if(_br.selfBao) sur.list.push({t:'报关件口径', d:'本渠道价格已含报关费（' + ch.name + ' 报关件专价），开「报关件」不再叠加', warn:true});
-      var _bPageEl = document.getElementById('fBaoPage');
-      var _bPage = parseInt(_bPageEl ? _bPageEl.value : '1', 10); if(!(_bPage > 0)) _bPage = 1;
-      var _bQty = (ch.type === 'sea') ? (typeof billCbm === 'number' ? billCbm : 0) : (typeof kg === 'number' ? kg : 0);
-      if(_bFee > 0){
-        sur.total += _bFee;
-        sur.list.push({t:'报关费', d:'一般贸易报关 ' + money(_bFee) + ' 元/票（' + ch.id + (_hkOn ? ' · 香港飞' : '') + ' 口径）', fee:_bFee});
-        _baoParts.push('报关费 ' + money(_bFee) + ' 元/票');
-      }
-      if(_br.contPage && _bPage > 1){
-        var _cFee = (_bPage - 1) * _br.contPage;
-        sur.total += _cFee;
-        sur.list.push({t:'报关续页费', d:'续 ' + (_bPage - 1) + ' 页 × ' + _br.contPage + ' 元/页' + (_br.pageItems ? '（每页 ' + _br.pageItems + ' 项）' : ''), fee:_cFee});
-        _baoParts.push('续页 ' + (_bPage - 1) + ' 页 ' + money(_cFee) + ' 元');
-      }
-      if(_br.add && _bQty > 0 && !(_hkOn && _br.hk && _br.hk.noAdd)){
-        if(_br.add.capKg && _bQty > _br.add.capKg){
-          sur.list.push({t:'报关单价加成', d:'本票 ' + fmt(_bQty) + 'kg 超 ' + _br.add.capKg + 'kg，按表内单价计，超出部分不加成', warn:true});
-        } else {
-          var _bKg = Math.max(_bQty, _br.add.minKg || 0);
-          var _addFee = _br.add.per * _bKg;
-          sur.total += _addFee;
-          sur.list.push({t:'报关单价加成', d:'+' + _br.add.per + ' 元/kg × ' + fmt(_bKg) + ' kg' + (_br.add.minKg ? '（' + _br.add.minKg + ' kg 起计）' : ''), fee:_addFee});
-          _baoParts.push('加成 +' + _br.add.per + ' 元/kg × ' + fmt(_bKg) + 'kg');
-        }
-      }
-      if(_br.minCbm && _bQty > 0 && _bQty < _br.minCbm){
-        var _uB = (ch.price != null ? ch.price : 0);
-        var _gapCbm = fmt(_br.minCbm - _bQty);
-        var _gapFee = fmt(_gapCbm * _uB);
-        if(_gapFee > 0){
-          sur.total += _gapFee;
-          sur.list.push({t:'报关件起收补差', d:'报关件 ' + _br.minCbm + ' 方起收，实际 ' + fmt(_bQty) + ' 方，补 ' + _gapCbm + ' 方 × ' + _uB + ' 元/方', fee:_gapFee});
-          _baoParts.push('起收补差 ' + _gapCbm + ' 方 ' + money(_gapFee) + ' 元');
-        }
-      }
-      if(_br.hubAdd && _bQty > 0){
-        var _hubUnit = _br.hubAdd[curHub];
-        if(_hubUnit != null){
-          var _hubFee = _hubUnit * _bQty;
-          sur.total += _hubFee;
-          sur.list.push({t:'报关交仓附加', d:(curHub === 'sz' ? '深圳' : '广州') + '交仓 +' + _hubUnit + ' 元/方 × ' + fmt(_bQty) + ' 方', fee:_hubFee});
-          _baoParts.push('交仓附加 ' + money(_hubFee) + ' 元');
-        } else {
-          var _hubNm = ({sz:'深圳福永', lh:'深圳龙华', gz:'广州白云', yw:'义乌'})[curHub] || '当前';
-          sur.list.push({t:'报关交仓附加', d:'价格表只写深圳（+100 元/方）/ 广州（+150 元/方）交仓，当前交货仓是' + _hubNm + '，报关交仓附加需确认（未计入）', warn:true});
-          _baoMs.push('报关交仓附加：' + _hubNm + '交仓口径需确认（未计入）');
-        }
-      }
-      if(_hkOn){
-        var _hkSum = _bFee, _hkM = [];
-        if(_br.hk.opFee){
-          sur.total += _br.hk.opFee;
-          sur.list.push({t:'香港操作费', d:'香港飞操作费 ' + _br.hk.opFee + ' 元/票', fee:_br.hk.opFee});
-          _hkSum += _br.hk.opFee; _hkM.push('操作费 ' + _br.hk.opFee);
-        }
-        if(_br.hk.perKg && _bQty > 0){
-          var _hkKg = Math.max(_bQty, _br.hk.minKg || 0);
-          var _hkPf = _br.hk.perKg * _hkKg;
-          sur.total += _hkPf;
-          sur.list.push({t:'中港费', d:'中港费 +' + _br.hk.perKg + ' 元/kg × ' + fmt(_hkKg) + ' kg' + (_br.hk.minKg ? '（' + _br.hk.minKg + 'kg 起收）' : ''), fee:_hkPf});
-          _hkSum += _hkPf; _hkM.push('中港费 ' + money(_hkPf));
-        }
-        if(_br.hk.reg){
-          sur.total += _br.hk.reg;
-          sur.list.push({t:'香港登记费', d:'香港仓库登记费 ' + _br.hk.reg + ' 元/票', fee:_br.hk.reg});
-          _hkSum += _br.hk.reg; _hkM.push('登记费 ' + _br.hk.reg);
-        }
-        if(_br.hk.park){
-          sur.total += _br.hk.park;
-          sur.list.push({t:'香港停车费', d:'香港停车费 ' + _br.hk.park + ' 元/票', fee:_br.hk.park});
-          _hkSum += _br.hk.park; _hkM.push('停车费 ' + _br.hk.park);
-        }
-        if(_br.hk.minTotal && _hkSum < _br.hk.minTotal){
-          var _hkGap = _br.hk.minTotal - _hkSum;
-          sur.total += _hkGap;
-          sur.list.push({t:'香港最低消费补差', d:'报关相关合计 ' + money(_hkSum) + ' 元，不足最低消费 ' + money(_br.hk.minTotal) + ' 元/票，补 ' + money(_hkGap) + ' 元', fee:_hkGap});
-          _hkM.push('补最低消费 ' + money(_hkGap));
-        }
-        if(_br.hk.minBillKg && _bQty > 0 && _bQty < _br.hk.minBillKg){
-          sur.list.push({t:'香港提单最低', d:'香港飞单出一票提单最低 ' + _br.hk.minBillKg + 'kg 起，本票 ' + fmt(_bQty) + 'kg，价格表未写按最低计费，未计入，建议确认', warn:true});
-        }
-        _baoParts.push('香港飞：' + _hkM.join(' + '));
-      }
-      /* 报关口径原文只在面板的「查看价格表原文」里展示，不铺进附加费列表 */
-    }
-  }
   var ywFee = (curHub === 'yw' && ch.yiwu) ? fmt(ch.yiwu * calcQty) : 0;
   var total = fmt(base + sur.total + ywFee);
   var routeMs = [];
@@ -3482,7 +3126,6 @@ function calc(){
     routeMs = routeMs.concat(channelLimitMs(ch, {totalN: totalN, cbm: cbm, packs: packs, kg: (typeof kg === 'number' ? kg : 0)}));
     if(addrTxt0 && !dz0.c) routeMs.push('收货地址没识别到国家 / 邮编，无法核对渠道是否匹配，请补邮编或找客服确认');
   }
-  if(_baoMs.length) routeMs = routeMs.concat(_baoMs);
   var goodsMs = goodsCheck(goodsOfBatches());
   if(goodsMs) routeMs.push(goodsMs);
   if(routeMs.length){
@@ -3498,10 +3141,8 @@ function calc(){
   var ddpLabel, ddpWarn = false;
   if(ch.type === 'fcl' || ch.type === 'quote'){ ddpLabel = _rEn ? 'On request · tax to be confirmed' : '价格单询 · 税费待确认'; ddpWarn = true; }
   else if(ch.id.indexOf('SG-') === 0){ ddpLabel = _rEn ? 'DDP excl. tax · GST 9% extra' : '双清不包税 · GST 9% 另计'; ddpWarn = true; }
-  else if(baoMode === 'on' && _baoCfg && _baoCfg.ok){ ddpLabel = _rEn ? 'Formal customs entry · duty / VAT at actual cost (not DDP)' : '一般贸易报关 · 税费实缴（非包税）'; ddpWarn = true; }
   else { ddpLabel = _rEn ? 'DDP (duty & tax included)' : '双清包税 DDP'; }
   var st = chTax(ch);
-  if(baoMode === 'on' && _baoCfg && _baoCfg.ok){ st = { label: (_rEn ? 'Formal customs entry · duty / VAT at actual cost (not DDP)' : '一般贸易报关 · 税费实缴（非包税）'), warn: true }; }
   if(_rEn) st = { label: ddpLabel, warn: !!st.warn };
   var rd = document.getElementById('rDdp');
   rd.textContent = st.label;
@@ -3619,12 +3260,12 @@ function calc(){
   if(_nEn){
     document.getElementById('rCheck').innerHTML = 'Input check: ' + batches.length + ' batch / ' + totalN + ' pcs' +
       '　|　actual ' + fmt(actual) + ' kg' +
-      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + ((ch.noHalf || baoNoHalf) ? 'max of actual / volumetric' : (Math.abs(volW - actual) <= 10 ? 'actual weight (volumetric diff <= 10kg)' : (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric'))) ) + ')') +
+      '　|　chargeable ' + (ch.type === 'sea' ? fmt(billCbm) + ' CBM' : fmt(kg) + ' kg (' + (ch.noHalf ? 'max of actual / volumetric' : (Math.abs(volW - actual) <= 10 ? 'actual weight (volumetric diff <= 10kg)' : (mode === 'half' ? 'half volumetric' : (mode === 'actual' ? 'actual weight' : 'volumetric'))) ) + ')') +
       '　|　postcode ' + zipHtml + (dz.zip ? '' : ' (affects remote check)');
   } else {
     document.getElementById('rCheck').innerHTML = '录入口径核对：件数 ' + batches.length + ' 批 / ' + totalN + ' 件' +
       '　｜　实重 ' + fmt(actual) + ' kg' +
-      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + ((ch.noHalf || baoNoHalf) ? '不分泡' : (Math.abs(volW - actual) <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重'))) ) + '）') +
+      '　｜　计费 ' + (ch.type === 'sea' ? fmt(billCbm) + ' 方' : fmt(kg) + ' kg（' + (ch.noHalf ? '不分泡' : (Math.abs(volW - actual) <= 10 ? '免泡按实重' : (mode === 'half' ? '分半泡' : (mode === 'actual' ? '实重' : '体积重'))) ) + '）') +
       '　｜　邮编 ' + zipHtml + (dz.zip ? '' : '（影响偏远判断）');
   }
   /* 报价图/转发数据快照 */
@@ -3838,7 +3479,6 @@ function calcCbmOnly(){
   renderChannels();
   renderRefs();
   paintDelivery();
-  try{ setBao('off'); }catch(e){}
   setTimeout(function(){ if(typeof renderHist === 'function') renderHist(); }, 0);
   setTimeout(function(){ if(typeof initProfitLock === 'function') initProfitLock(); if(typeof renderVerInfo === 'function') renderVerInfo(); }, 0);
   bindBatchInputs();
@@ -5267,17 +4907,12 @@ function buildShareLink(){
   var q = window.lastQuote;
   if(!q || !q.cid) return '';
   var bs = batches.map(function(b){
-    return [fmt0(b.L), fmt0(b.W), fmt0(b.H), b.N, fmt0(b.WT), (b.PK || '纸箱')].join(',');
+    return [fmt0(b.L), fmt0(b.W), fmt0(b.H), b.N, fmt0(b.WT), (b.PK || '纸箱'), (b.GD || '普货')].join(',');
   }).join('|');
   var p = '?c=' + encodeURIComponent(q.cid) +
     '&h=' + encodeURIComponent(q.hubCode || 'sz') +
     '&m=' + encodeURIComponent(q.mode || 'half') +
     '&b=' + encodeURIComponent(bs);
-  if(baoMode === 'on'){
-    p += '&bao=1';
-    var pv = document.getElementById('fBaoPage'); if(pv && pv.value) p += '&bp=' + encodeURIComponent(pv.value);
-    if(baoHk && baoHk !== 'cn') p += '&bhk=' + encodeURIComponent(baoHk);
-  }
   if(q.customer) p += '&cu=' + encodeURIComponent(q.customer);
   var ad = (document.getElementById('fAddr').value || '').trim();
   if(ad) p += '&ad=' + encodeURIComponent(ad);
@@ -5307,17 +4942,11 @@ function applyShareLink(){
   }
   if(!ch) return;
   curC = cc; curCh = ch;
-  if(p.bao === '1') baoMode = 'on';
   var cbs = document.getElementById('countries').querySelectorAll('.country-btn');
   for(var i2 = 0; i2 < cbs.length; i2++){
     cbs[i2].className = (cbs[i2].getAttribute('data-c') === curC) ? 'country-btn active' : 'country-btn';
   }
   renderChannels(); renderRefs();
-  if(p.bao === '1'){
-    setBao('on');
-    if(p.bp){ var bpEl = document.getElementById('fBaoPage'); if(bpEl) bpEl.value = p.bp; }
-    if(p.bhk) setBaoHk(p.bhk);
-  }
   if(p.h){ var hubSel = document.getElementById('fHub'); if(hubSel) hubSel.value = p.h; curHub = p.h; }
   if(p.m){ var modeSel = document.getElementById('fMode'); if(modeSel) modeSel.value = p.m; }
   if(p.cu) document.getElementById('fCustomer').value = p.cu;
@@ -5861,21 +5490,6 @@ try{ renderShip(); }catch(e){}
     /* 01 选线路 */
     stage.appendChild(step('01','选线路','先定国家，再定渠道'));
     stage.appendChild(nav0);
-    var svcRow = document.createElement('div');
-    svcRow.id = 'svcRow';
-    svcRow.style.cssText = 'display:flex;align-items:center;gap:8px;margin:12px 0 2px;flex-wrap:wrap';
-    var svcBtnCss = 'font-size:12px;padding:6px 14px;border-radius:8px;border:1px solid #e4e7ec;background:#fff;color:#8a4b00;cursor:pointer;font-weight:600;white-space:nowrap';
-    svcRow.innerHTML = '<span class="svc-lab" style="font-size:12px;color:#667085;font-weight:700">服务类型</span>' +
-      '<button type="button" data-svc="off" style="' + svcBtnCss + '">包税 DDP</button>' +
-      '<button type="button" data-svc="on" style="' + svcBtnCss + '">报关件（一般贸易）</button>';
-    var svcBtns = svcRow.querySelectorAll('button');
-    for(var _i = 0; _i < svcBtns.length; _i++){ svcBtns[_i].onclick = function(){ setSvc(this.getAttribute('data-svc')); }; }
-    stage.appendChild(svcRow);
-    var svcTip = document.createElement('div');
-    svcTip.id = 'svcTip';
-    svcTip.style.cssText = 'display:none;font-size:11px;color:#b54708;margin:0 0 8px;line-height:1.7';
-    stage.appendChild(svcTip);
-    if(typeof updateSvcUI === 'function'){ try{ updateSvcUI(); }catch(e){} }
     stage.appendChild(sub('选择渠道','默认已选好，不确定就往下走'));
     var chBar = document.createElement('div'); chBar.className='lv2-chbar';
     chBar.innerHTML = '<div class="c"><small>当前渠道</small><b id="lv2ChName">—</b></div><button id="lv2ChBtn">更换 ▾</button>';
@@ -5888,7 +5502,7 @@ try{ renderShip(); }catch(e){}
       var isEn = (typeof LANG !== 'undefined' && LANG === 'en');
       var nmE = (isEn && typeof CH_EN !== 'undefined' && CH_EN[curCh.id]) ? CH_EN[curCh.id] : (curCh.name || '');
       if(isEn) nmE = nmE.replace('West Malaysia ','').replace('East Malaysia ','').replace('Economy ','Eco ');
-      el.textContent = curCh.id + ' ' + nmE + (curCh.eta ? ' · ' + curCh.eta : '') + ((typeof baoMode !== 'undefined' && baoMode === 'on') ? ' ｜ 报关件' : '');
+      el.textContent = curCh.id + ' ' + nmE + (curCh.eta ? ' · ' + curCh.eta : '');
       var bt = document.getElementById('lv2ChBtn');
       if(bt) bt.textContent = isEn ? 'Change ▾' : '更换 ▾';
     };
@@ -5926,10 +5540,6 @@ try{ renderShip(); }catch(e){}
     if(cbm && cbm.parentNode !== pSize) pSize.insertBefore(cbm, pSize.firstChild);
     if(kgCard){ var tk=kgCard.querySelector('.sec-title'); if(tk) tk.style.display='none'; pKg.appendChild(kgCard); }
     if(smartCard){ var ts=smartCard.querySelector('.sec-title'); if(ts) ts.style.display='none'; pPaste.appendChild(smartCard); }
-
-    /* 报关件测试版：报关面板挂到 02 录货物面板末尾（运行时重建布局，静态位置会被甩到最后） */
-    var baoCardEl = document.getElementById('baoCard');
-    if(baoCardEl && pSize && baoCardEl.parentNode !== pSize) pSize.appendChild(baoCardEl);
 
     stage.appendChild(sub('收货地址','判断能不能发、有没有偏远派送费'));
     if(addrCard){ var ta=addrCard.querySelector('.sec-title'); if(ta) ta.style.display='none'; stage.appendChild(addrCard); }
@@ -6017,7 +5627,6 @@ try{ renderShip(); }catch(e){}
       orig(l);
       setTimeout(function(){
         if(window._lv2UpdCh) window._lv2UpdCh();
-        try{ if(typeof updateSvcUI === 'function') updateSvcUI(); }catch(e){}
         var en = (typeof LANG !== 'undefined' && LANG === 'en');
         var btns = document.querySelectorAll('.lv2-fold-btn');
         for(var i=0;i<btns.length;i++){
