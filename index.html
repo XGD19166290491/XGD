@@ -3557,7 +3557,7 @@ function calc(){
     return String(t || '').replace(/元\/kg/g, 'CNY/kg').replace(/元\/方/g, 'CNY/CBM').replace(/元\/台/g, 'CNY/pc')
       .replace(/元\/票/g, 'CNY/shipment').replace(/（/g, ' (').replace(/）/g, ')');
   };
-  var _dfTag = (typeof delFreeOf === 'function') ? delFreeOf(ch, 0).tag : '';
+  var _dfTag = (typeof delFreeOf === 'function') ? ((typeof phd !== 'undefined' && phd && (phd.plus2 || phd.manila)) ? 'free' : delFreeOf(ch, 0).tag) : '';
   var _dfPre = (LANG === 'en') ? ({free:'Delivery included | ', cond:'Delivery included in area | ', no:'Delivery excluded | ', tbd:'Delivery on request | '})[_dfTag] : ({free:'包派送 ｜ ', cond:'包派送（限区内，超出另计） ｜ ', no:'不含派送费（另询） ｜ ', tbd:'派送费单询 ｜ '})[_dfTag];
   document.getElementById('rArea').textContent = (_dfPre || '') + chArea(ch);
   if(_rEn2){
