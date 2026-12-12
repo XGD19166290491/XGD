@@ -297,6 +297,13 @@ table.mx{border-collapse:collapse;width:100%;min-width:660px;font-size:12.5px}
 .mx .mx-best{color:#067647;font-weight:800;background:#F4FAF6}
 .mx .mx-best{box-shadow:inset 0 0 0 1px #CDEBD8}
 .mx .mx-zero{color:#C6CDD8}
+.mx-hit{box-shadow:inset 0 0 0 2px #C8102E;background:#FFF6F7 !important;color:#B00020;font-weight:800}
+.mx-hitrow td:first-child{box-shadow:inset 3px 0 0 #C8102E}
+.mx-hitrow{background:#FFFAFB}
+#mxHitTip{display:none;align-items:center;gap:10px;flex-wrap:wrap;background:linear-gradient(135deg,#fff4f5,#fff);border:1px solid #F3CDD3;border-left:3px solid #C8102E;border-radius:8px;padding:9px 12px;margin:2px 0 9px;font-size:12.5px;color:#33404e;line-height:1.5}
+#mxHitTip b{color:#C8102E}
+#mxHitTip a{color:#C8102E;font-weight:700;text-decoration:none;border-bottom:1px dashed #E8A9B4;padding-bottom:1px;cursor:pointer}
+@media(max-width:819px){#mxHitTip{font-size:12px;padding:8px 10px;line-height:1.55}}
 .mx-hint{display:none;font-size:11px;color:#98A2B3;text-align:center;margin:6px 0 0;letter-spacing:.02em}
 @media(max-width:819px){ .mx-hint{display:block} }
 .mx-foot{font-size:11.5px;color:#98A2B3;margin:8px 2px 0;line-height:1.7}
@@ -976,6 +983,7 @@ body.lang-en .nt-en{display:inline}
       <div class="quote-actions">
         <button class="btn btn-quote" onclick="drawQuote()">生成报价图 / 转发</button>
         <button class="btn btn-copyq" onclick="compareAll()">全渠道比价</button>
+        <button class="btn btn-copyq mx-loc" onclick="mxLocate()">在价格表定位这单</button>
         <button class="btn btn-copyq" onclick="copyQuoteText()">复制文字报价</button>
         <button class="btn btn-copyq" onclick="saveQuote()">保存本次报价</button>
         <button class="btn btn-copyq" onclick="copyQuoteLink()">复制报价链接</button>
@@ -1038,6 +1046,7 @@ body.lang-en .nt-en{display:inline}
     <div class="sec-title" style="font-size:16px"><span class="dot"></span>四国全渠道参考价格（2026年12月10号执行）</div>
     <div class="mx-tabs" id="mxCountry"></div>
     <div class="mx-tabs" id="mxType"></div>
+    <div id="mxHitTip"></div>
     <div class="mx-wrap" id="mxWrap"><div id="mxTable"></div></div>
     <div class="mx-hint" id="mxHint">← 左右滑动查看全部重量档 →</div>
     <div class="mx-foot" id="mxFoot"></div>
@@ -2060,11 +2069,13 @@ function renderMatrix(){
       return cnt >= 2 ? mn : null;
     });
     rowsData.forEach(function(r){
-      h += '<tr class="mx-row" onclick="mxPick(\'' + r.ch.id + '\')"><td><span class="mx-ch">' + escHtml(r.ch.id) + '</span><span class="mx-nm">' + escHtml(r.ch.name) + '</span></td>';
+      var hitRow = (MX_HIT && MX_HIT.id === r.ch.id);
+      h += '<tr class="mx-row' + (hitRow ? ' mx-hitrow' : '') + '" onclick="mxPick(\'' + r.ch.id + '\')"><td><span class="mx-ch">' + escHtml(r.ch.id) + '</span><span class="mx-nm">' + escHtml(r.ch.name) + '</span></td>';
       r.cells.forEach(function(x, i){
         var cls = '';
         if(x.n == null && x.txt === '—') cls = ' class="mx-zero"';
         else if(x.n != null && best[i] != null && Math.abs(x.n - best[i]) < 1e-9) cls = ' class="mx-best"';
+        if(hitRow && MX_HIT.ci === i) cls = ' class="mx-hit"';
         h += '<td' + cls + '>' + escHtml(x.txt) + '</td>';
       });
       h += '<td style="color:#667085">' + escHtml(r.ch.eta || '—') + '</td></tr>';
@@ -2073,7 +2084,46 @@ function renderMatrix(){
   h += '</tbody></table>';
   document.getElementById('mxTable').innerHTML = h;
   var foot = document.getElementById('mxFoot');
-  if(foot) foot.innerHTML = '价格为《新港大价格表 2026-12-10 执行版》单价（' + (MX_T === 'sea' ? '海运按方' : (MX_T === 'parcel' ? '小包按件/重' : '空运按计费重')) + '）；绿色 = 同档最低价（该档仅 1 个渠道时不标）。「35+21」= 首重 35 元 + 续重 21 元/kg。点任一行直接把该渠道带入上方算价。不含附加费、偏远派送、义乌仓费，最终以客服确认为准。';
+  var fNote = (MX_T === 'sea') ? '' : (MX_T === 'parcel' ? '「30+续15」= 首重 30 元 + 续重 15 元/kg。' : '「35+21」= 首重 35 元 + 续重 21 元/kg。');
+  if(foot) foot.innerHTML = '价格为《新港大价格表 2026-12-10 执行版》单价（' + (MX_T === 'sea' ? '海运按方' : (MX_T === 'parcel' ? '小包按件/重' : '空运按计费重')) + '）；绿色 = 同档最低价（该档仅 1 个渠道时不标）。' + fNote + '点任一行直接把该渠道带入上方算价。不含附加费、偏远派送、义乌仓费，最终以客服确认为准。';
+}
+var MX_HIT = null, _mxHitT = null;
+function mxHitSchedule(){
+  if(_mxHitT) clearTimeout(_mxHitT);
+  _mxHitT = setTimeout(function(){ _mxHitT = null; try{ mxHitQuote(); }catch(e){} }, 40);
+}
+function mxHitQuote(){
+  var q = window.lastQuote; if(!q || !q.cid) return;
+  var ch = findCh(q.cid); if(!ch || !ch.id) return;
+  var t = (ch.type === 'parcel') ? 'parcel' : (ch.type === 'sea' ? 'sea' : (ch.type === 'air' ? 'air' : 'fcl'));
+  var val = (t === 'sea') ? (q.cbmBill || 0) : (q.kg || 0);
+  var tipEl = document.getElementById('mxHitTip');
+  if(!(val > 0) || t === 'fcl' || q.blocked){
+    MX_HIT = null;
+    if(tipEl){ tipEl.style.display = 'none'; }
+    renderMatrix();
+    return;
+  }
+  var cols = mxCols(t), ci = cols.length - 1;
+  for(var i = 0; i < cols.length; i++){ if(val <= cols[i].v){ ci = i; break; } }
+  MX_HIT = {id: ch.id, ci: ci};
+  MX_C = (q.country || MX_C); MX_T = t;
+  renderMatrix();
+  if(tipEl){
+    var unit = (t === 'sea') ? '方' : 'kg';
+    tipEl.style.display = 'flex';
+    tipEl.innerHTML = '<span>本单 <b>' + escHtml(ch.id) + ' ' + escHtml(ch.name) + '</b> · 计费' + (t === 'sea' ? '体积 ' : '重 ') + '<b>' + (Math.round(val * 10) / 10) + unit + '</b>' +
+      ' → 落在 <b>' + cols[ci].l + '</b> 档 <a onclick="mxLocate()">在表里定位 ▾</a></span>';
+  }
+}
+function mxLocate(){
+  var w = document.getElementById('mxWrap'); if(!w) return;
+  var fold = w.closest('.lv2-fold');
+  if(fold && fold._lv2Open) fold._lv2Open();
+  if(!MX_HIT){ try{ mxHitQuote(); }catch(e){} }
+  setTimeout(function(){
+    try{ w.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+  }, 60);
 }
 function mxPick(id){
   var ch = findCh(id);
@@ -4150,6 +4200,7 @@ function calc(){
   })();
   document.getElementById('result').className = 'result show';
   showShare();
+  try{ if(typeof mxHitSchedule === 'function') mxHitSchedule(); }catch(e){}
 }
 
 function reset(){
