@@ -274,6 +274,35 @@ body.lang-en .en{display:none !important}
 .result .ok{color:var(--ok);font-weight:600}
 .note-line{margin-top:12px;font-size:12.5px;color:var(--sub);line-height:1.75;padding-top:10px;border-top:1px solid var(--line2)}
 
+/* ========== 参考价格 · 渠道矩阵 ========== */
+.mx-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px}
+.mx-tab{padding:6px 13px;border:1px solid var(--line);background:#fff;border-radius:100px;font-size:12.5px;cursor:pointer;font-weight:600;color:#475467;transition:.15s;line-height:1.3}
+.mx-tab:hover{border-color:#C6CDD8}
+.mx-tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.mx-tab .mx-n{font-weight:400;opacity:.6;font-size:11px;margin-left:3px}
+.mx-wrap{overflow:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:8px;background:#fff;max-height:min(68vh,560px)}
+table.mx{border-collapse:collapse;width:100%;min-width:660px;font-size:12.5px}
+.mx th{background:#F8FAFC;font-weight:800;color:#344054;padding:9px 11px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:11.5px;text-align:right;letter-spacing:.01em;position:sticky;top:0;z-index:3}
+.mx th:first-child{text-align:left;left:0;z-index:5;box-shadow:1px 0 0 var(--line)}
+.mx th .mx-u{display:block;font-weight:400;color:#98A2B3;font-size:10px;margin-top:1px}
+.mx td{padding:8px 11px;border-bottom:1px solid var(--line2);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;color:#344054}
+.mx td:first-child{text-align:left;position:sticky;left:0;background:#fff;z-index:2;box-shadow:1px 0 0 var(--line2);min-width:138px;max-width:190px}
+.mx .mx-grp td{background:#F4F6F9;font-weight:800;color:#101828;font-size:11.5px;text-align:left;letter-spacing:.04em;padding:7px 11px}
+.mx .mx-grp td:first-child{background:#F4F6F9}
+.mx tr.mx-row{cursor:pointer}
+.mx tr.mx-row:hover td{background:#FAFBFC}
+.mx tr.mx-row:hover td:first-child{background:#FAFBFC}
+.mx .mx-ch{display:block;font-weight:800;color:#101828;letter-spacing:.01em}
+.mx .mx-nm{display:block;font-weight:400;color:#667085;font-size:11px;margin-top:1px}
+.mx .mx-best{color:#067647;font-weight:800;background:#F4FAF6}
+.mx .mx-best{box-shadow:inset 0 0 0 1px #CDEBD8}
+.mx .mx-zero{color:#C6CDD8}
+.mx-hint{display:none;font-size:11px;color:#98A2B3;text-align:center;margin:6px 0 0;letter-spacing:.02em}
+@media(max-width:819px){ .mx-hint{display:block} }
+.mx-foot{font-size:11.5px;color:#98A2B3;margin:8px 2px 0;line-height:1.7}
+.mx-more{margin:10px 2px 0;font-size:12px;color:#155eef;font-weight:600;cursor:pointer;user-select:none}
+.mx-empty{padding:24px;text-align:center;color:#98A2B3;font-size:13px}
+
 /* ========== 参考价格 ========== */
 .ref{margin-bottom:22px}
 .ref .grid-ref{display:grid;grid-template-columns:1fr;gap:8px}
@@ -1007,7 +1036,13 @@ body.lang-en .nt-en{display:inline}
 
   <div class="ref">
     <div class="sec-title" style="font-size:16px"><span class="dot"></span>四国全渠道参考价格（2026年12月10号执行）</div>
-    <div class="grid-ref" id="refGrid"></div>
+    <div class="mx-tabs" id="mxCountry"></div>
+    <div class="mx-tabs" id="mxType"></div>
+    <div class="mx-wrap" id="mxWrap"><div id="mxTable"></div></div>
+    <div class="mx-hint" id="mxHint">← 左右滑动查看全部重量档 →</div>
+    <div class="mx-foot" id="mxFoot"></div>
+    <div class="mx-more" onclick="mxToggleDetail()"><span id="mxMoreTxt">查看明细版价格表（含规则 / 备注）▾</span></div>
+    <div class="grid-ref" id="refGrid" style="display:none"></div>
   </div>
 
   <div class="card-inner" id="priceCard">
@@ -1919,6 +1954,137 @@ function refCollect(chs, field, suffix){
   vals.sort(function(a, b){ return a - b; });
   return vals.length ? vals.join('/') + ' ' + suffix : null;
 }
+/* ===== 渠道价目矩阵（由 PRICE 实时生成，不另存一份价） ===== */
+var MX_C = 'MY', MX_T = 'air', MX_DETAIL = false;
+var MX_COUNTRY = [['MY','马来西亚'],['SG','新加坡'],['PH','菲律宾'],['TH','泰国']];
+var MX_TYPES = [['air','空运 / 陆运'],['sea','海运 / 拼柜'],['parcel','海运小包'],['fcl','整柜 / 单询']];
+function mxSet(k, v){
+  if(k === 'c') MX_C = v; else MX_T = v;
+  renderMatrix();
+}
+function mxToggleDetail(){
+  MX_DETAIL = !MX_DETAIL;
+  var g = document.getElementById('refGrid');
+  if(g) g.style.display = MX_DETAIL ? 'grid' : 'none';
+  var t = document.getElementById('mxMoreTxt');
+  if(t) t.textContent = MX_DETAIL ? '收起明细版价格表 ▴' : '查看明细版价格表（含规则 / 备注）▾';
+  if(MX_DETAIL) renderRefs();
+}
+function mxCols(t){
+  if(t === 'parcel') return [{v:1,l:'≤1kg'},{v:3,l:'≤3kg'},{v:6,l:'≤6kg'},{v:10,l:'≤10kg'},{v:20,l:'20kg+'}];
+  if(t === 'sea') return [{v:0.5,l:'0.5 方'},{v:1,l:'1 方'},{v:2,l:'2 方'},{v:5,l:'5 方'},{v:10,l:'10 方+'}];
+  return [{v:10,l:'≤10kg'},{v:30,l:'≤30kg'},{v:50,l:'≤50kg'},{v:100,l:'≤100kg'},{v:300,l:'≤300kg'},{v:500,l:'≤500kg'},{v:1000,l:'1000kg+'}];
+}
+function mxUnitOf(t){ return t === 'sea' ? '元/方' : (t === 'parcel' ? '元/票·元/kg' : '元/kg'); }
+function mxCell(ch, t, val){
+  if(ch.type === 'fcl' || ch.type === 'quote') return {txt:'单询', n:null};
+  if(t === 'parcel' || ch.type === 'parcel'){
+    if(ch.parcelTiers){
+      var arr = ch.parcelTiers, tk = arr[arr.length-1];
+      for(var i = 0; i < arr.length; i++){ if(val <= arr[i].max){ tk = arr[i]; break; } }
+      if(tk.flat) return {txt: tk.p + '/票', n: null};
+      return {txt: tk.p + '/kg', n: tk.p};
+    }
+    if(ch.first != null){
+      if(ch.bulk != null && val >= ch.bulkFrom) return {txt: ch.bulk + '/kg', n: ch.bulk};
+      return {txt: ch.first + '+续' + ch.add, n: null};
+    }
+    return {txt:'—', n:null};
+  }
+  if(t === 'sea' || ch.type === 'sea'){
+    if(ch.seaTiers){
+      var a2 = ch.seaTiers, t2 = a2[a2.length-1];
+      for(var j = 0; j < a2.length; j++){ if(val <= a2[j].max){ t2 = a2[j]; break; } }
+      if(t2.flat) return {txt: t2.p + '/票', n: null};
+      return {txt: t2.p + '/方', n: t2.p, cbm: true};
+    }
+    if(ch.price != null){
+      var pv = (val > 5 && ch.price5 != null) ? ch.price5 : ch.price;
+      return {txt: String(pv), n: pv, cbm: true};
+    }
+    return {txt:'—', n:null};
+  }
+  if(ch.tiers){
+    var a3 = ch.tiers, t3 = a3[a3.length-1];
+    for(var k = 0; k < a3.length; k++){ if(val <= a3[k].max){ t3 = a3[k]; break; } }
+    if(t3.p != null) return {txt: String(t3.p), n: t3.p};
+    if(t3.first != null) return {txt: t3.first + '+' + (t3.add != null ? t3.add : '—'), n: null};
+    return {txt:'单询', n:null};
+  }
+  return {txt:'—', n:null};
+}
+function renderMatrix(){
+  var cEl = document.getElementById('mxCountry'), tEl = document.getElementById('mxType');
+  if(!cEl || !tEl) return;
+  cEl.innerHTML = MX_COUNTRY.map(function(c){
+    var n = (PRICE[c[0]] && PRICE[c[0]].channels) ? PRICE[c[0]].channels.length : 0;
+    return '<button class="mx-tab' + (c[0] === MX_C ? ' on' : '') + '" onclick="mxSet(\'c\',\'' + c[0] + '\')">' + c[1] + '<span class="mx-n">' + n + '</span></button>';
+  }).join('');
+  tEl.innerHTML = MX_TYPES.map(function(t){
+    var chs = PRICE[MX_C] ? PRICE[MX_C].channels : [];
+    var n = chs.filter(function(ch){
+      if(t[0] === 'fcl') return ch.type === 'fcl' || ch.type === 'quote';
+      if(t[0] === 'air') return ch.type === 'air';
+      if(t[0] === 'parcel') return ch.type === 'parcel';
+      return ch.type === 'sea';
+    }).length;
+    return '<button class="mx-tab' + (t[0] === MX_T ? ' on' : '') + '" onclick="mxSet(\'t\',\'' + t[0] + '\')">' + t[1] + '<span class="mx-n">' + n + '</span></button>';
+  }).join('');
+  var g = PRICE[MX_C];
+  var chs = (g ? g.channels : []).filter(function(ch){
+    if(MX_T === 'fcl') return ch.type === 'fcl' || ch.type === 'quote';
+    if(MX_T === 'air') return ch.type === 'air';
+    if(MX_T === 'parcel') return ch.type === 'parcel';
+    return ch.type === 'sea';
+  });
+  var cols = mxCols(MX_T);
+  var extra = (MX_T === 'sea') ? '<th>时效<span class="mx-u">天</span></th>' : '<th>时效<span class="mx-u">天</span></th>';
+  var h = '<table class="mx"><thead><tr><th>渠道<span class="mx-u">' + (g ? g.name : '') + ' · ' + mxUnitOf(MX_T) + '</span></th>' +
+    cols.map(function(c){ return '<th>' + c.l + '</th>'; }).join('') + extra + '</tr></thead><tbody>';
+  if(!chs.length){
+    h += '<tr><td colspan="' + (cols.length + 2) + '" class="mx-empty" style="text-align:center">该分类下暂无渠道</td></tr>';
+  }
+  var order = [], map = {};
+  chs.forEach(function(ch){ if(!map[ch.grp]){ map[ch.grp] = []; order.push(ch.grp); } map[ch.grp].push(ch); });
+  order.forEach(function(grp){
+    h += '<tr class="mx-grp"><td colspan="' + (cols.length + 2) + '">' + escHtml(grp) + '</td></tr>';
+    var rowsData = map[grp].map(function(ch){
+      return {ch: ch, cells: cols.map(function(c){ return mxCell(ch, MX_T, c.v); })};
+    });
+    var best = cols.map(function(c, i){
+      var mn = null, cnt = 0;
+      rowsData.forEach(function(r){
+        var x = r.cells[i];
+        if(x.n != null){ cnt++; if(mn === null || x.n < mn) mn = x.n; }
+      });
+      return cnt >= 2 ? mn : null;
+    });
+    rowsData.forEach(function(r){
+      h += '<tr class="mx-row" onclick="mxPick(\'' + r.ch.id + '\')"><td><span class="mx-ch">' + escHtml(r.ch.id) + '</span><span class="mx-nm">' + escHtml(r.ch.name) + '</span></td>';
+      r.cells.forEach(function(x, i){
+        var cls = '';
+        if(x.n == null && x.txt === '—') cls = ' class="mx-zero"';
+        else if(x.n != null && best[i] != null && Math.abs(x.n - best[i]) < 1e-9) cls = ' class="mx-best"';
+        h += '<td' + cls + '>' + escHtml(x.txt) + '</td>';
+      });
+      h += '<td style="color:#667085">' + escHtml(r.ch.eta || '—') + '</td></tr>';
+    });
+  });
+  h += '</tbody></table>';
+  document.getElementById('mxTable').innerHTML = h;
+  var foot = document.getElementById('mxFoot');
+  if(foot) foot.innerHTML = '价格为《新港大价格表 2026-12-10 执行版》单价（' + (MX_T === 'sea' ? '海运按方' : (MX_T === 'parcel' ? '小包按件/重' : '空运按计费重')) + '）；绿色 = 同档最低价（该档仅 1 个渠道时不标）。「35+21」= 首重 35 元 + 续重 21 元/kg。点任一行直接把该渠道带入上方算价。不含附加费、偏远派送、义乌仓费，最终以客服确认为准。';
+}
+function mxPick(id){
+  var ch = findCh(id);
+  if(!ch) return;
+  curC = MX_C; curCh = ch;
+  var cbs = document.getElementById('countries').querySelectorAll('.country-btn');
+  for(var i = 0; i < cbs.length; i++){ cbs[i].className = 'country-btn' + (cbs[i].getAttribute('data-c') === curC ? ' active' : ''); }
+  renderChannels(); renderRefs();
+  try{ document.getElementById('countries').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+}
+
 function renderRefs(){
   var g = document.getElementById('refGrid');
   g.innerHTML = '';
@@ -4124,7 +4290,7 @@ function calcCbmOnly(){
       curCh = PRICE[curC].channels[0];
       renderChannels();
       if(typeof window._lv2UpdCh === 'function') window._lv2UpdCh();
-      renderRefs();
+      renderRefs(); renderMatrix();
       try{ if(document.getElementById('fKg') && document.getElementById('fKg').value) kgQuote(); }catch(e){}
       document.getElementById('result').className = 'result';
     };
@@ -6363,6 +6529,14 @@ try{ renderShip(); }catch(e){}
   }
   setTimeout(wrapSetLang, 100);
   setTimeout(wrapSetLang, 600);
+})();
+
+/* 矩阵视图初始化（DOM 就绪后渲染一次） */
+(function(){
+  function boot(){ try{ if(typeof renderMatrix === 'function') renderMatrix(); }catch(e){} }
+  if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+  window.addEventListener('load', boot);
 })();
 </script>
 </body>
