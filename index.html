@@ -109,6 +109,39 @@ body{
 .btn-quote:hover{background:var(--navy);color:#fff;border-color:var(--navy)}
 .btn-copyq{background:#fff;color:var(--ink);border:1px solid var(--line)}
 
+/* ========== 高端化：航线视觉 / 报价信任条 / 卡片质感 ========== */
+.hero .wrap{display:flex;align-items:center;justify-content:space-between;gap:40px}
+.hero-main{max-width:660px}
+.hero-map{flex:0 0 auto;width:420px;max-width:38vw;position:relative}
+.hero-map svg{width:100%;height:auto;display:block}
+.hero-map-cap{margin-top:-6px;text-align:right;font-size:11px;letter-spacing:.14em;color:#6E7A8C;text-transform:uppercase}
+.hero .tags{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px;border-top:0;padding-top:0}
+.hero .tags span{font-size:12px;color:#D5DCE6;padding:6px 13px;border:1px solid rgba(255,255,255,.15);border-right:1px solid rgba(255,255,255,.15);border-radius:100px;background:rgba(255,255,255,.035);line-height:1.35;letter-spacing:.01em}
+.hero h1{letter-spacing:-.03em}
+
+.qmeta{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:11.5px;color:#8A94A6;letter-spacing:.02em;padding:9px 0 11px;border-bottom:1px dashed #ECEEF1}
+.qmeta b{color:#344054;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.06em}
+.qmeta span:last-child{margin-left:auto;color:#98A2B3}
+
+.calc-card{border-radius:10px}
+.result{border-radius:8px;border-left-width:3px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.result .price-big{font-size:38px;letter-spacing:-.035em}
+.result .price-big small{margin-right:9px;font-size:11.5px;font-weight:700;letter-spacing:.06em;color:#7C8698}
+.result .head .rt{font-size:12px;text-transform:uppercase;letter-spacing:.1em}
+
+/* 桌面端：明细中英同排，行距收紧，更像正式报价单 */
+@media (min-width:960px){
+  td.k .en{display:inline !important;margin-left:9px;letter-spacing:.01em}
+  .result td{padding:8.5px 6px}
+}
+
+@media (max-width:960px){
+  .hero-map{display:none}
+  .hero .wrap{display:block}
+  .hero .tags span{font-size:11.5px;padding:5px 11px}
+  .qmeta span:last-child{margin-left:0}
+}
+
 /* ========== 语言切换 ========== */
 .topbar-right{display:flex;align-items:center;gap:14px}
 .lang-switch{display:flex;align-items:center;gap:3px;padding:2px;border-radius:8px;background:rgba(255,255,255,.07)}
@@ -701,11 +734,42 @@ body.lang-en .nt-en{display:inline}
 
 <div class="hero">
   <div class="wrap">
-    <div class="hero-kicker">XGD EXPRESS · 东南亚双清包税专线</div>
-    <h1>东南亚专线运费速算器</h1>
-    <p>马来西亚（西马 + 东马）· 新加坡 · 菲律宾 · 泰国，空运 / 陆运 / 海派 / 整柜全渠道报价。客户发来的消息直接粘贴，自动填尺寸重量，一并算出计费重量、超长超重附加费与总运费。</p>
-    <div class="tags">
-      <span>马来空运低至17元/kg</span><span>马来海派550元/方起</span><span>菲律宾包税专线</span><span>新加坡空运2-5天</span>
+    <div class="hero-main">
+      <div class="hero-kicker">XGD EXPRESS · 东南亚双清包税专线</div>
+      <h1>东南亚专线运费速算器</h1>
+      <p>马来西亚（西马 + 东马）· 新加坡 · 菲律宾 · 泰国，空运 / 陆运 / 海派 / 整柜全渠道报价。客户发来的消息直接粘贴，自动填尺寸重量，一并算出计费重量、超长超重附加费与总运费。</p>
+      <div class="tags">
+        <span>马来空运低至 17 元/kg</span><span>马来海派 550 元/方起</span><span>菲律宾包税专线</span><span>新加坡空运 2-5 天</span>
+      </div>
+    </div>
+    <div class="hero-map" aria-hidden="true">
+      <svg viewBox="0 0 420 272" xmlns="http://www.w3.org/2000/svg">
+        <g stroke="rgba(255,255,255,.05)" stroke-width="1">
+          <line x1="0" y1="68" x2="420" y2="68"/><line x1="0" y1="136" x2="420" y2="136"/><line x1="0" y1="204" x2="420" y2="204"/>
+          <line x1="105" y1="0" x2="105" y2="272"/><line x1="210" y1="0" x2="210" y2="272"/><line x1="315" y1="0" x2="315" y2="272"/>
+        </g>
+        <g fill="none" stroke="rgba(255,255,255,.20)" stroke-width="1">
+          <path d="M74,212 Q120,120 168,86"/>
+          <path d="M74,212 Q150,150 236,152"/>
+          <path d="M74,212 Q220,120 342,96"/>
+          <path d="M74,212 Q110,150 96,104"/>
+        </g>
+        <g font-family="'Noto Sans SC',system-ui,sans-serif" font-size="10.5" fill="#7E8A9B" letter-spacing=".5">
+          <text x="60" y="236">深圳 SZX</text>
+          <text x="150" y="74">吉隆坡 KUL</text>
+          <text x="228" y="172">新加坡 SIN</text>
+          <text x="332" y="82">马尼拉 MNL</text>
+          <text x="52" y="92">曼谷 BKK</text>
+        </g>
+        <g>
+          <circle cx="168" cy="86" r="3.4" fill="#C1121F"/><circle cx="168" cy="86" r="6.5" fill="none" stroke="rgba(193,18,31,.45)"/>
+          <circle cx="236" cy="152" r="3.4" fill="#C1121F"/><circle cx="236" cy="152" r="6.5" fill="none" stroke="rgba(193,18,31,.45)"/>
+          <circle cx="342" cy="96" r="3.4" fill="#C1121F"/><circle cx="342" cy="96" r="6.5" fill="none" stroke="rgba(193,18,31,.45)"/>
+          <circle cx="96" cy="104" r="3.4" fill="#C1121F"/><circle cx="96" cy="104" r="6.5" fill="none" stroke="rgba(193,18,31,.45)"/>
+          <circle cx="74" cy="212" r="4.6" fill="#FFFFFF"/><circle cx="74" cy="212" r="9" fill="none" stroke="rgba(255,255,255,.35)"/>
+        </g>
+      </svg>
+      <div class="hero-map-cap">4 国 · 12 条专线 · 空海运全渠道</div>
     </div>
   </div>
 </div>
@@ -863,6 +927,7 @@ body.lang-en .nt-en{display:inline}
         <div><div class="rt" id="rTitle">计算结果</div><div class="ddp" id="rDdp">双清包税</div></div>
         <div style="text-align:right"><div class="price-big"><small>预估应付总额</small><span id="rPrice">0</span><small id="rUnit"> 元</small></div></div>
       </div>
+      <div class="qmeta" id="rMeta"></div>
       <table>
         <tr><td class="k">计费重量 / 方数<i class="en">Billing weight / CBM</i></td><td class="v" id="rBill">—</td></tr>
         <tr><td class="k">体积重合计（泡重）<i class="en">Volumetric weight</i></td><td class="v" id="rVolW">—</td></tr>
@@ -3909,6 +3974,14 @@ function calc(){
   window.lastQuote.mode = mode;
   window.lastQuote.kg = (typeof kg === 'number') ? kg : 0;
   window.lastQuote.cbmBill = (typeof billCbm === 'number') ? billCbm : 0;
+  (function(){
+    var M = document.getElementById('rMeta'); if(!M) return;
+    var Lq = window.lastQuote || {};
+    var f = function(t){ return (typeof escHtml === 'function') ? escHtml(String(t == null ? '' : t)) : String(t == null ? '' : t); };
+    M.innerHTML = (typeof LANG !== 'undefined' && LANG === 'en')
+      ? '<span>Quote No. <b>' + f(Lq.no) + '</b></span><span>Issued ' + f(Lq.date) + '</span><span>Valid until ' + f(Lq.valid) + '</span><span>Estimates only — final price confirmed by staff</span>'
+      : '<span>报价单号 <b>' + f(Lq.no) + '</b></span><span>生成 ' + f(Lq.date) + '</span><span>有效期至 ' + f(Lq.valid) + '</span><span>估算参考，最终以客服确认为准</span>';
+  })();
   document.getElementById('result').className = 'result show';
   showShare();
 }
@@ -4721,7 +4794,12 @@ function qWrapTxt(ctx, text, maxW, font){
       var t = cur + w[i];
       if(cur && ctx.measureText(t).width > maxW){
         var _bad = (w[i] === '.') || /[.]$/.test(cur) || (/[0-9]$/.test(cur) && /[A-Za-z0-9]/.test(w[i])) || /[<>=]$/.test(cur) || /[<>=]/.test(w[i]);
-        if(_bad){ cur = t; continue; }
+        if(_bad){
+          /* 数字串/单位不拆，但整串已超宽时必须强制断行，否则会画出画布外 */
+          if(ctx.measureText(t).width > maxW){ out.push(cur); cur = w[i]; }
+          else { cur = t; }
+          continue;
+        }
         out.push(cur); cur = w[i];
       } else cur = t;
     }
@@ -5747,7 +5825,8 @@ function drawQuote(lang){
     y += feeH[feeH.length - 1];
   });
   var totalH = 92;
-  var noteTxt = en ? ('Estimate only. Final price confirmed by our staff (+86 19166290491). Not included: insurance, destination inspection / detention, remote-area surcharge, special handling.') : q.note;
+  var noteTxt = en ? ('Estimate only. Final price confirmed by our staff (see contact above). Not included: insurance, destination inspection / detention, remote-area surcharge, special handling.')
+                   : String(q.note || '').replace(/\s*19166290491\s*/g, '').replace(/以上为估算价，最终以客服确认\s*为准/g, '以上为估算价，最终以客服确认为准');
   var noteLs = qWrapTxt(ctx, noteTxt, cw, '14px ' + fontB);
   var noteH = noteLs.length * 22 + 16;
   var H = 250 + titleLs.length * 36 + (etaLs.length ? etaLs.length * 26 + 12 : 20) + y + totalH + noteH + 190;
@@ -5769,6 +5848,10 @@ function drawQuote(lang){
   ctx.fillStyle = '#ffffff';
   ctx.textAlign = 'right';
   ctx.fillText('19166290491', W - pad, 54);
+  ctx.font = '13px ' + fontB;
+  ctx.fillStyle = '#8D9BAD';
+  ctx.textAlign = 'right';
+  ctx.fillText(en ? 'xgdexpress.com' : '官网 xgdexpress.com　·　微信同号', W - pad, 86);
   /* 标题区 */
   var ty = 168;
   ctx.textAlign = 'left';
