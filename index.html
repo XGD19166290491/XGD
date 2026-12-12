@@ -145,6 +145,8 @@ body.lang-en .en{display:none !important}
 .ch-btn{
   border:1px solid var(--line);border-radius:4px;padding:10px 11px;cursor:pointer;
   background:#fff;font-family:inherit;text-align:left;transition:border-color .12s,background .12s;
+}.ch-btn.dis{opacity:.55;filter:grayscale(.3);border-style:dashed}
+.ch-btn .kmsg{margin-top:3px;font-size:11px;line-height:1.35;color:#d92d20;font-weight:600}
 }
 .ch-btn .t{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.01em}
 .ch-btn .m{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.45}
@@ -1481,12 +1483,14 @@ var refs = {
 var GROUP_ORDER = ['空运','东马空运','陆运快递','陆运拼柜','海运','东马海运','海运小包','整柜/单询'];
 function chBtn(ch){
   var b = document.createElement('button');
-  b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '');
+  var kill = (typeof chKillMsg === 'function') ? chKillMsg(ch) : '';
+  b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '') + (kill ? ' dis' : '');
   var _tag = '';
   b.innerHTML = '<div class="t">' + ch.id + ' ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + _tag + '</div><div class="m">' +
     (ch.cat ? '[' + (LANG === 'en' ? (CAT_EN[ch.cat] || trText(ch.cat)) : ch.cat) + '] ' : '') +
     (LANG === 'en' ? toEnEta(ch.eta) : ch.eta) +
-    (ch.tag ? ' · ' + (LANG === 'en' ? trText(ch.tag) : ch.tag) : '') + '</div>';
+    (ch.tag ? ' · ' + (LANG === 'en' ? trText(ch.tag) : ch.tag) : '') + '</div>' +
+    (kill ? '<div class="kmsg">✕ ' + escHtml(kill) + '</div>' : '');
   b.onclick = function(){ selectChannel(ch, b); };
   return b;
 }
@@ -1708,9 +1712,11 @@ function renderChannels(){
 function baoBtn(ch){
   var b = document.createElement('button');
   var br = baoRuleOf(ch);
-  b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '');
+  var kill = (typeof chKillMsg === 'function') ? chKillMsg(ch) : '';
+  b.className = 'ch-btn' + (ch.id === curCh.id ? ' active' : '') + (kill ? ' dis' : '');
   var feeTxt = (br && br.selfBao) ? '已含报关费' : (br ? br.fee + ' 元/票' : '');
-  b.innerHTML = '<div class="t">' + ch.id + ' · 报关件</div><div class="m">[报关] ' + feeTxt + ' · ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + '</div>';
+  b.innerHTML = '<div class="t">' + ch.id + ' · 报关件</div><div class="m">[报关] ' + feeTxt + ' · ' + ((LANG === 'en' && CH_EN[ch.id]) ? CH_EN[ch.id] : ch.name) + '</div>' +
+    (kill ? '<div class="kmsg">✕ ' + escHtml(kill) + '</div>' : '');
   b.onclick = function(){ selectChannel(ch, b, true); };
   return b;
 }
@@ -1956,6 +1962,7 @@ function bindBatchInputs(){
       var v = parseFloat(inp.value);
       if(!isNaN(v)) batches[b][k] = v;
     }
+    scheduleChRefresh();
   });
   list.addEventListener('change', function(e){
     var inp = e.target;
@@ -1965,6 +1972,7 @@ function bindBatchInputs(){
       batches[b][k] = inp.value;
       if(k === 'PK'){ if(curCh && curCh.type === 'sea') calcCbmOnly(); document.getElementById('result').className = 'result'; }
       if(k === 'GD'){ if(document.getElementById('result').className.indexOf('show') >= 0) calc(); }
+      scheduleChRefresh();
     }
   });
 }
@@ -2463,6 +2471,40 @@ function routeCheck(ch, dz, addrTxt){
   else if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-A1' && ch.id !== 'PH-A2' && ch.id !== 'PH-A3' && ch.id !== 'PH-A4' && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && /cebu|davao|宿务|达沃/i.test(addrTxt))
     r.push('该渠道只派马尼拉，宿务 / 达沃请改 PH-S6 / PH-S7');
   return r;
+}
+/* 渠道卡实时灰显：按已录货物 + 已识别地址，把走不了的渠道提前标出来（提示用，最终以算价结果为准） */
+function chKillMsg(ch){
+  try{
+    var anyB = (typeof batches !== 'undefined') && batches.some(function(b){ return (b.L>0||b.W>0||b.H>0||b.N>0||b.WT>0); });
+    var addrEl = document.getElementById('fAddr');
+    var atxt = addrEl ? (addrEl.value || '') : '';
+    var dzv = (typeof detectZip === 'function' && curC) ? (detectZip(atxt, curC) || {zip:'', c:''}) : {zip:'', c:''};
+    if(!anyB && !dzv.zip) return '';
+    if(typeof routeCheck === 'function'){
+      var rc = routeCheck(ch, dzv, atxt);
+      if(rc.length) return rc[0];
+    }
+    var totN = 0, cbm = 0, actKg = 0, volKg = 0; var packs = [];
+    (batches || []).forEach(function(b){
+      if(!(b.L>0||b.W>0||b.H>0||b.N>0||b.WT>0)) return;
+      var n0 = b.N || 1;
+      totN += n0; cbm += b.L * b.W * b.H * n0 / 1e6;
+      actKg += (b.WT || 0) * n0; volKg += b.L * b.W * b.H * n0 / 6000;
+      var pk0 = b.PK || b.pack || '纸箱';
+      if(pk0 !== '纸箱' && packs.indexOf(pk0) < 0) packs.push(pk0);   /* 与 packsUsed 同口径：只收非纸箱 */
+    });
+    if(typeof channelLimitMs === 'function'){
+      var ms = channelLimitMs(ch, {totalN: totN, cbm: cbm, packs: packs, kg: Math.max(actKg, volKg)});
+      if(ms.length) return ms[0];
+    }
+    return '';
+  }catch(e){ return ''; }
+}
+/* 录入变化后 250ms 内刷新渠道卡灰显（防抖） */
+var _chRndTimer = null;
+function scheduleChRefresh(){
+  if(_chRndTimer) clearTimeout(_chRndTimer);
+  _chRndTimer = setTimeout(function(){ _chRndTimer = null; renderChannels(); }, 250);
 }
 function chPending(ch, zip, addrTxt, country){
   var en = (typeof LANG !== 'undefined' && LANG === 'en');
@@ -3575,16 +3617,17 @@ function calc(){
     document.getElementById('rBase').textContent = (ch.type === 'fcl' || ch.type === 'quote' || blocked) ? '—' : money(qFreightOnly != null ? qFreightOnly : base) + ' CNY';
     var yiwuTxt = '— (no Yiwu warehouse for this channel)';
     var ywUnitTxt = (ch.type === 'sea') ? (ch.yiwu + ' CNY/CBM × ' + fmt(calcQty) + ' CBM') : (ch.yiwu + ' CNY/kg × ' + fmt(calcQty) + ' kg');
-    if(ch.type === 'fcl' || ch.type === 'quote'){ yiwuTxt = 'FCL / on request — contact 19166290491'; }
+    if(blocked){ yiwuTxt = '—'; }
+    else if(ch.type === 'fcl' || ch.type === 'quote'){ yiwuTxt = 'FCL / on request — contact 19166290491'; }
     else if(ch.yiwu){
       if(curHub === 'yw'){ yiwuTxt = '<b>' + money(ywFee) + '</b> CNY (' + ywUnitTxt + '), included in total'; }
       else { yiwuTxt = 'Not via Yiwu · add ' + ch.yiwu + (ch.type === 'sea' ? ' CNY/CBM' : ' CNY/kg') + ' if delivered to Yiwu'; }
     }
     document.getElementById('rYiwu').innerHTML = yiwuTxt;
     document.getElementById('rRate').innerHTML =
-      '<div>Basis: ' + escHtml(_bModeEn || '—') + ' (actual ' + fmt(actual) + ' / volumetric ' + fmt(volDisp) + ')</div>' +
-      '<div>Rate: ' + escHtml(_cnToEn(qUnitTxt) || 'on request') + '</div>' +
-      (qRateDetail ? '<div>Freight breakdown: ' + escHtml(_cnToEn(qRateDetail)) + '</div>' : '');
+      '<div>Basis: ' + (blocked ? '—' : escHtml(_bModeEn || '—') + ' (actual ' + fmt(actual) + ' / volumetric ' + fmt(volDisp) + ')') + '</div>' +
+      '<div>Rate: ' + (blocked ? '— (on request — check channel requirements)' : escHtml(_cnToEn(qUnitTxt) || 'on request')) + '</div>' +
+      (blocked ? '' : (qRateDetail ? '<div>Freight breakdown: ' + escHtml(_cnToEn(qRateDetail)) + '</div>' : ''));
     document.getElementById('rEta').textContent = ch.eta;
     var rp2 = document.getElementById('rPrice');
     rp2.textContent = blocked ? 'On request' : ((ch.type === 'fcl' || ch.type === 'quote') ? 'On request' : money(total));
@@ -3598,16 +3641,17 @@ function calc(){
   document.getElementById('rBase').textContent = (ch.type === 'fcl' || ch.type === 'quote' || blocked) ? '—' : money(qFreightOnly != null ? qFreightOnly : base) + ' 元';
   var yiwuTxt = '—（该渠道无义乌仓）';
   var ywUnitTxt = (ch.type === 'sea') ? (ch.yiwu + '元/方 × ' + fmt(calcQty) + '方') : (ch.yiwu + '元/kg × ' + fmt(calcQty) + 'kg');
-  if(ch.type === 'fcl' || ch.type === 'quote'){ yiwuTxt = '整柜/单询请联系客服 19166290491'; }
+  if(blocked){ yiwuTxt = '—'; }
+  else if(ch.type === 'fcl' || ch.type === 'quote'){ yiwuTxt = '整柜/单询请联系客服 19166290491'; }
   else if(ch.yiwu){
     if(curHub === 'yw'){ yiwuTxt = '<b>' + money(ywFee) + '</b> 元（' + ywUnitTxt + '），已计入总价'; }
     else { yiwuTxt = '未走义乌仓 · 若改义乌交货 +' + ch.yiwu + (ch.type === 'sea' ? '元/方' : '元/kg'); }
   }
   document.getElementById('rYiwu').innerHTML = yiwuTxt;
   document.getElementById('rRate').innerHTML =
-    '<div>计费方式：' + escHtml(qBillMode || '—') + '（实重 ' + fmt(actual) + ' / 泡重 ' + fmt(volDisp) + '）</div>' +
-    '<div>单价：' + escHtml(qUnitTxt || '单询') + '</div>' +
-    (qRateDetail ? '<div>运费构成：' + escHtml(qRateDetail) + '</div>' : '');
+    '<div>计费方式：' + (blocked ? '—' : escHtml(qBillMode || '—') + '（实重 ' + fmt(actual) + ' / 泡重 ' + fmt(volDisp) + '）') + '</div>' +
+    '<div>单价：' + (blocked ? '—（本单需人工确认，请先核对渠道要求）' : escHtml(qUnitTxt || '单询')) + '</div>' +
+    (blocked ? '' : (qRateDetail ? '<div>运费构成：' + escHtml(qRateDetail) + '</div>' : ''));
   document.getElementById('rEta').textContent = ch.eta;
   var rp = document.getElementById('rPrice');
   rp.textContent = blocked ? (capBlockFlag ? '超限·需单询' : '需人工确认') : ((ch.type === 'fcl' || ch.type === 'quote') ? '单询' : money(total));
@@ -3623,6 +3667,7 @@ function calc(){
     var html = '';
     qFreightExtra.forEach(function(x){ html += '<div>' + escHtml(x) + '</div>'; });
     sur.list.forEach(function(x){
+      if(x.t === '不符合渠道要求' || x.t === '需咨询') return;   /* 拦截原因只放「待确认费用」区 */
       html += '<div' + (x.warn ? ' class="warn"' : '') + '>' + x.t + '：' + x.d + (x.fee ? '（+' + money(x.fee) + ' 元）' : '') + '</div>';
     });
     document.getElementById('rSurcharge').innerHTML = html;
@@ -4086,7 +4131,7 @@ function parseAddr(){
   out.style.display = 'block';
   out.innerHTML = ahead + '<div class="' + cls + '">' + h + '</div><div style="font-size:12px;color:#6b7a8d;margin-top:6px">识别结果仅供参考，最终以客服确认的派送范围为准。</div>';
 }
-document.getElementById('btnAddr').onclick = parseAddr;
+document.getElementById('btnAddr').onclick = function(){ parseAddr(); scheduleChRefresh(); };
 document.getElementById('fAddr').onkeydown = function(e){ if(e.key === 'Enter') parseAddr(); };
 
 /* ===== 智能粘贴识别（地址 + 货物自动填入） ===== */
