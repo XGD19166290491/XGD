@@ -146,6 +146,19 @@ body.lang-en .en{display:none !important}
   border:1px solid var(--line);border-radius:4px;padding:10px 11px;cursor:pointer;
   background:#fff;font-family:inherit;text-align:left;transition:border-color .12s,background .12s;
 }.ch-btn.dis{opacity:.55;filter:grayscale(.3);border-style:dashed}
+#cmpBox{margin-top:14px;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+.cmp-h{padding:10px 12px;background:#f8fafc;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmp-hint{font-size:11.5px;color:#667085;line-height:1.6;padding:0 12px 9px;border-top:1px solid #eef1f5;padding-top:8px}
+.cmp-row{display:grid;grid-template-columns:1fr auto;gap:3px 10px;padding:7px 12px;border-top:1px solid #eef1f5;align-items:center;font-size:13px}
+.cmp-row.best{background:#f0fdf4}
+.cmp-row .cn{font-weight:700;line-height:1.45}
+.cmp-row .cg{font-weight:400;color:#667085;font-size:11px;line-height:1.4}
+.cmp-row .cp{font-weight:800;color:#0b7a3b;white-space:nowrap;font-size:14.5px;text-align:right}
+.cmp-row.x .cp{color:#98a2b3;font-weight:600;font-size:12.5px}
+.cmp-tag{display:inline-block;font-size:10.5px;padding:1px 5px;border-radius:3px;background:#e7f6ec;color:#0b7a3b;margin-left:5px;vertical-align:middle;font-weight:700}
+.cmp-tag.warn{background:#fff4e5;color:#b45309}
+.area-fold{cursor:pointer}
+.area-fold .af-btn{display:inline-block;margin-top:4px;font-size:11.5px;color:#155eef;font-weight:600}
 .ch-btn .kmsg{margin-top:3px;font-size:11px;line-height:1.35;color:#d92d20;font-weight:600}
 }
 .ch-btn .t{font-size:13px;font-weight:700;color:var(--ink);line-height:1.4;letter-spacing:-.01em}
@@ -868,12 +881,14 @@ body.lang-en .nt-en{display:inline}
       <div class="rcheck" id="rCheck"></div>
       <div class="quote-actions">
         <button class="btn btn-quote" onclick="drawQuote()">生成报价图 / 转发</button>
+        <button class="btn btn-copyq" onclick="compareAll()">全渠道比价</button>
         <button class="btn btn-copyq" onclick="copyQuoteText()">复制文字报价</button>
         <button class="btn btn-copyq" onclick="saveQuote()">保存本次报价</button>
         <button class="btn btn-copyq" onclick="copyQuoteLink()">复制报价链接</button>
         <button class="btn btn-copyq" onclick="drawQuote('en')">English 报价图</button>
         <button class="btn btn-copyq" onclick="copyQuoteText('en')">English 报价</button>
       </div>
+      <div id="cmpBox" style="display:none"></div>
       <div class="share-box" id="shareBox" style="display:none">
         <div class="sb-t">要正式报价单？留个微信，我把带价格的报价图发你</div>
         <div class="sb-row">
@@ -2431,6 +2446,103 @@ function chArea(ch){
   if(id.indexOf('PH-') === 0) return '宿务、达沃等外省需人工确认';
   return '派送范围以客服确认为准';
 }
+/* 客户版派送短句（发给客户 / 报价图用，只留地区结论，不留内部邮编细则） */
+function shortArea(ch){
+  if(!ch) return '';
+  var id = ch.id;
+  if(/^PH-S[1-5]$/.test(id)) return '马尼拉都会区及 Bulacan / Laguna / Cavite 指定邮编，1 方起计费';
+  if(id === 'PH-S6' || id === 'PH-S7') return '宿务 / 达沃，派送费单询';
+  if(/^MYE-S/.test(id)) return '东马 1 方起';
+  if(/^MYE-/.test(id)) return '东马派送，沙巴不接';
+  if(id === 'MY-S7') return '整柜到港或到门，单询';
+  if(id === 'MY-S8') return '西马门到门派送（一票一件）';
+  if(/^PH-A/.test(id)) return '马尼拉都会区，外省按邮编分区计派送费';
+  if(/^PH-/.test(id)) return '宿务 / 达沃等外省需确认';
+  var a = String(chArea(ch) || '');
+  var t = a.split('；')[0];
+  if(t.length > 46) t = t.split('，')[0];
+  if(t.length > 46) t = t.split('（')[0].trim() + '（区内）';
+  return t.replace(/^海运/, '');
+}
+function shortAreaEn(ch){
+  if(!ch) return '';
+  if(/^PH-S[1-5]$/.test(ch.id)) return 'Metro Manila plus selected Bulacan / Laguna / Cavite postcodes, delivery included from 1 CBM';
+  if(ch.id === 'PH-S6' || ch.id === 'PH-S7') return 'Cebu / Davao - delivery on request';
+  if(/^MYE-S/.test(ch.id)) return 'East Malaysia from 1 CBM, delivery fee excluded (on request)';
+  if(/^MYE-/.test(ch.id)) return 'East Malaysia delivery, Sabah not accepted';
+  if(ch.id === 'MY-S7') return 'FCL to port / door, on request';
+  if(ch.id === 'MY-S8') return 'West Malaysia door-to-door (one shipment / one piece)';
+  if(/^PH-A/.test(ch.id)) return 'Metro Manila delivery included; provincial by postcode zone';
+  return enArea(shortArea(ch));
+}
+function moneyNum(v){
+  if(typeof v === 'number') return v;
+  var m = String(v == null ? '' : v).replace(/,/g, '').match(/-?\d+(?:\.\d+)?/);
+  return m ? parseFloat(m[0]) : null;
+}
+/* 全渠道比价：同一票货一次算出当前国家所有渠道的总价并排序（复用正式计价流程，保证与单渠道结果一致） */
+function compareAll(){
+  var bi = batchIssues();
+  if(bi.ms.length){ alert('有批次没填完整，不能比价：\n' + bi.ms.join('\n') + '\n\n请补齐单箱长宽高、件数、单箱实重后再试。'); return; }
+  if(!bi.any){ alert('请至少填写一批有效的货物数据'); return; }
+  var box = document.getElementById('cmpBox');
+  box.style.display = 'block';
+  box.innerHTML = '<div class="cmp-h"><span>全渠道比价</span><span style="font-weight:400;color:#667085;font-size:12px">计算中…</span></div>';
+  var saveCh = curCh, saveQ = window.lastQuote;
+  var pool = PRICE[curC].channels.slice();
+  if(baoMode === 'on') pool = pool.filter(function(c){ var br = baoRuleOf(c); return br && br.ok; });
+  var rows = [], dead = [];
+  pool.forEach(function(ch){
+    curCh = ch;
+    try{ calc(); }catch(e){}
+    var q = window.lastQuote;
+    if(!q || q.cid !== ch.id) return;
+    if(q.blocked){ dead.push({ch: ch, why: (typeof chKillMsg === 'function' ? (chKillMsg(ch) || '') : '') || '本单不适用'}); return; }
+    var num = (String(q.total) === '单询') ? null : moneyNum(q.total);
+    rows.push({ch: ch, q: q, num: num});
+  });
+  curCh = saveCh;
+  try{ calc(); }catch(e){}
+  window.lastQuote = saveQ;
+  rows.sort(function(a, b){
+    if(a.num == null && b.num == null) return 0;
+    if(a.num == null) return 1;
+    if(b.num == null) return -1;
+    return a.num - b.num;
+  });
+  var html = '<div class="cmp-h"><span>全渠道比价 <span class="cmp-tag">' + (baoMode === 'on' ? '报关件' : '包税 DDP') + '</span></span>' +
+    '<span style="font-weight:400;color:#667085;font-size:12px">' + escHtml(PRICE[curC].name) + ' · ' + rows.length + ' 个渠道</span></div>' +
+    '<div class="cmp-hint">同票、同址、同计费方式，价格从低到高；已含义乌仓费与附加费。标「不含派送费」的，成交另加派送。</div>';
+  rows.forEach(function(r, i){
+    var q = r.q, ch = r.ch;
+    var warn = '';
+    if(q.delFree && q.delFree.tag === 'no') warn = '<span class="cmp-tag warn">不含派送费</span>';
+    else if(q.delFree && q.delFree.tag === 'tbd') warn = '<span class="cmp-tag warn">派送费单询</span>';
+    var best = (i === 0 && r.num != null);
+    var priceTxt = (r.num == null) ? (q.blocked ? '需人工确认' : '单询') : money(r.num) + ' 元';
+    html += '<div class="cmp-row' + (best ? ' best' : '') + (r.num == null ? ' x' : '') + '">' +
+      '<div><div class="cn">' + escHtml(ch.id + ' ' + ch.name) + (best ? '<span class="cmp-tag">最低价</span>' : '') + warn + '</div>' +
+      '<div class="cg">' + escHtml((ch.grp || '') + (ch.eta ? ' · ' + ch.eta : '')) + '</div></div>' +
+      '<div class="cp">' + priceTxt + '</div></div>';
+  });
+  if(!rows.length) html += '<div class="cmp-row x"><div class="cn">暂无可出价渠道</div><div class="cp">需人工确认</div></div>';
+  if(dead.length){
+    html += '<div class="cmp-row x" id="cmpDeadBtn"><div class="cn" style="font-weight:600;color:#475467">另有 ' + dead.length + ' 个渠道本单不适用<span class="af-btn" style="margin:0 0 0 6px">展开原因 ▾</span></div><div class="cp"></div></div>' +
+      '<div id="cmpDead" style="display:none;padding:2px 12px 10px;border-top:1px solid #eef1f5">' +
+      dead.map(function(d){ return '<div style="font-size:11.5px;color:#98a2b3;line-height:1.8">' + escHtml(d.ch.id + ' ' + d.ch.name) + ' — ' + escHtml(d.why) + '</div>'; }).join('') +
+      '</div>';
+  }
+  box.innerHTML = html;
+  var db = document.getElementById('cmpDeadBtn');
+  if(db) db.onclick = function(){
+    var d = document.getElementById('cmpDead');
+    var open = d.style.display !== 'none';
+    d.style.display = open ? 'none' : 'block';
+    db.querySelector('.af-btn').textContent = open ? '展开原因 ▾' : '收起原因 ▴';
+  };
+  try{ box.scrollIntoView({behavior:'smooth', block:'nearest'}); }catch(e){}
+}
+
 function chAreaEn(ch){
   if(ch.areaTextEn) return ch.areaTextEn;
   if(ch.areaText) return ch.areaText;
@@ -3607,7 +3719,23 @@ function calc(){
   };
   var _dfTag = (typeof delFreeOf === 'function') ? ((typeof phd !== 'undefined' && phd && (phd.plus2 || phd.manila)) ? 'free' : delFreeOf(ch, 0).tag) : '';
   var _dfPre = (LANG === 'en') ? ({free:'Delivery included | ', cond:'Delivery included in area | ', no:'Delivery excluded | ', tbd:'Delivery on request | '})[_dfTag] : ({free:'包派送 ｜ ', cond:'包派送（限区内，超出另计） ｜ ', no:'不含派送费（另询） ｜ ', tbd:'派送费单询 ｜ '})[_dfTag];
-  document.getElementById('rArea').textContent = (_dfPre || '') + chArea(ch);
+  (function(){
+    var el = document.getElementById('rArea');
+    if(typeof LANG !== 'undefined' && LANG === 'en'){ el.textContent = (_dfPre || '') + chArea(ch); return; }
+    var full = chArea(ch), sh = (typeof shortArea === 'function') ? shortArea(ch) : full;
+    if(!sh || sh === full){ el.textContent = (_dfPre || '') + full; return; }
+    el.innerHTML = '<div class="area-fold" data-open="0">' + escHtml((_dfPre || '') + sh) +
+      '<div class="af-full" style="display:none;margin-top:6px;font-weight:400;color:#475467">' + escHtml(full) + '</div>' +
+      '<span class="af-btn" style="cursor:pointer">展开派送细则 ▾</span></div>';
+    el.querySelector('.af-btn').onclick = function(e){
+      e.stopPropagation();
+      var wrap = el.querySelector('.area-fold'), f = el.querySelector('.af-full');
+      var open = wrap.getAttribute('data-open') === '1';
+      f.style.display = open ? 'none' : 'block';
+      wrap.setAttribute('data-open', open ? '0' : '1');
+      this.textContent = open ? '展开派送细则 ▾' : '收起细则 ▴';
+    };
+  })();
   if(_rEn2){
     var _bModeEn = ({'分半泡':'half volumetric','全泡取大':'full volumetric','按实重':'actual weight','免泡按实重':'actual weight','按方计价':'per CBM','不分泡':'max of actual / volumetric','泡重/实重取大':'max of actual / volumetric'})[qBillMode] || _cnToEn(qBillMode);
     document.getElementById('rBill').textContent = (ch.type === 'sea') ? fmt(billCbm) + ' CBM (chargeable)' : fmt(kg) + ' kg (chargeable)';
@@ -3754,6 +3882,8 @@ function calc(){
     total: blocked ? '需人工确认' : ((ch.type === 'fcl' || ch.type === 'quote') ? '单询' : money(total)),
     ddp: st.label,
     area: chArea(ch),
+    areaShort: shortArea(ch),
+    areaShortEn: shortAreaEn(ch),
     delFree: (typeof phd !== 'undefined' && phd && (phd.plus2 || phd.manila)) ? {tag:'free'} : delFreeOf(ch, cbm),
     pending: pends,
     blocked: blocked,
@@ -4664,9 +4794,12 @@ function quoteTextOf(q, lang){
   L.push('货物：' + q.cnt + (q.dims ? ' ｜ ' + q.dims : ''));
   L.push('实重 ' + q.actual + ' kg ｜ 泡重 ' + q.volW + ' kg ｜ 体积 ' + q.cbm + ' CBM');
   L.push(q.ddp + ' ｜ ' + q.hub + (q.eta ? ' ｜ 时效 ' + q.eta : ''));
-  if(q.area){
+  if(q.area || q.areaShort){
     var dt = q.delFree ? ({free:'包派送', cond:'包派送（限区内，超出另计）', no:'不含派送费（另询）', tbd:'派送费单询'})[q.delFree.tag] : '';
-    L.push('派送：' + (dt ? dt + ' ｜ ' : '') + q.area);
+    var sh = q.areaShort || q.area || '';
+    if(dt && dt.indexOf('包派送') === 0) sh = String(sh).replace(/^海运包派送[:：]?/, '').replace(/包派送/g, '').replace(/^[，、／/\s]+/, '').trim();
+    if(dt && dt.indexOf('不含派送费') === 0) sh = String(sh).replace(/，?不含派送费[（(][^）)]*[）)]?/g, '').replace(/不含派送费/g, '').replace(/^[，、／/\s]+/, '').trim();
+    L.push('派送：' + (dt ? dt + (sh ? ' ｜ ' : '') : '') + sh);
   }
   if(q.addr) L.push('收货：' + q.addr + (q.zip ? '（邮编 ' + q.zip + '）' : ''));
   L.push('');
@@ -5345,9 +5478,11 @@ function quoteTextEn(q){
   L.push('Cargo: ' + enCount() + (q.dims ? ' | ' + enDims() : ''));
   L.push('Actual ' + q.actual + ' kg | Volumetric ' + q.volW + ' kg | Volume ' + q.cbm + ' CBM');
   L.push(enTitleOf(q) + ' | ' + enHub(q.hubCode) + (q.eta ? ' | Transit ' + toEnEta(q.eta) : ''));
-  if(q.area){
+  if(q.area || q.areaShortEn){
     var dtE = q.delFree ? ({free:'Delivery included', cond:'Delivery included in area (outside charged extra)', no:'Delivery fee quoted separately', tbd:'Delivery on request'})[q.delFree.tag] : '';
-    L.push('Delivery: ' + (dtE ? dtE + ' | ' : '') + enArea(q.area));
+    var shE = q.areaShortEn || enArea(q.area || '');
+    if(dtE && dtE.indexOf('Delivery included') === 0) shE = String(shE).replace(/delivery included/i, '').replace(/^[,\s|]+/, '').trim();
+    L.push('Delivery: ' + (dtE ? dtE + (shE ? ' | ' : '') : '') + shE);
   }
   L.push('');
   L.push('-- COST BREAKDOWN --');
@@ -5581,7 +5716,16 @@ function drawQuote(lang){
   rows.push({k:K.base, v:V(q.base)});
   rows.push({k:K.yiwu, v:(en ? enYiwu(q.yiwu) : q.yiwu)});
   rows.push({k:K.ddp, v:en ? 'DDP · duty & tax included' : q.ddp});
-  if(q.area) rows.push({k:K.area, v:(q.delFree && q.delFree.tag === 'free' ? (en ? 'Delivery included · ' : '包派送 · ') : (q.delFree && q.delFree.tag === 'no' ? (en ? 'Delivery excluded · ' : '不含派送费 · ') : '')) + (en ? enArea(q.area) : q.area)});
+  if(q.area || q.areaShort){
+    var _areaV = (en ? (q.areaShortEn || enArea(q.area || '')) : (q.areaShort || q.area || ''));
+    if(q.delFree && q.delFree.tag === 'free'){
+      _areaV = String(_areaV).replace(/delivery included/i, '').replace(/包派送/g, '').replace(/^[，、／/|,\s]+/, '').trim();
+      _areaV = (en ? 'Delivery included' : '包派送') + (_areaV ? (en ? ' · ' : ' · ') + _areaV : '');
+    } else if(q.delFree && q.delFree.tag === 'no'){
+      _areaV = (en ? 'Delivery excluded · ' : '不含派送费 · ') + _areaV;
+    }
+    rows.push({k:K.area, v:_areaV});
+  }
   if(q.goods && q.goods !== '普货') rows.push({k:K.goods, v:(en ? enGoods(q.goods) : q.goods) + (en ? ' (to be confirmed)' : '（需确认）')});
   rows.push({k:K.hub, v:(en ? enHub(q.hubCode) : q.hub)});
   if(q.addr) rows.push({k:K.addr, v:q.addr.length > 34 ? q.addr.slice(0, 34) + '…' : q.addr});
