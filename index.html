@@ -1048,19 +1048,19 @@ var PRICE = {
       /* ===== 西马海运 ===== */
       { id:'MY-S1', name:'吉隆坡/雪兰莪', grp:'海运', cat:'普货', type:'sea', eta:'12-18天', tag:'4/5/6邮编自营派送', yiwu:60,
         price:550, price5:550, wood:600, minCbm:0.3,
-        sur:{sea:{w:500,fee:100,w2:1500,fee2:200}},
+        sur:{sea:{w:500,fee:100,w2:1500,fee2:200,w3:2500,l3:200,sum3:700,consult:'单件超2.5吨或三边和超7米：叉车费1750马币/天另计；单边超2米或单件超1.5吨：目的港派送费需另外确认'}},
         note:'普货550/方·5.1方+550/方·木箱木架600/方·0.3方起·义乌+60/方·每方限500kg' },
       { id:'MY-S2', name:'吉隆坡/雪兰莪敏感', grp:'海运', cat:'敏感', type:'sea', yiwu:60, eta:'12-18天',
         price:600, price5:580, wood:620, minCbm:0.3,
-        sur:{sea:{w:500,fee:100,w2:1500,fee2:200}},
+        sur:{sea:{w:500,fee:100,w2:1500,fee2:200,w3:2500,l3:200,sum3:700,consult:'单件超2.5吨或三边和超7米：叉车费1750马币/天另计；单边超2米或单件超1.5吨：目的港派送费需另外确认'}},
         note:'敏感600/方·5.1方+580/方·木箱木架620/方·义乌+60/方' },
       { id:'MY-S3', name:'外省/外坡', grp:'海运', cat:'普货', type:'sea', yiwu:60, eta:'15-20天', tag:'012378邮编',
         price:610, price5:590, wood:620, minCbm:0.3,
-        sur:{sea:{w:500,fee:100,w2:1500,fee2:200}},
+        sur:{sea:{w:500,fee:100,w2:1500,fee2:200,w3:2500,l3:200,sum3:700,consult:'单件超2.5吨或三边和超7米：叉车费1750马币/天另计；单边超2米或单件超1.5吨：目的港派送费需另外确认'}},
         note:'普货610/方·5.1方+590/方·木箱620/方·义乌+60/方' },
       { id:'MY-S4', name:'外省/外坡敏感', grp:'海运', cat:'敏感', type:'sea', yiwu:60, eta:'15-20天',
         price:630, price5:610, wood:640, minCbm:0.3,
-        sur:{sea:{w:500,fee:100,w2:1500,fee2:200}},
+        sur:{sea:{w:500,fee:100,w2:1500,fee2:200,w3:2500,l3:200,sum3:700,consult:'单件超2.5吨或三边和超7米：叉车费1750马币/天另计；单边超2米或单件超1.5吨：目的港派送费需另外确认'}},
         note:'敏感630/方·5.1方+610/方·木箱640/方·义乌+60/方' },
       { id:'MY-S5', name:'西马报关件（深圳交仓）', grp:'海运', cat:'报关', type:'sea', yiwu:60, eta:'12-20天',
         price:600, wood:620, minCbm:1,
@@ -1096,15 +1096,15 @@ var PRICE = {
       { id:'SG-A1', name:'空运普货', grp:'空运', cat:'普货', type:'air', yiwu:0.6, eta:'2-5天',
         tiers:[{max:10,first:42,add:24},{max:50,p:20},{max:100,p:19},{max:300,p:18},{max:500,p:18},{max:Infinity,p:18}],
         woodAdd:2,
-        sur:{air:{w:100,l:180,consult:'单件超100kg或双边超180*100*100cm需提前咨询派送附加费'}},
+        sur:{air:{w:100,l:180,w2:200,l2:280,consult:'单件超100kg或双边超180*100*100cm需提前咨询；超200kg或280*100*100cm出货前必须查询'}},
         note:'双清到门·不包税·除6000分半泡·木箱木架托盘+2/kg·货值超400新币GST按9%另计' },
       { id:'SG-A2', name:'空运敏感货', grp:'空运', cat:'敏感', type:'air', yiwu:0.6, eta:'3-5天',
         tiers:[{max:10,first:45,add:25},{max:50,p:23},{max:100,p:23},{max:300,p:23},{max:500,p:22},{max:Infinity,p:22}],
-        sur:{air:{w:100,l:180,consult:'单件超100kg或双边超180*100*100cm需提前咨询派送附加费'}},
+        sur:{air:{w:100,l:180,w2:200,l2:280,consult:'单件超100kg或双边超180*100*100cm需提前咨询；超200kg或280*100*100cm出货前必须查询'}},
         note:'不接电子烟·可接受不超功率的内置电池货物·不包税·货值超400新币GST9%另计' },
       { id:'SG-A3', name:'空运特货', grp:'空运', cat:'特货', type:'air', yiwu:0.6, eta:'3-5天',
         tiers:[{max:10,first:48,add:28},{max:50,p:24},{max:100,p:24},{max:300,p:24},{max:500,p:23},{max:Infinity,p:23}],
-        sur:{air:{w:100,l:180,consult:'单件超100kg或双边超180*100*100cm需提前咨询派送附加费'}},
+        sur:{air:{w:100,l:180,w2:200,l2:280,consult:'单件超100kg或双边超180*100*100cm需提前咨询；超200kg或280*100*100cm出货前必须查询'}},
         note:'真空包装干货食品、化妆品、保健品、少量液体、F牌、电池等·粉末不接·不包税·GST9%另计' },
       { id:'SG-S1', name:'海运普货', grp:'海运', cat:'普货', type:'sea', yiwu:60, eta:'12-20天',
         seaTiers:[{max:0.3,p:220,flat:true},{max:0.6,p:280,flat:true},{max:1,p:330,flat:true},{max:Infinity,p:330}],
@@ -2282,6 +2282,7 @@ function calcSurcharge(ch, batches){
         if(a.h && b.H > a.h) ms.push('高度' + b.H + 'cm超' + a.h + 'cm');
       }
       if(a.l2 && Math.max(b.L, b.W, b.H) > a.l2) ms.push('单边长' + Math.max(b.L, b.W, b.H) + 'cm超' + a.l2 + 'cm');
+      if(a.w2 && b.WT > a.w2) ms.push('单件实重' + b.WT + 'kg超' + a.w2 + 'kg');
       return ms;
     }
     batches.forEach(function(b){
@@ -2349,7 +2350,7 @@ function calcSurcharge(ch, batches){
     var per1 = s.per || '件', per2 = s.per2 || s.per || '件';
     batches.forEach(function(b){
       var maxSide = Math.max(b.L, b.W, b.H);
-      if((s.w3 && b.WT > s.w3) || (s.l3 && maxSide > s.l3)){
+      if((s.w3 && b.WT > s.w3) || (s.l3 && maxSide > s.l3) || (s.sum3 && (b.L + b.W + b.H) > s.sum3)){
         pending.push('单件 ' + b.WT + 'kg / 单边 ' + maxSide + 'cm 已超限：' + (s.consult || '需单询费用'));
       } else if((s.w2 && b.WT > s.w2) || (s.l2 && maxSide > s.l2)){
         var f2 = per2 === '票' ? s.fee2 : (s.fee2 * b.N);
@@ -2539,7 +2540,7 @@ function channelLimitMs(ch, ctx){
   if(/^TH-[1-4]$/.test(ch.id)){
     if(ch.maxKg && ctx.kg > ch.maxKg) ms.push(ch.id + ' 单票 ' + ctx.kg + 'kg 超过 ' + ch.maxKg + 'kg，需单询');
     batches.forEach(function(b, i){
-      var pcs = b.N || 1, pw = (b.WT || 0) / pcs;
+      var pcs = b.N || 1, pw = (b.WT || 0); /* 单箱实重即单件重 */
       var ds = [b.L, b.W, b.H].sort(function(a, c){ return c - a; });
       if(pw > 45) ms.push('第 ' + (i + 1) + ' 批单件 ' + fmt(pw) + 'kg 超 45kg，需单独查询费用');
       if(ds[0] > 64.5 || ds[1] > 50.5 || ds[2] > 50.5) ms.push('第 ' + (i + 1) + ' 批尺寸 ' + fmt(b.L) + '×' + fmt(b.W) + '×' + fmt(b.H) + 'cm 超 50×64×50，需单独查询费用');
@@ -2561,6 +2562,7 @@ function channelLimitMs(ch, ctx){
     batches.forEach(function(b, i){
       var mx = Math.max(b.L, b.W, b.H);
       if(mx > 120) ms.push('SG-S4 单件≤1.2m，第 ' + (i + 1) + ' 批最长边 ' + mx + 'cm');
+      if(b.WT > 30) ms.push('SG-S4 单件≤30kg，第 ' + (i + 1) + ' 批单箱 ' + b.WT + 'kg 超限（超标准按大包出，正常产生税费）');
     });
   }
   return ms;
@@ -2908,9 +2910,10 @@ function phZoneOf(zip){
   for(var i=0;i<t.length;i++){ if(n >= t[i][0] && n <= t[i][1]) return t[i][2]; }
   return null;
 }
-function phDelivery(bs, dz, mode){
+function phDelivery(bs, dz, mode, addrTxt){
   var out = {fee:0, detail:'', pending:'', blocked:false, over:false, notServed:false, zone:null, plus2:false};
   if(mode === 'self'){ out.detail = '自提免派送费'; return out; }
+  if(/lazada|shopee|shoppee|\blzd\b|虾皮|来赞达/i.test(addrTxt || '')) out.publicHub = true;
   var zip = (dz && dz.c === 'PH') ? String(dz.zip||'') : '';
   var z = zip ? phZoneOf(zip) : null;
   if(!zip || z === null){ out.pending = '派送费待确认：收货地址缺菲律宾 4 位邮编，无法判定派送分区（马尼拉包派送，其余 7 区按首重+续重）'; return out; }
@@ -2926,7 +2929,7 @@ function phDelivery(bs, dz, mode){
   var isP2 = phPlus2Zip(zip) && cw >= 30;
   var over = [];
   bs.forEach(function(b){
-    var pcs = b.N || 1, pw = (b.WT || 0) / pcs;
+    var pcs = b.N || 1, pw = (b.WT || 0); /* 单箱实重即单件重 */
     var mx = Math.max(b.L, b.W, b.H), sum = b.L + b.W + b.H;
     if(pw > 30.01 && !isP2) over.push('单件实重 ' + fmt(pw) + 'kg>30kg');
     if(mx > 150.5) over.push('单边 ' + fmt(mx) + 'cm>150cm');
@@ -3023,7 +3026,7 @@ function phSeaDelivery(bs, dz, cbm, addrTxt){
   var zipTxt = note ? ('市名「' + cty.city + '」') : ('邮编 ' + z);
   var big = [];
   bs.forEach(function(b){
-    var pcs = b.N || 1, pw = (b.WT || 0) / pcs;
+    var pcs = b.N || 1, pw = (b.WT || 0); /* 单箱实重即单件重 */
     var lg = Math.max(b.L, b.W);
     if(pw > 250.01) big.push('单件 ' + fmt(pw) + 'kg>250kg');
     if(lg > 200.5) big.push('长/宽 ' + fmt(lg) + 'cm>2m');
@@ -3117,7 +3120,7 @@ function thCbmDelivery(bs, dz, mode, isSea, totalN){
     out.pendingEn = 'Delivery fee to be confirmed: no 5-digit Thai postcode - Bangkok metro is included, outside Bangkok quoted separately'; return out; }
   var huge = [], over = [], fee = 0;
   bs.forEach(function(b){
-    var pcs = b.N || 1, pw = (b.WT || 0) / pcs, lw = Math.max(b.L, b.W), mx = Math.max(b.L, b.W, b.H);
+    var pcs = b.N || 1, pw = (b.WT || 0), lw = Math.max(b.L, b.W), mx = Math.max(b.L, b.W, b.H); /* 单箱实重即单件重 */
     if(pw > 2000.01 || mx > 300.5) huge.push('单件 ' + fmt(pw) + 'kg / 最长边 ' + fmt(mx) + 'cm');
     if(pw > 100.01 || mx > 170.5) over.push('单件 ' + fmt(pw) + 'kg / 最长边 ' + fmt(mx) + 'cm 超包派送上限');
     if(isSea && (pw > 80.01 || lw > 180.5)) fee += 100 * pcs;
@@ -3362,7 +3365,7 @@ function calc(){
   }
   /* 菲律宾空运派送费：马尼拉包派送，其余分区按首重+续重（计费重 长宽高/3500 与实重取大） */
   if(/^PH-A/.test(ch.id)){
-    var phd = phDelivery(batches, dz0, deliveryMode);
+    var phd = phDelivery(batches, dz0, deliveryMode, addrTxt0);
     if(phd.fee > 0){
       sur.total += phd.fee;
       sur.list.push({t:'派送费', d:phd.detail, fee:phd.fee});
@@ -3375,6 +3378,9 @@ function calc(){
     if(phd.notServed){
       sur.list.push({t:'派送费', d:phd.detail, warn:true});
       (sur.pending = sur.pending || []).push('该邮编不包派送，派送费需核实（未计入，仅报运费）');
+    }
+    if(phd.publicHub){
+      (sur.pending = sur.pending || []).push('收货地址疑似 Lazada/Shopee 官方仓，按表内口径需加收 200 元/票（签收回单附加），需与业务确认后另计');
     }
   }
   /* 菲律宾海运派送费：包派送区 1 方起免派送、不足 1 方 100 元/票；区外与超大件实报实销 */
