@@ -527,6 +527,7 @@ td.k .en{display:block;font-size:10px;font-style:normal;color:#98a2b3;font-weigh
 .sr-st{grid-area:st;text-align:right}
 .st-ok{display:inline-block;font-size:11.5px;font-weight:600;color:#067647;background:#F4FAF6;border:1px solid #D1E9DC;border-radius:20px;padding:1px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
 .st-ok b{font-weight:800}
+.st-arr{display:inline-block;font-size:11px;color:#667085;background:#F2F4F7;border:1px solid #E4E7EC;border-radius:20px;padding:3px 9px;font-weight:600;white-space:nowrap}
 .st-cut{display:inline-block;font-size:11.5px;font-weight:500;color:#98A2B3;background:#F2F4F7;border:1px solid #E4E7EC;border-radius:20px;padding:1px 8px;white-space:nowrap}
 .st-warn{display:inline-block;font-size:11.5px;font-weight:600;color:#B54708;background:#FFFAEB;border:1px solid #FDE7B0;border-radius:20px;padding:1px 8px;white-space:nowrap}
 .ship-row.off{opacity:.45}
@@ -6256,7 +6257,7 @@ try{ xgdDlSync(); }catch(e){}
 </script>
 <script>
 /* ===== 船期表 · 数据在 SHIP 里改，改完同步改 SHIP_UPDATED ===== */
-var SHIP_UPDATED = '2026-12-09';
+var SHIP_UPDATED = '2026-12-14';
 var SHIP_LANES = {
   MY:{zh:'南沙 → 巴生北（西马）', en:'Nansha → Port Klang North (West MY)', sub:{zh:'西马主要邮编', en:'main West MY postcodes'}},
   SG:{zh:'南沙 → 新加坡', en:'Nansha → Singapore', sub:{zh:'新加坡全境', en:'nationwide'}},
@@ -6283,8 +6284,8 @@ var SHIP_TXT = {
   zh:{title:'当周船期 · 南沙出港', upd:'更新于 {d} · 每周更新',
       desc:'以下为船公司预计船期，仅作交仓与订舱参考：截关日是你最迟把货送到仓的时间，到港日为预计时间，实际以订舱确认及船公司通知为准；节假日、爆仓、天气可能导致顺延。',
       hMain:'船名 / 航次', hDates:'截关日 / 预计开船', hEta:'预计到港', hSt:'状态',
-      okLegend:'可订舱', cutLegend:'已截关',
-      open:'可订 · 剩', dLeft:'天', todayCut:'今日截关', closed:'已截关', warn:'时间待核对', tbc:'待确认',
+      okLegend:'可订舱', cutLegend:'已截关', arrLegend:'已到港',
+      open:'可订 · 剩', dLeft:'天', todayCut:'今日截关', closed:'已截关 · 在途', arrived:'已到港', warn:'时间待核对', tbc:'待确认',
       cutL:'截关', etdL:'开船', etaL:'到港',
       empty:'本周船期已全部截关，下一水船期请微信索取。',
       foot:'空运、整柜及东马船期请单询。要订舱或查最新船期，直接找我，当天回复当周舱位与价格。',
@@ -6292,8 +6293,8 @@ var SHIP_TXT = {
   en:{title:"This week's sailing schedule · ex Nansha", upd:'Updated {d} · refreshed weekly',
       desc:'Carrier estimates for planning your cut-off and booking. Cut-off is the latest time to hand cargo in; arrival date is estimated and subject to booking confirmation and carrier notice. Holidays, space shortage or weather may delay.',
       hMain:'VESSEL / VOYAGE', hDates:'CUT-OFF / ETD', hEta:'ETA', hSt:'STATUS',
-      okLegend:'Bookable', cutLegend:'Cut-off passed',
-      open:'Open ·', dLeft:'d left', todayCut:'Cut-off today', closed:'Closed', warn:'Check timing', tbc:'TBC',
+      okLegend:'Bookable', cutLegend:'Cut-off passed', arrLegend:'Arrived',
+      open:'Open ·', dLeft:'d left', todayCut:'Cut-off today', closed:'Closed · at sea', arrived:'Arrived', warn:'Check timing', tbc:'TBC',
       cutL:'Cut', etdL:'ETD', etaL:'ETA',
       empty:'All sailings this week have closed. Message me for the next one.',
       foot:'Air, FCL and East Malaysia schedules on request. Message me to book or get the latest schedule — same-day reply on space and rate.',
@@ -6312,7 +6313,7 @@ function renderShip(){
   el=document.getElementById('shipFootP'); if(el) el.textContent=t.foot;
   el=document.getElementById('shipCta'); if(el) el.textContent=t.cta;
   el=document.getElementById('shipLegend');
-  if(el) el.innerHTML='<span><i style="background:#067647"></i>'+t.okLegend+'</span><span><i style="background:#98A2B3"></i>'+t.cutLegend+'</span>';
+  if(el) el.innerHTML='<span><i style="background:#067647"></i>'+t.okLegend+'</span><span><i style="background:#98A2B3"></i>'+t.cutLegend+'</span><span><i style="background:#D0D5DD"></i>'+t.arrLegend+'</span>';
   var html='', allOff=true;
   ['MY','SG','PH'].forEach(function(lane){
     var items=SHIP.filter(function(x){return x.lane===lane;}).sort(function(a,b){return a.cut<b.cut?-1:(a.cut>b.cut?1:0);});
@@ -6325,7 +6326,7 @@ function renderShip(){
       if(!off) allOff=false;
       var st;
       if(r.warn){ st='<span class="st-warn">'+t.warn+'</span>'; }
-      else if(off){ st='<span class="st-cut">'+t.closed+'</span>'; }
+      else if(off){ st = (shipDiff(r.eta, today) < 0) ? '<span class="st-arr">'+t.arrived+'</span>' : '<span class="st-cut">'+t.closed+'</span>'; }
       else if(d===0){ st='<span class="st-ok">'+t.todayCut+'</span>'; }
       else { st='<span class="st-ok">'+t.open+'<b>'+d+'</b>'+t.dLeft+'</span>'; }
       html+='<div class="ship-row'+(off?' off':'')+'">'
