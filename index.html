@@ -6265,17 +6265,17 @@ var SHIP_LANES = {
 };
 var SHIP = [
   /* 南沙 → 巴生北（西马） */
-  {lane:'MY',car:'INTERASIA',vsl:'INTERASIA TACTIC', voy:'S016',  cut:'2026-12-09', etd:'2026-12-11', eta:'2026-12-15'},
-  {lane:'MY',car:'MSC',  vsl:'MSC SHANVI III',   voy:'HB648A',    cut:'2026-12-09', etd:'2026-12-11', eta:'2026-12-16'},
-  {lane:'MY',car:'MSC',  vsl:'MSC LANA IV',      voy:'HB649A',    cut:'2026-12-12', etd:'2026-12-15', eta:'2026-12-20'},
-  {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S571',      cut:'2026-12-12', etd:'2026-12-14', eta:'2026-12-19'},
-  {lane:'MY',car:'WHL',  vsl:'WAN HAI 367',      voy:'S037',      cut:'2026-12-12', etd:'2026-12-14', eta:'2026-12-19'},
-  {lane:'MY',car:'COSCO',vsl:'TOKYO TOWER',      voy:'043S',      cut:'2026-12-14', etd:'2026-12-17', eta:'2026-12-23'},
+  {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S571',      cut:'2026-12-16', etd:'2026-12-18', eta:'2026-12-23'},
+  {lane:'MY',car:'COSCO',vsl:'TOKYO TOWER',      voy:'043S',      cut:'2026-12-16', etd:'2026-12-17', eta:'2026-12-23'},
+  {lane:'MY',car:'MSC',  vsl:'MSC DEVIKA IV',    voy:'HB650A',    cut:'2026-12-19', etd:'2026-12-21', eta:'2026-12-27'},
+  {lane:'MY',car:'WHL',  vsl:'WAN HAI 367',      voy:'S037',      cut:'2026-12-11', etd:'2026-12-17', eta:'2026-12-22'},
+  {lane:'MY',car:'WHL',  vsl:'WAN HAI 332',      voy:'S019',      cut:'2026-12-21', etd:'2026-12-23', eta:'2026-12-28'},
+  {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S572',      cut:'2026-12-29', etd:'2027-01-01', eta:'2027-01-06'},
   /* 南沙 → 新加坡 */
-  {lane:'SG',car:'WHL',  vsl:'WAN HAI 363',      voy:'S041',      cut:'2026-12-03', etd:'2026-12-05', eta:'2026-12-09'},
-  {lane:'SG',car:'OOCL', vsl:'FUTURE',           voy:'060S',      cut:'2026-12-05', etd:'2026-12-07', eta:'2026-12-11'},
-  {lane:'SG',car:'EMC',  vsl:'BENYAPAR BHUM',    voy:'002W',      cut:'2026-12-08', etd:'2026-12-10', eta:'2026-12-15'},
-  {lane:'SG',car:'WHL',  vsl:'WAN HAI 367',      voy:'S037',      cut:'2026-12-10', etd:'2026-12-13', eta:'2026-12-17'},
+  {lane:'SG',car:'MSC',  vsl:'MSC EMILY II',     voy:'SQ650A',    cut:'2026-12-14', etd:'2026-12-16', eta:'2026-12-22'},
+  {lane:'SG',car:'EMC',  vsl:'SEASPAN SYDNEY',   voy:'W025W',     cut:'2026-12-15', etd:'2026-12-18', eta:'2026-12-23'},
+  {lane:'SG',car:'WHL',  vsl:'WAN HAI 321',      voy:'S071',      cut:'2026-12-18', etd:'2026-12-24', eta:'', note:'到港时间待船司确认', noteEn:'ETA to be confirmed by carrier'},
+  {lane:'SG',car:'OOCL', vsl:'OOCL HAMBURG',     voy:'—',         cut:'2026-12-19', etd:'2026-12-21', eta:'', note:'到港时间待船司确认', noteEn:'ETA to be confirmed by carrier'},
   /* 南沙 → 马尼拉北（菲律宾） */
   {lane:'PH',car:'WHL',  vsl:'WAN HAI 316',      voy:'S258',      cut:'2026-12-17', etd:'2026-12-19', eta:'2026-12-23'},
   {lane:'PH',car:'TSL',  vsl:'ZHONG GU XIA MEN', voy:'2612S',     cut:'2026-12-18', etd:'2026-12-20', eta:'2026-12-24'}
@@ -6326,14 +6326,14 @@ function renderShip(){
       if(!off) allOff=false;
       var st;
       if(r.warn){ st='<span class="st-warn">'+t.warn+'</span>'; }
-      else if(off){ st = (shipDiff(r.eta, today) < 0) ? '<span class="st-arr">'+t.arrived+'</span>' : '<span class="st-cut">'+t.closed+'</span>'; }
+      else if(off){ st = (r.eta && shipDiff(r.eta, today) < 0) ? '<span class="st-arr">'+t.arrived+'</span>' : '<span class="st-cut">'+t.closed+'</span>'; }
       else if(d===0){ st='<span class="st-ok">'+t.todayCut+'</span>'; }
       else { st='<span class="st-ok">'+t.open+'<b>'+d+'</b>'+t.dLeft+'</span>'; }
       html+='<div class="ship-row'+(off?' off':'')+'">'
         +'<div class="sr-main"><span class="sr-car">'+r.car+'</span><span class="sr-vsl">'+r.vsl+'</span><span class="sr-voy">'+r.voy+'</span>'
         +(r.note?'<div class="sr-note">'+(lg==='en'?(r.noteEn||r.note):r.note)+'</div>':'')+'</div>'
         +'<div class="sr-dates">'+t.cutL+' <b>'+shipFmt(r.cut)+'</b>　'+t.etdL+' <b>'+(r.etd?shipFmt(r.etd):t.tbc)+'</b></div>'
-        +'<div class="sr-eta"><small>'+t.etaL+'</small><b>'+shipFmt(r.eta)+'</b></div>'
+        +'<div class="sr-eta"><small>'+t.etaL+'</small>'+(r.eta?'<b>'+shipFmt(r.eta)+'</b>':'<b style="color:#98A2B3;font-weight:600">'+t.tbc+'</b>')+'</div>'
         +'<div class="sr-st">'+st+'</div></div>';
     });
     html+='</div>';
