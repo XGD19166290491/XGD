@@ -2099,7 +2099,18 @@ function mxHitQuote(){
   var t = (ch.type === 'parcel') ? 'parcel' : (ch.type === 'sea' ? 'sea' : (ch.type === 'air' ? 'air' : 'fcl'));
   var val = (t === 'sea') ? (q.cbmBill || 0) : (q.kg || 0);
   var tipEl = document.getElementById('mxHitTip');
-  if(!(val > 0) || t === 'fcl' || q.blocked){
+  if(q.blocked){
+    MX_HIT = null;
+    renderMatrix();
+    if(tipEl){
+      var _w1 = (q.why && q.why.length) ? q.why[0] : '本单不满足该渠道要求';
+      if(_w1.length > 120) _w1 = _w1.slice(0, 118) + '…';
+      tipEl.style.display = 'flex';
+      tipEl.innerHTML = '<span style="color:#C8102E">本单 <b>' + escHtml(ch.id) + ' ' + escHtml(ch.name) + '</b> 不出价：' + escHtml(_w1) + '</span>';
+    }
+    return;
+  }
+  if(!(val > 0) || t === 'fcl'){
     MX_HIT = null;
     if(tipEl){ tipEl.style.display = 'none'; }
     renderMatrix();
@@ -2621,13 +2632,13 @@ function calcSurcharge(ch, batches){
     });
     if(a.notAccept && notOk){
       list.push({t:'渠道限制', d:a.notAccept, warn:true});
-      pending.push('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.notAccept + '）');
+      pending.unshift('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.notAccept + '）');
       pending.push('可改走海运渠道（海运按方计，1 方 ≈ 500kg），或直接联系客服 19166290491 确认能否接');
       return {total:0, list:list, pending:pending, blocked:true};
     }
     if(a.consult && consult){
       list.push({t:'需咨询', d:a.consult, warn:true});
-      pending.push('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.consult + '）');
+      pending.unshift('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.consult + '）');
       pending.push('按价格表规则需提前向航司咨询，网站上不出价；可改走海运渠道，或联系客服 19166290491 确认');
       return {total:0, list:list, pending:pending, blocked:true};
     }
@@ -2676,10 +2687,18 @@ function calcSurcharge(ch, batches){
   if(sur.sea){
     var s = sur.sea;
     var per1 = s.per || '件', per2 = s.per2 || s.per || '件';
+    var overConsult = false;
     batches.forEach(function(b){
       var maxSide = Math.max(b.L, b.W, b.H);
       if((s.w3 && b.WT > s.w3) || (s.l3 && maxSide > s.l3) || (s.sum3 && (b.L + b.W + b.H) > s.sum3)){
-        pending.push('单件 ' + b.WT + 'kg / 单边 ' + maxSide + 'cm 已超限：' + (s.consult || '需单询费用'));
+        var _d3 = [];
+        if(s.w3 && b.WT > s.w3) _d3.push('单件' + b.WT + 'kg超' + s.w3 + 'kg');
+        if(s.l3 && maxSide > s.l3) _d3.push('单边' + maxSide + 'cm超' + s.l3 + 'cm');
+        if(s.sum3 && (b.L + b.W + b.H) > s.sum3) _d3.push('三边和' + (b.L + b.W + b.H) + 'cm超' + s.sum3 + 'cm');
+        pending.unshift('超限明细：第' + (batches.indexOf(b) + 1) + '批（' + b.L + '×' + b.W + '×' + b.H + 'cm ×' + b.N + '件）' + _d3.join('、') +
+          '（渠道要求：' + (s.consult || '超大件需单询费用') + '）');
+        pending.push('按价格表该尺寸/重量不按标准价走，网站上不出价，请直接联系客服 19166290491 单询');
+        overConsult = true;
       } else if((s.w2 && b.WT > s.w2) || (s.l2 && maxSide > s.l2)){
         var f2 = per2 === '票' ? s.fee2 : (s.fee2 * b.N);
         total += f2;
@@ -2696,6 +2715,7 @@ function calcSurcharge(ch, batches){
         list.push({t:'海运超长/超重费', d:d1.join('、') + '，加收' + s.fee + '元/' + per1 + (per1 === '件' ? ('×' + b.N + '件') : '（整票只收一次）'), fee:f1});
       }
     });
+    if(overConsult) return {total:0, list:list, pending:pending, blocked:true};
     return {total:total, list:list, pending:pending};
   }
   return {total:0, list:list, pending:pending};
@@ -2802,7 +2822,12 @@ function compareAll(){
     try{ calc(); }catch(e){}
     var q = window.lastQuote;
     if(!q || q.cid !== ch.id) return;
-    if(q.blocked){ dead.push({ch: ch, why: (typeof chKillMsg === 'function' ? (chKillMsg(ch) || '') : '') || '本单不适用'}); return; }
+    if(q.blocked){
+      var _w = (q.why && q.why.length) ? q.why.join('；') : ((typeof chKillMsg === 'function' ? (chKillMsg(ch) || '') : '') || '本单不适用');
+      if(_w.length > 150) _w = _w.slice(0, 148) + '…';
+      dead.push({ch: ch, why: _w});
+      return;
+    }
     var num = (String(q.total) === '单询') ? null : moneyNum(q.total);
     rows.push({ch: ch, q: q, num: num});
   });
@@ -3659,6 +3684,8 @@ function calc(){
       capBlockFlag = true;
       if(!sur.list) sur.list = [];
       sur.list.push({t:'超小包限制', d: capWhy.join('；') + ' — 末端派送口径单件≤' + ch.capKg + 'kg、最长边≤' + ch.maxSide + 'cm，超限请改海运大货或单询', warn:true});
+      if(!sur.pending) sur.pending = [];
+      sur.pending.unshift('超限明细：' + capWhy.join('；') + '（渠道要求：小包末端派送单件≤' + ch.capKg + 'kg、最长边≤' + ch.maxSide + 'cm）');
     }
   }
   var base = 0, billText = '', rateText = '';
@@ -3997,6 +4024,9 @@ function calc(){
     routeMs.forEach(function(x){ sur.list.push({t:'不符合渠道要求', d:x, warn:true}); });
   }
   var blocked = !!sur.blocked || routeMs.length > 0;
+  var _whyAll = routeMs.slice();
+  if(!_whyAll.length && sur.pending){ sur.pending.forEach(function(x){ if(String(x).indexOf('超限明细') === 0) _whyAll.push(x); }); }
+  var blockWhy = _whyAll.length ? _whyAll : (blocked ? ['本单不满足该渠道要求，请核对尺寸/重量/件数/地址'] : []);
   /* 小包按表内口径算体积重，供计费说明与详情页统一显示 */
   var volDisp = volW, volNote = '';
   var _rEn = (typeof LANG !== 'undefined' && LANG === 'en');
@@ -4139,6 +4169,7 @@ function calc(){
   var dz = detectZip(addrTxt, curC) || {zip:'', c:''};
   var zipHtml = dz.zip ? dz.zip : ('<b class="warn">' + (LANG === 'en' ? 'Not filled' : '未填') + '</b>');
   var pends = chPending(ch, dz.zip, addrTxt, dz.c).concat(sur.pending || []);
+  if(blocked){ pends.sort(function(a, b){ var ka = (/超限明细/.test(a) ? 0 : 1), kb = (/超限明细/.test(b) ? 0 : 1); return ka - kb; }); }
   var rpEl = document.getElementById('rPending');
   if(routeMs.length){
     rpEl.innerHTML = '<b>本渠道该票不接 / 需人工确认：</b>' + routeMs.join('；') + '　<b>（已拦截，不出正式报价）</b>';
@@ -4197,6 +4228,7 @@ function calc(){
     delFree: (typeof phd !== 'undefined' && phd && (phd.plus2 || phd.manila)) ? {tag:'free'} : delFreeOf(ch, cbm),
     pending: pends,
     blocked: blocked,
+    why: blockWhy,
     hub: (curHub === 'yw' ? '义乌仓' : (curHub === 'lh' ? '深圳龙华仓' : (curHub === 'gz' ? '广州白云仓' : '深圳福永仓'))),
     goods: goods,
     customer: (document.getElementById('fCustomer').value || '').trim(),
