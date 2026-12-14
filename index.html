@@ -2607,8 +2607,10 @@ function calcSurcharge(ch, batches){
       if(a.w2 && b.WT > a.w2) ms.push('单件实重' + b.WT + 'kg超' + a.w2 + 'kg');
       return ms;
     }
+    var whyMsgs = [];
     batches.forEach(function(b){
       var ms = overMsg(b);
+      if(ms.length) whyMsgs.push('第' + (batches.indexOf(b) + 1) + '批（' + b.L + '×' + b.W + '×' + b.H + 'cm ×' + b.N + '件）' + ms.join('、'));
       if(a.notAccept){
         if(ms.length) notOk = true;
       } else if(a.consult){
@@ -2619,10 +2621,14 @@ function calcSurcharge(ch, batches){
     });
     if(a.notAccept && notOk){
       list.push({t:'渠道限制', d:a.notAccept, warn:true});
+      pending.push('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.notAccept + '）');
+      pending.push('可改走海运渠道（海运按方计，1 方 ≈ 500kg），或直接联系客服 19166290491 确认能否接');
       return {total:0, list:list, pending:pending, blocked:true};
     }
     if(a.consult && consult){
       list.push({t:'需咨询', d:a.consult, warn:true});
+      pending.push('超限明细：' + whyMsgs.join('；') + '（渠道要求：' + a.consult + '）');
+      pending.push('按价格表规则需提前向航司咨询，网站上不出价；可改走海运渠道，或联系客服 19166290491 确认');
       return {total:0, list:list, pending:pending, blocked:true};
     }
     if(a.fee && !a.notAccept && !a.consult){
@@ -4137,7 +4143,12 @@ function calc(){
   if(routeMs.length){
     rpEl.innerHTML = '<b>本渠道该票不接 / 需人工确认：</b>' + routeMs.join('；') + '　<b>（已拦截，不出正式报价）</b>';
     rpEl.className = 'v warn';
-  } else if(pends.length){ rpEl.innerHTML = pends.join('；') + '　<b>' + (LANG === 'en' ? '(not included above, confirmed separately)' : '（以上未计入，需确认后另计）') + '</b>'; rpEl.className = 'v warn'; }
+  } else if(pends.length){
+    var sfx = (typeof sur.blocked !== 'undefined' && sur.blocked)
+      ? (LANG === 'en' ? '(no price this time — handle the reason above, or contact staff 19166290491)' : '（本单不出价，按上面原因调整货物或换渠道后重算，也可直接联系客服 19166290491）')
+      : (LANG === 'en' ? '(not included above, confirmed separately)' : '（以上未计入，需确认后另计）');
+    rpEl.innerHTML = pends.join('；') + '　<b>' + sfx + '</b>'; rpEl.className = 'v warn';
+  }
   else { rpEl.textContent = (LANG === 'en' ? 'None' : '无'); rpEl.className = 'v'; }
   if(_nEn){
     document.getElementById('rCheck').innerHTML = 'Input check: ' + batches.length + ' batch / ' + totalN + ' pcs' +
