@@ -2126,6 +2126,16 @@ function mxLocate(){
     try{ w.scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
   }, 60);
 }
+function mxHasInput(){
+  if(document.getElementById('fCbm2') && document.getElementById('fCbm2').value) return true;
+  if(document.getElementById('fKg') && document.getElementById('fKg').value) return true;
+  for(var i = 0; i < batches.length; i++){
+    var b = batches[i];
+    if((b.WT || 0) > 0) return true;
+    if((b.L || 0) > 0 && (b.W || 0) > 0 && (b.H || 0) > 0) return true;
+  }
+  return false;
+}
 function mxPick(id){
   var ch = findCh(id);
   if(!ch) return;
@@ -2133,6 +2143,13 @@ function mxPick(id){
   var cbs = document.getElementById('countries').querySelectorAll('.country-btn');
   for(var i = 0; i < cbs.length; i++){ cbs[i].className = 'country-btn' + (cbs[i].getAttribute('data-c') === curC ? ' active' : ''); }
   renderChannels(); renderRefs();
+  if(mxHasInput()){
+    try{ calc(); }catch(e){}
+    setTimeout(function(){
+      try{ document.getElementById('result').scrollIntoView({behavior:'smooth', block:'start'}); }catch(e){}
+    }, 60);
+    return;
+  }
   try{ document.getElementById('countries').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
 }
 
@@ -3874,7 +3891,7 @@ function calc(){
       var _bQty = (ch.type === 'sea') ? (typeof billCbm === 'number' ? billCbm : 0) : (typeof kg === 'number' ? kg : 0);
       if(_bFee > 0){
         sur.total += _bFee;
-        sur.list.push({t:'报关费', d:'一般贸易报关 ' + money(_bFee) + ' 元/票（' + ch.id + (_hkOn ? ' · 香港飞' : '') + ' 口径）', fee:_bFee});
+        sur.list.push({t:'报关费', d:'一般贸易报关 ' + money(_bFee) + ' 元/票' + (_hkOn ? '（香港飞）' : ''), fee:_bFee});
         _baoParts.push('报关费 ' + money(_bFee) + ' 元/票');
       }
       if(_br.contPage && _bPage > 1){
