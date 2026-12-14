@@ -389,6 +389,8 @@ footer .dl-note{font-size:12px;color:#98A2B3}
 .ddp.warn{background:#FFF8F0;color:#B54708;border-color:#F3D3A4}
 .ddp.none{background:#F2F4F7;color:#667085;border-color:#E4E7EC}
 .result .price-big .txt{font-size:26px}
+.r-why{margin:12px 0 2px;padding:9px 12px;background:#fdf2f3;border-left:3px solid #C8102E;border-radius:0 8px 8px 0;color:#C8102E;font-size:12.5px;line-height:1.7;font-weight:600;word-break:break-word}
+@media(max-width:640px){.r-why{font-size:11.5px;padding:8px 10px;line-height:1.65}}
 .pwd-overlay{position:fixed;inset:0;background:rgba(13,27,42,.62);display:none;align-items:center;justify-content:center;z-index:999;padding:20px}
 .pwd-overlay.show{display:flex}
 .pwd-card{background:#fff;border-radius:14px;padding:24px 22px;width:100%;max-width:360px;box-shadow:0 30px 70px rgba(9,15,24,.35)}
@@ -964,6 +966,7 @@ body.lang-en .nt-en{display:inline}
         <div><div class="rt" id="rTitle">计算结果</div><div class="ddp" id="rDdp">双清包税</div></div>
         <div style="text-align:right"><div class="price-big"><small>预估应付总额</small><span id="rPrice">0</span><small id="rUnit"> 元</small></div></div>
       </div>
+      <div class="r-why" id="rWhy" style="display:none"></div>
       <div class="qmeta" id="rMeta"></div>
       <table>
         <tr><td class="k">计费重量 / 方数<i class="en">Billing weight / CBM</i></td><td class="v" id="rBill">—</td></tr>
@@ -3084,6 +3087,32 @@ function regionMs(ch, dz, addrTxt){
 
 /* ===== 合并测算 ===== */
 function fmt(n){ return Math.round(n*100)/100; }
+/* 把不出价原因压缩成一句人话，给结果卡大字下方的红色提示用 */
+function shortWhy(list){
+  var out = [];
+  (list || []).forEach(function(x){
+    var t = String(x)
+      .replace(/^超限明细：/, '')
+      .replace(/^本渠道该票不接 \/ 需人工确认：/, '')
+      .replace(/（渠道要求：[\s\S]*?）/, '');
+    t = t.split(/[；;]/).filter(function(seg){
+      return seg && !/GST|货值|邮编未填|偏远|派送范围待确认|国家不一致|没识别到国家|补邮编/.test(seg);
+    }).join('；');
+    if(t) out.push(t);
+  });
+  var one = out.slice(0, 2).join('｜');
+  if(one.length > 120) one = one.slice(0, 118) + '…';
+  return one;
+}
+function paintWhy(blocked, list, en){
+  var el = document.getElementById('rWhy');
+  if(!el) return;
+  if(!blocked){ el.style.display = 'none'; el.innerHTML = ''; return; }
+  var why = shortWhy(list) || (en ? 'Does not meet this channel rule' : '本单不满足该渠道要求');
+  el.style.display = 'block';
+  el.innerHTML = (en ? '<b>Why no price: </b>' : '<b>为什么出不了价：</b>') + escHtml(why) +
+    (en ? '' : '<div style="font-weight:400;color:#9F1B2A;margin-top:3px">细则见下方「待确认费用」· 客服 19166290491</div>');
+}
 function money(n){ return fmt(n).toLocaleString(); }
 
 function tierPrice(tiers, kg){
@@ -4096,6 +4125,7 @@ function calc(){
     rp2.textContent = blocked ? 'On request' : ((ch.type === 'fcl' || ch.type === 'quote') ? 'On request' : money(total));
     rp2.className = blocked ? 'txt' : '';
     document.getElementById('rUnit').textContent = (blocked || ch.type === 'fcl' || ch.type === 'quote') ? '' : ' CNY';
+    paintWhy(blocked, blockWhy, true);
   } else {
   document.getElementById('rBill').textContent = billText;
   document.getElementById('rVolW').textContent = fmt(volDisp) + ' kg（体积重合计' + volNote + '）';
@@ -4120,6 +4150,7 @@ function calc(){
   rp.textContent = blocked ? (capBlockFlag ? '超限·需单询' : '需人工确认') : ((ch.type === 'fcl' || ch.type === 'quote') ? '单询' : money(total));
   rp.className = blocked ? 'txt' : '';
   document.getElementById('rUnit').textContent = (blocked || ch.type === 'fcl' || ch.type === 'quote') ? '' : ' 元';
+  paintWhy(blocked, blockWhy, false);
   }
   var pqEl = document.getElementById('pQuote');
   if(pqEl){
