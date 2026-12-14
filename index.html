@@ -4219,6 +4219,17 @@ function calc(){
   document.getElementById('result').className = 'result show';
   showShare();
   try{ if(typeof mxHitSchedule === 'function') mxHitSchedule(); }catch(e){}
+  try{
+    if(window.innerWidth <= 819){
+      setTimeout(function(){
+        var r = document.getElementById('result');
+        if(r){
+          var top = r.getBoundingClientRect().top + window.pageYOffset - 56;
+          window.scrollTo({top: (top > 0 ? top : 0), behavior:'smooth'});
+        }
+      }, 60);
+    }
+  }catch(e){}
 }
 
 function reset(){
