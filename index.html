@@ -911,6 +911,9 @@ body.lang-en .nt-en{display:inline}
         </select>
         <div id="modeHint" style="font-size:11px;color:#8a8f98;margin-top:6px;line-height:1.5">泡重＝长×宽×高÷6000；实重与泡重相差 10kg 以内自动免泡，按实重计</div>
       </div>
+    </div>
+
+    <div class="grid" id="hubRow" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:0 0 14px">
       <div class="field"><label>交货仓（决定是否收义乌仓费）</label>
         <select id="fHub">
           <option value="sz" selected>深圳福永仓 · 不收义乌费</option>
@@ -6496,6 +6499,7 @@ try{ renderShip(); }catch(e){}
     var smartCard = document.getElementById('smartCard');
     var batchList = document.getElementById('batchList');
     var modeRow = document.getElementById('modeRow');
+    var hubRow = document.getElementById('hubRow');
     var delivery = document.getElementById('deliveryRow');
     var result = document.getElementById('result');
     var hist = document.getElementById('histCard');
@@ -6583,6 +6587,7 @@ try{ renderShip(); }catch(e){}
       pSize.appendChild(sub('计费与起运','决定泡重口径、是否收义乌仓费'));
       pSize.appendChild(modeRow);
     }
+    if(hubRow){ pSize.appendChild(hubRow); }
     var cbm = document.getElementById('cbmCard');
     if(cbm && cbm.parentNode !== pSize) pSize.insertBefore(cbm, pSize.firstChild);
     if(kgCard){ var tk=kgCard.querySelector('.sec-title'); if(tk) tk.style.display='none'; pKg.appendChild(kgCard); }
