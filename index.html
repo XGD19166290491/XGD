@@ -1235,7 +1235,7 @@ var PRICE = {
       { id:'SG-A3', name:'空运特货', grp:'空运', cat:'特货', type:'air', yiwu:0.6, eta:'3-5天',
         tiers:[{max:10,first:48,add:28},{max:50,p:24},{max:100,p:24},{max:300,p:24},{max:500,p:23},{max:Infinity,p:23}],
         sur:{air:{w:100,l:180,w2:200,l2:280,consult:'单件超100kg或双边超180*100*100cm需提前咨询；超200kg或280*100*100cm出货前必须查询'}},
-        note:'真空包装干货食品、化妆品、保健品、少量液体、F牌、电池等·粉末不接·不包税·GST9%另计' },
+        note:'真空包装干货食品、化妆品、保健品、少量液体、F牌、电池等·粉末不接·不包税·GST9%另计·食品/化妆品无进口许可证需办食品许可证 80 新币/份且每票此类货≤5kg·家电须一级能耗' },
       { id:'SG-S1', name:'海运普货', grp:'海运', cat:'普货', type:'sea', yiwu:60, eta:'12-20天',
         seaTiers:[{max:0.3,p:220,flat:true},{max:0.6,p:280,flat:true},{max:1,p:330,flat:true},{max:Infinity,p:330}],
         sur:{sea:{w:300,l:200,fee:150,per:'票',l2:250,fee2:200,per2:'票',w3:800,l3:300,consult:'单件超800kg或单边超3米需单询费用'}},
@@ -1577,7 +1577,7 @@ var refs = {
   ],
   SG: [
     ['空运（不包税）', [
-      ['SG-A1 普货', '1-10kg|首42续24/kg<br>11-50kg|20/kg<br>51-100kg|19/kg<br>101-300kg|18/kg<br>301-500kg|18/kg<br>501kg+|18/kg'],['SG-A2 敏感', '1-10kg|首45续25/kg<br>11-50kg|23/kg<br>51-100kg|23/kg<br>101-300kg|23/kg<br>301-500kg|22/kg<br>501kg+|22/kg'],['SG-A3 特货', '1-10kg|首48续28/kg<br>11-50kg|24/kg<br>51-100kg|24/kg<br>101-300kg|24/kg<br>301-500kg|23/kg<br>501kg+|23/kg'],['GST 9%', '超400新币另计']
+      ['SG-A1 普货', '1-10kg|首42续24/kg<br>11-50kg|20/kg<br>51-100kg|19/kg<br>101-300kg|18/kg<br>301-500kg|18/kg<br>501kg+|18/kg'],['SG-A2 敏感', '1-10kg|首45续25/kg<br>11-50kg|23/kg<br>51-100kg|23/kg<br>101-300kg|23/kg<br>301-500kg|22/kg<br>501kg+|22/kg'],['SG-A3 特货', '1-10kg|首48续28/kg<br>11-50kg|24/kg<br>51-100kg|24/kg<br>101-300kg|24/kg<br>301-500kg|23/kg<br>501kg+|23/kg'],['GST 9%', '空运超400新币另计<br>海运全额9%']
     ]],
     ['海运（不包税）', [
       ['SG-S1 普货', '0.1-0.3方|220/票<br>0.31-0.6方|280/票<br>0.61-1方|330/票<br>1方+|330/方'],['SG-S2 敏感', '0.1-0.3方|250/票<br>0.31-0.6方|300/票<br>0.61-1方|350/票<br>1方+|350/方'],['SG-S3 一般贸易', '深圳450 / 广州500 元/方起'],['SG-S4 特快小包', '1-6kg|80/票<br>6.1-10kg|10/kg<br>10.1kg+|9/kg']
@@ -1641,7 +1641,7 @@ var BAO_RULES = [
   { re:/^SG-A/, ok:true, fee:600, add:{per:1, minKg:100}, hk:{fee:1000},
     note:'新加坡空运：国内飞报关费 600 元/票，单价 +1 元/kg、100kg 起计；香港飞 1000 元/票' },
   { re:/^SG-S/, ok:true, fee:500, minCbm:1,
-    note:'新加坡海运：一般贸易 1 方起收，报关费 500 元/票，无提单费' },
+    note:'新加坡海运：一般贸易 1 方起收，报关费 500 元/票，无提单费；如另做单独清关，清关文件费收件人付 50 新币/票、发件人付 70 新币/票' },
   { re:/^ID-A/, ok:true, fee:250, add:{per:2, minKg:20},
     note:'印尼空运：报关费 250 元/票，单价 +2 元/kg、20kg 起计；中港抵消 200 元、香港交仓登记及杂费 650 元另计' },
   { re:/^ID-S/, ok:true, fee:500, minCbm:5,
@@ -2728,7 +2728,8 @@ function calcSurcharge(ch, batches){
 function chTax(ch){
   if(ch.type === 'fcl' || ch.type === 'quote') return {label:'单询 · 税费待确认', warn:true};
   if(ch.id === 'SG-S4') return {label:'货值 1000 元内包税 · 超出税费发件人付', warn:true};
-  if(ch.id.indexOf('SG-') === 0) return {label:'双清不包税 · GST 9% 另计', warn:true};
+  if(/^SG-S/.test(ch.id)) return {label:'双清不包税 · 海运全额 GST 9%（无 400 新币免征）', warn:true};
+  if(/^SG-A/.test(ch.id)) return {label:'双清不包税 · 超 400 新币 GST 9% + 文件报关费 70 新币/票', warn:true};
   if(ch.id === 'MY-S5' || ch.id === 'MY-S6') return {label:'包清关 · 进口税费按报关单实缴', warn:true};
   return {label:'双清包税 DDP', warn:false};
 }
@@ -2763,8 +2764,9 @@ function chArea(ch){
   if(id.indexOf('MYE-S1') === 0 || id.indexOf('MYE-S2') === 0) return '东马古晋 · 1 方起，不含派送费（派送另询）';
   if(id.indexOf('MYE-S3') === 0 || id.indexOf('MYE-S4') === 0) return '东马沙巴 · 1 方起，不含派送费（派送另询）';
   if(id.indexOf('MYE-') === 0) return '东马派送（巴士自提 3-5 天 / 快递 6-7 天），沙巴不接';
-  if(id === 'SG-S4') return '新加坡全岛派送 · 一票≤2 件、≤0.3 方；81/49 开头保税仓 +60 新币、01 开头金沙区 +30 新币、09 开头 +16 新币/票+9% GST、预约派送 +40 新币，627843/627625 岛屿及林厝港、圣淘沙外岛不包派（均另计，未含在运费）';
-  if(id.indexOf('SG-') === 0) return '新加坡全岛派送（不含税）；81/49 开头保税仓 +60 新币、01 开头金沙区 +30 新币、09 开头 +16 新币/票+9% GST、预约派送 +40 新币，627843/627625 岛屿不包派（均另计，未含在运费）';
+  if(id === 'SG-S4') return '新加坡全岛派送 · 一票≤2 件、≤0.3 方、单件≤1.2m、≤30kg；8-10 个工作日，急货勿走；派送不到：Jurong Island / Jurong Port、军营、机场内、学生公寓、医院、监狱、离岸岛、Tuas Link（均另计，未含运费）';
+  if(/^SG-S/.test(id)) return '新加坡全岛派送（含派送，不含税）；81/49/09 开头保税区、预约派送等附加费单询（预约派送 40 新币/票）；627843/627625 岛屿派送费实报实销；不派展览馆、超市（需另加拖车费）；到仓后免仓租仅 3 天';
+  if(/^SG-A/.test(id)) return '新加坡全岛派送（不含税）；81/49 开头保税仓 +60 新币、01 开头金沙/赌场区 +30 新币、09 开头 +16 新币/票+9% GST、预约派送 +40 新币，627843/627625 岛屿及林厝港、圣淘沙外岛不包派（均另计，未含在运费）';
   if(id === 'PH-S6' || id === 'PH-S7') return '宿务 / 达沃，单询确认派送';
   if(id.indexOf('PH-A') === 0) return '马尼拉都会区包派送；近郊（Bulacan 3000/3004/3014-3022、Cavite 4100-4117、Laguna 4023-4029）计费重≥30kg 按 +2 元/kg 含派送；吕宋 / 米沙鄢 / 棉兰老 30kg 以下按收货邮编分区加派送费（首重+续重）；不派送邮编只报运费、派送费需核实';
   if(id.indexOf('PH-S') === 0) return '海运包派送：马尼拉都会区（邮编 1000-1800）、Bulacan 3019/3020/3023、Laguna 4023/4024、Cavite 4100-4127；1 方起包派送、不足 1 方 100 元/票，收件人卸货；超大件（单件>250kg 或长宽任一>2m 或高>1.7m）派送费实报实销，需核实';
@@ -2954,7 +2956,9 @@ function scheduleChRefresh(){
 function chPending(ch, zip, addrTxt, country){
   var en = (typeof LANG !== 'undefined' && LANG === 'en');
   var arr = [];
-  if(ch.id.indexOf('SG-') === 0) arr.push(en ? 'GST 9% (charged on value above SGD 400 — customer must declare value)' : 'GST 9%（货值超 400 新币按货值另计，需客户提供货值）');
+  if(/^SG-S[1-3]$/.test(ch.id)) arr.push(en ? 'GST 9% on full declared value (no SGD 400 threshold for sea) — declare value/invoice' : 'GST 9%：海运不设免征额，按申报货值全额收取，请提供货值 / 发票');
+  else if(/^SG-A/.test(ch.id)) arr.push(en ? 'GST 9% when value above SGD 400, plus doc fee SGD 70/shipment' : 'GST 9%：货值超 400 新币按 9% 收，另加文件报关费 70 新币/票（与税金一起向收件人收）');
+  else if(ch.id === 'SG-S4') arr.push(en ? 'Tax included when value under RMB 1000; above that paid by shipper' : '货值 1000 元内包税，超出部分税费默认发件人承担');
   if(ch.type === 'fcl' || ch.type === 'quote') arr.push(en ? 'FCL / on-request rate, tax and delivery fee to be confirmed' : '整柜 / 单询价、税费与派送费待业务确认');
   if(ch.id === 'MY-S5' || ch.id === 'MY-S6') arr.push(en ? 'Import tax paid as per customs declaration, amount to be confirmed' : '进口税费按报关单实缴，金额待确认');
   if(ch.id.indexOf('PH-') === 0 && ch.id !== 'PH-S6' && ch.id !== 'PH-S7' && !/^PH-A/.test(ch.id) && !/^PH-S[1-5]$/.test(ch.id)){
@@ -4175,7 +4179,8 @@ function calc(){
     note = (ch.type === 'sea' ? 'Sea rate per CBM' : 'Air rate per kg') + ' · DDP door delivery';
     if(ch.noWood) note += ' · wooden crate not accepted';
     else if(pack === 'wood' && ch.type !== 'fcl' && ch.type !== 'quote') note += ' · wooden crate price to be confirmed';
-    if(ch.id.indexOf('SG-') === 0) note += ' · Singapore line excludes tax; GST 9% on value above SGD 400';
+    if(/^SG-S[1-3]$/.test(ch.id)) note += ' · Singapore sea: GST 9% on full value (no SGD 400 relief)';
+    else if(/^SG-A/.test(ch.id)) note += ' · Singapore air: GST 9% above SGD 400 + doc fee SGD 70/shipment';
     if(ch.id === 'MY-A1' || ch.id === 'MY-A3') note += ' · postcodes starting 4/5/6 only';
     if(ch.id === 'MY-S8' && batches.length > 1) note += ' · parcel is one shipment one piece — multi-batch result is indicative';
     if(ch.id === 'SG-S4' && (totalN > 2 || cbm > 0.3)) note += ' · exceeds parcel limits (max 2 pcs & 0.3 CBM per shipment)';
@@ -4188,7 +4193,9 @@ function calc(){
       if(ch.noWood) note += '｜本渠道不接木箱木架包装';
       else if(ch.type !== 'fcl' && ch.type !== 'quote' && !((ch.type === 'sea' && ch.wood) || (ch.type === 'air' && ch.woodAdd))) note += '｜该渠道价格表未区分木箱包装价，木箱出货请咨询客服';
     }
-    if(ch.id.indexOf('SG-A') === 0 || ch.id.indexOf('SG-S') === 0) note += '｜新加坡线不包税，货值超400新币GST按9%另计，请主动报货值';
+    if(/^SG-S[1-3]$/.test(ch.id)) note += '｜新加坡海运不包税：GST 9% 按申报货值全额收（无 400 新币免征），请主动报货值';
+    else if(ch.id === 'SG-S4') note += '｜小包货值 1000 元内包税，超出部分税费由发件人承担';
+    else if(/^SG-A/.test(ch.id)) note += '｜新加坡空运不包税：货值超 400 新币按 9% 收 GST，另加文件报关费 70 新币/票';
     if(ch.id === 'MY-A1' || ch.id === 'MY-A3') note += '｜仅限4、5、6开头邮编';
     if(ch.id === 'MY-S8' && batches.length > 1) note += '｜小包一票一件，多批合并测算仅供参考，实际需分票计算';
     if(ch.id === 'SG-S4' && (totalN > 2 || cbm > 0.3)) note += '｜超出小包限制（一票≤2件、≤0.3方），请拆分或改走海运';
@@ -4416,7 +4423,8 @@ function calcCbmOnly(){
   if(ch.sur && ch.sur.sea) notIn.push('单件超重 / 超尺寸附加费（单件限 ' + (ch.sur.sea.w || '') + 'kg，需按实际件重与尺寸判定）');
   else notIn.push('超长 / 超重附加费（需按实际单件重量与尺寸判定）');
   notIn.push('保险费、目的港查验 / 滞留费、偏远地区加派');
-  if(ch.id.indexOf('SG-') === 0) notIn.push('GST 9%（货值超 400 新币按货值另计）');
+  if(/^SG-S[1-3]$/.test(ch.id)) notIn.push('GST 9%（海运按全额货值征收，无免征额）');
+  else if(/^SG-A/.test(ch.id)) notIn.push('GST 9%（货值超 400 新币按货值计）+ 文件报关费 70 新币/票');
   if(ch.id === 'MY-S5' || ch.id === 'MY-S6') notIn.push('进口税费（按报关单实缴）');
   var total = base + hopTotal;
   html = '<div style="font-size:13px;color:#667085">基础运费估算</div>';
@@ -4627,7 +4635,7 @@ function parseAddr(){
       h = '<b>泰国 · ' + d.zip + '</b>：邮编以 8/9 开头，派送费需单独咨询 19166290491（本站只报运费）。';
     }
   } else if(d.c === 'SG'){
-    h = '<b>新加坡 · ' + (d.zip || '未含邮编') + '</b>：可发，走 SG 渠道。<br>海运 SG-S1 含派送、不包税，货值超 400 新币 GST 9% 另计；小包 / 空运按渠道规则。';
+    h = '<b>新加坡 · ' + (d.zip || '未含邮编') + '</b>：可发，走 SG 渠道。<br>海运 SG-S1 含派送、不包税，GST 9% 按全额货值收（海运无 400 新币免征）；空运超 400 新币才收 9% 并加 70 新币文件费；小包 1000 元内包税。';
   } else if(d.c === 'ID'){
     h = '<b>印尼</b>：本站只走马来 / 新加坡 / 菲律宾 / 泰国四条线，印尼要单独询价，打 19166290491。';
     cls = 'warn';
