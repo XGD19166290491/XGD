@@ -5198,7 +5198,7 @@ function quoteTextOf(q, lang){
   }
   var L = [];
   L.push('【新港大东南亚专线 报价】' + q.title);
-  L.push('单号 ' + q.no + ' ｜ ' + q.date + ' ｜ 有效期至 ' + q.valid);
+  L.push(q.date + ' ｜ 有效期至 ' + q.valid);
   if(q.customer) L.push('客户：' + q.customer);
   L.push('货物：' + q.cnt + (q.dims ? ' ｜ ' + q.dims : ''));
   L.push('实重 ' + q.actual + ' kg ｜ 泡重 ' + q.volW + ' kg ｜ 体积 ' + q.cbm + ' CBM');
@@ -5882,7 +5882,7 @@ function QStringEn(x){
 function quoteTextEn(q){
   var L = [];
   L.push('[SINKUNGDA - SE Asia Express - QUOTATION]');
-  L.push('No ' + q.no + ' | ' + q.date + ' | Valid until ' + q.valid);
+  L.push(q.date + ' | Valid until ' + q.valid);
   if(q.customer) L.push('Customer: ' + q.customer);
   L.push('Cargo: ' + enCount() + (q.dims ? ' | ' + enDims() : ''));
   L.push('Actual ' + q.actual + ' kg | Volumetric ' + q.volW + ' kg | Volume ' + q.cbm + ' CBM');
