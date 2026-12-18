@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="扫楼">
+<meta name="theme-color" content="#ffffff">
+<meta name="format-detection" content="telephone=no">
+<title>扫楼 · 深圳158家客户</title>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{--ink:#0b1220;--sub:#68758a;--line:#e8ecf2;--bg:#f6f7f9;--brand:#1d4ed8;
+        --sh1:0 1px 2px rgba(16,24,40,.05);--sh2:0 6px 20px rgba(16,24,40,.08);}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+       background:var(--bg);color:var(--ink);overflow:hidden;display:flex;flex-direction:column;height:100vh;}
+
+  .topbar{flex:0 0 auto;background:rgba(255,255,255,.94);backdrop-filter:saturate(180%) blur(14px);
+    -webkit-backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid var(--line);z-index:900;
+    padding-top:env(safe-area-inset-top,0px);}
+  .topbar-inner{display:flex;align-items:center;gap:12px;padding:10px 16px 8px;}
+  .brand{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-width:0;}
+  .brand-mark{flex:0 0 27px;width:27px;height:27px;border-radius:8px;
+    background:linear-gradient(145deg,#101a2e,#1e3a8a);color:#fff;font-size:12.5px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;}
+  .brand-txt{display:flex;flex-direction:column;line-height:1.25;min-width:0;}
+  .brand-title{font-size:14px;font-weight:700;letter-spacing:.1px;}
+  .brand-sub{font-size:10px;color:#8b98a9;letter-spacing:.3px;margin-top:1px;}
+  .stat{display:flex;gap:16px;margin-left:auto;flex:0 0 auto;}
+  .stat-item{display:flex;flex-direction:column;align-items:flex-end;line-height:1.2;}
+  .stat-num{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.4px;}
+  .stat-lb{font-size:9.5px;color:#8b98a9;letter-spacing:.2px;margin-top:1px;}
+  .stat-num.q{color:#b45309;} .stat-num.w{color:#0f766e;}
+
+  .tabs{display:flex;gap:0;padding:0 10px;overflow-x:auto;scrollbar-width:none;}
+  .tabs::-webkit-scrollbar{display:none;}
+  .tab{flex:1 1 0;min-width:56px;padding:9px 6px 10px;border:0;border-radius:0;background:transparent;
+       font-size:12.5px;font-weight:600;color:#8b98a9;cursor:pointer;font-family:inherit;white-space:nowrap;
+       position:relative;transition:color .15s ease;}
+  .tab.on{color:var(--ink);font-weight:700;}
+  .tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:2px;
+       width:20px;height:2px;border-radius:2px;background:var(--ink);}
+
+  .chips{display:flex;gap:6px;padding:4px 14px 9px;overflow-x:auto;scrollbar-width:none;}
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border-radius:8px;
+        border:1px solid var(--line);background:#fff;font-size:11px;color:#5c6a7d;cursor:pointer;
+        transition:all .15s ease;white-space:nowrap;font-family:inherit;box-shadow:var(--sh1);}
+  .chip:hover{border-color:#dae2ee;background:#fafbfd;}
+  .chip.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600;
+        box-shadow:0 2px 8px rgba(11,18,32,.18);}
+  .chip i{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  .chip .cnt{font-size:10px;opacity:.65;font-variant-numeric:tabular-nums;}
+
+  main{flex:1;min-height:0;position:relative;}
+  .view{position:absolute;top:0;left:0;right:0;bottom:0;display:none;overflow:auto;-webkit-overflow-scrolling:touch;}
+  .view.on{display:block;}
+  #view-map.on{display:grid;grid-template-columns:minmax(0,1fr) 372px;overflow:hidden;}
+
+  #map{width:100%;height:100%;background:#e8eef6;}
+  .panel{background:#fff;border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0;overflow:hidden;}
+  .panel-head{padding:12px 14px 10px;border-bottom:1px solid var(--line);}
+  .panel-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;}
+  .panel-title i{width:8px;height:8px;border-radius:2px;display:inline-block;}
+  .pt-links{margin-left:auto;display:flex;gap:6px;}
+  .pt-links button{border:1px solid #e2e8f0;background:#fff;color:#64748b;font-size:11px;font-weight:700;
+    padding:4px 9px;border-radius:7px;font-family:inherit;cursor:pointer;white-space:nowrap;}
+  .panel-meta{font-size:11px;color:var(--sub);margin-top:4px;line-height:1.5;}
+  .go{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin-top:9px;
+      padding:9px 10px;border:0;border-radius:9px;background:#0f172a;color:#fff;font-size:12.5px;
+      font-weight:600;cursor:pointer;font-family:inherit;}
+  .go:active{transform:scale(.99);}
+  .go.ghost{background:#fff;color:#0f172a;border:1px solid #d8e0ea;margin-top:7px;}
+  .go.warm{background:#0f766e;margin-top:7px;}
+  .go-row{display:flex;gap:6px;margin-top:8px;}
+  .go-row .go{margin-top:0;flex:1;padding:8px 4px;font-size:12px;min-width:0;}
+
+  /* 列表快捷勾选 */
+  .mark{flex:0 0 26px;width:26px;height:26px;padding:0;border-radius:50%;border:1px solid #d8e0ea;background:#fff;
+    color:#cbd5e1;font-size:12px;font-family:inherit;cursor:pointer;align-self:flex-start;line-height:1;
+    display:flex;align-items:center;justify-content:center;transition:all .15s ease;}
+  .mark.done{background:#2563eb;border-color:#2563eb;color:#fff;}
+  .mark:active{transform:scale(.92);}
+
+  .list{overflow-y:auto;padding:10px 12px 26px;flex:1;min-height:0;}
+  .site{position:relative;display:flex;gap:11px;padding:12px 12px 12px 11px;border:1px solid var(--line);
+        border-radius:13px;background:#fff;margin-bottom:9px;cursor:pointer;box-shadow:var(--sh1);
+        transition:box-shadow .16s ease,border-color .16s ease;}
+  .site:hover{border-color:#dae2ee;box-shadow:var(--sh2);}
+  .site.active{border-color:#b9c8de;box-shadow:0 6px 20px rgba(16,24,40,.10);}
+  .idx{flex:0 0 23px;height:23px;border-radius:7px;color:#fff;font-size:10.5px;font-weight:700;
+       display:flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums;
+       box-shadow:0 2px 6px rgba(11,18,32,.16);}
+  .site-body{flex:1;min-width:0;}
+  .site-name{font-size:13px;font-weight:700;line-height:1.35;}
+  .site-addr{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.45;word-break:break-all;}
+  .co{margin-top:7px;padding-top:7px;border-top:1px dashed #eef2f7;}
+  .co-row{display:flex;align-items:flex-start;gap:6px;margin-top:5px;}
+  .co-dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;margin-top:4px;background:#cbd5e1;}
+  .co-name{flex:1;font-size:11.5px;line-height:1.45;color:#334155;min-width:0;}
+  .co-room{font-size:10.5px;color:#8494a8;font-weight:600;white-space:nowrap;flex:0 0 auto;padding-top:1px;}
+  .tag{font-size:9.5px;padding:1px 5px;border-radius:4px;white-space:nowrap;flex:0 0 auto;}
+  .tag.k{background:#e8f0ff;color:#1d4ed8;}
+  .tag.p{background:#ffeded;color:#c02626;}
+  .tag.u{background:#fff6e0;color:#9a6700;}
+  .note{font-size:10.5px;color:#94a3b8;margin-top:4px;line-height:1.4;}
+  .leg{font-size:10.5px;color:#2563eb;margin-top:5px;font-weight:600;}
+  .leg.warn{color:#b91c1c;}
+
+  .leaflet-popup-content-wrapper{border-radius:12px;box-shadow:0 8px 30px rgba(15,23,42,.16);}
+  .leaflet-popup-content{margin:12px 14px;font-family:inherit;}
+  .pop-h{font-size:13px;font-weight:700;color:#0f172a;}
+  .pop-a{font-size:11px;color:var(--sub);margin-top:3px;line-height:1.5;}
+  .pop-b{margin-top:9px;display:flex;gap:6px;}
+  .pop-btn{flex:1;text-align:center;padding:7px 8px;border-radius:8px;font-size:11.5px;font-weight:600;
+           text-decoration:none;background:#0f172a;color:#fff;}
+  .pop-btn.alt{background:#f1f5f9;color:#0f172a;}
+  .pin{border:0;background:transparent;}
+  .pin span{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;
+            font-size:10.5px;box-shadow:0 3px 10px rgba(11,18,32,.34);border:2px solid #fff;
+            width:23px;height:23px;border-radius:50%;font-variant-numeric:tabular-nums;
+            transition:transform .14s ease;}
+  .legend{position:absolute;left:12px;bottom:18px;z-index:600;background:rgba(255,255,255,.94);
+          border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:10.5px;
+          color:#475569;line-height:1.7;backdrop-filter:blur(6px);max-width:222px;}
+  .legend b{color:#0f172a;font-size:10.5px;}
+  .mapbox{position:relative;height:100%;}
+
+  /* ---- 加点位弹层 ---- */
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:2100;display:none;align-items:flex-end;justify-content:center;}
+  .modal.on{display:flex;}
+  .modal-card{background:#fff;width:min(540px,100%);max-height:90vh;overflow-y:auto;border-radius:16px 16px 0 0;
+    box-shadow:0 -10px 40px rgba(15,23,42,.25);animation:mUp .2s ease;}
+  @keyframes mUp{from{transform:translateY(22px);opacity:.6}to{transform:none;opacity:1}}
+  @media(min-width:760px){.modal{align-items:center}.modal-card{border-radius:16px;max-height:84vh}}
+  .am-head{display:flex;align-items:center;gap:8px;padding:14px 16px 12px;border-bottom:1px solid var(--line);
+    position:sticky;top:0;background:#fff;z-index:2;}
+  .am-head b{font-size:15px;letter-spacing:.3px;}
+  .am-close{margin-left:auto;width:30px;height:30px;border:0;border-radius:9px;background:#f1f5f9;color:#475569;
+    font-size:14px;font-family:inherit;cursor:pointer;}
+  .am-body{padding:12px 16px 18px;}
+  .am-seg{display:flex;background:#f1f5f9;border-radius:10px;padding:3px;}
+  .am-seg button{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-size:12.5px;
+    font-weight:700;color:#64748b;font-family:inherit;cursor:pointer;}
+  .am-seg button.on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12);}
+  .am-l{font-size:11.5px;font-weight:700;color:#475569;margin:13px 0 5px;}
+  .am-in{width:100%;box-sizing:border-box;padding:10px 11px;border:1px solid var(--line);border-radius:9px;
+    font-size:13px;font-family:inherit;color:#0f172a;background:#fff;}
+  .am-in:focus{outline:0;border-color:#93c5fd;box-shadow:0 0 0 3px rgba(37,99,235,.1);}
+  .am-row{display:flex;gap:8px;margin-top:8px;}
+  .am-res{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:8px;max-height:220px;overflow-y:auto;}
+  .am-res:empty{display:none;}
+  .am-item{padding:9px 11px;border-bottom:1px solid var(--line);cursor:pointer;text-align:left;}
+  .am-item:last-child{border-bottom:0;}
+  .am-item:hover{background:#f8fafc;}
+  .am-item b{display:block;font-size:12.5px;font-weight:700;color:#0f172a;}
+  .am-item span{display:block;font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.5;}
+  .am-pick{margin-top:8px;border:1px solid #bfdbfe;background:#f0f7ff;border-radius:10px;padding:9px 11px;
+    font-size:12px;line-height:1.7;color:#1e3a8a;}
+  .am-btns{display:flex;gap:8px;margin-top:10px;}
+  .am-btn{flex:1;padding:11px;border-radius:10px;border:0;font-size:13px;font-weight:700;font-family:inherit;cursor:pointer;}
+  .am-btn.main{background:#2563eb;color:#fff;}
+  .am-btn.gh{background:#f1f5f9;color:#334155;}
+  .am-btn:disabled{opacity:.55;}
+  .am-hint{font-size:11px;color:#94a3b8;line-height:1.65;margin-top:8px;}
+  .am-hint a{color:#2563eb;text-decoration:none;}
+  .am-t{display:flex;gap:6px;margin-top:9px;}
+  .am-t button{flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px;
+    font-family:inherit;color:#475569;cursor:pointer;}
+  .am-t button.on{background:#0f172a;color:#fff;border-color:#0f172a;}
+  .pin.new span{box-shadow:0 0 0 2px #fff,0 0 0 4px #f59e0b inset;}
+
+  /* ---- 实时定位 ---- */
+  .fab{position:absolute;right:12px;bottom:88px;z-index:700;width:44px;height:44px;border-radius:50%;
+    border:0;background:#fff;color:#2563eb;font-size:16px;box-shadow:0 4px 16px rgba(15,23,42,.22);
+    cursor:pointer;display:flex;align-items:center;justify-content:center;font-family:inherit;}
+  .fab.on{background:#2563eb;color:#fff;}
+  .locbar{position:absolute;left:12px;right:64px;bottom:14px;z-index:700;background:#fff;border-radius:12px;
+    box-shadow:0 6px 24px rgba(15,23,42,.2);padding:9px 11px;display:none;}
+  .locbar.on{display:block;}
+  .lb-btn{border:0;border-radius:8px;padding:8px 10px;font-size:11.5px;font-weight:700;
+    font-family:inherit;cursor:pointer;}
+  .lb-btn.p{background:#2563eb;color:#fff;}
+  .lb-btn.g{background:#f1f5f9;color:#334155;}
+  .nr{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer;}
+  .nr:last-child{border-bottom:0;}
+  .nr-l{flex:1;min-width:0;}
+  .nr-l b{display:block;font-size:12.5px;font-weight:700;color:#0f172a;}
+  .nr-l span{display:block;font-size:10.5px;color:#64748b;margin-top:2px;line-height:1.5;}
+  .nr-go{flex:0 0 auto;border:1px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:8px;
+    padding:7px 11px;font-size:11.5px;font-weight:700;font-family:inherit;cursor:pointer;}
+
+  .sheet{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:2000;display:none;}
+  .sheet.on{display:block;}
+  .sheet-panel{position:absolute;right:0;top:0;bottom:0;width:min(480px,100%);background:#fff;
+    overflow-y:auto;box-shadow:-10px 0 40px rgba(15,23,42,.22);animation:slideIn .22s ease;}
+  @keyframes slideIn{from{transform:translateX(26px);opacity:.55}to{transform:none;opacity:1}}
+  .sh-head{padding:17px 18px 15px;border-bottom:1px solid var(--line);position:relative;
+    background:linear-gradient(180deg,#fafbfd,#fff);}
+  .sh-head::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;
+    background:linear-gradient(90deg,transparent,rgba(16,24,40,.06),transparent);}
+  .sh-x{position:absolute;right:12px;top:12px;width:30px;height:30px;border:0;border-radius:9px;
+    background:#f1f5f9;color:#475569;font-size:15px;cursor:pointer;font-family:inherit;}
+  .sh-tag{display:inline-block;color:#fff;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:6px;}
+  .sh-name{font-size:19px;font-weight:800;margin-top:9px;line-height:1.32;letter-spacing:-.2px;color:var(--ink);}
+  .sh-addr{font-size:12px;color:#64748b;margin-top:6px;line-height:1.6;padding-right:30px;}
+  .sh-note{font-size:11.5px;color:#0f766e;background:#effcf9;border-radius:8px;padding:8px 10px;margin-top:9px;line-height:1.55;}
+  .sh-btns{display:flex;gap:8px;margin-top:12px;}
+  .sh-btn{flex:1;text-align:center;padding:11px 8px;border-radius:10px;font-size:12px;font-weight:650;
+    text-decoration:none;background:var(--ink);color:#fff;border:0;cursor:pointer;font-family:inherit;
+    box-shadow:0 2px 8px rgba(11,18,32,.18);transition:transform .12s ease;}
+  .sh-btn:active{transform:scale(.985);}
+  .sh-btn.alt{background:#fff;color:#334155;border:1px solid #e2e8f0;box-shadow:var(--sh1);}
+  .sh-sec{padding:12px 18px 6px;font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;}
+  .sh-body{padding:0 14px 40px;}
+
+  .co-card{border:1px solid var(--line);border-radius:13px;padding:13px 14px;margin-bottom:11px;background:#fff;
+    box-shadow:var(--sh1);}
+  .co-card.has{border-color:#cfdcf5;background:linear-gradient(180deg,#fbfcff,#fff);}
+  .co-top{display:flex;gap:8px;align-items:flex-start;}
+  .co-n{flex:1;font-size:13px;font-weight:650;line-height:1.45;color:var(--ink);letter-spacing:.1px;}
+  .co-r{flex:0 0 auto;font-size:10.5px;font-weight:700;color:#3b4a63;background:#f2f5f9;
+        border-radius:6px;padding:3px 7px;white-space:nowrap;}
+  .co-meta{display:flex;gap:6px;align-items:center;margin-top:8px;flex-wrap:wrap;}
+  .co-cat{font-size:10.5px;color:#475569;background:#f1f5f9;border-radius:5px;padding:2px 7px;}
+  .co-tip{font-size:11.5px;color:#334155;line-height:1.6;margin-top:8px;background:#fffbf0;
+    border-left:2px solid #f5c76b;padding:6px 9px;border-radius:0 6px 6px 0;}
+  .co-acts{display:flex;gap:7px;margin-top:10px;}
+  .co-acts a,.co-acts button{flex:1;text-align:center;font-size:11.5px;font-weight:600;text-decoration:none;
+    padding:8px 6px;border-radius:8px;border:1px solid #e2e8f0;color:#334155;background:#fff;
+    cursor:pointer;font-family:inherit;}
+  .co-acts .pri{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .co-acts .lnk{background:#eef4ff;border-color:#c7dbff;color:#1d4ed8;}
+  .rec-sum{margin-top:9px;border-top:1px dashed #e2e8f0;padding-top:8px;font-size:11.5px;color:#334155;line-height:1.6;}
+  .rec-sum b{color:#0f172a;}
+  .rec-sum .kv{color:#64748b;}
+
+  .rec-form{margin-top:10px;border-top:1px dashed #e2e8f0;padding-top:10px;display:none;}
+  .rec-form.on{display:block;}
+  .fl{font-size:10.5px;font-weight:700;color:#94a3b8;letter-spacing:.5px;margin:10px 0 5px;}
+  .fl:first-child{margin-top:0;}
+  .pillrow{display:flex;gap:6px;flex-wrap:wrap;}
+  .pill{padding:6px 10px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font-size:11.5px;
+    color:#475569;cursor:pointer;font-family:inherit;font-weight:600;}
+  .pill.on{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .pill.on[data-st="q"]{background:#b45309;border-color:#b45309;}
+  .pill.on[data-st="w"]{background:#0f766e;border-color:#0f766e;}
+  .pill.on[data-st="p"]{background:#c02626;border-color:#c02626;}
+  .pchip{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;border:1px solid #e2e8f0;
+    background:#fff;font-size:11px;color:#475569;cursor:pointer;font-family:inherit;}
+  .pchip.on{background:#eef4ff;border-color:#c7dbff;color:#1d4ed8;font-weight:700;}
+  .rf{width:100%;padding:9px 10px;border:1px solid #e2e8f0;border-radius:8px;font-size:12.5px;
+    font-family:inherit;color:#0f172a;background:#fff;outline:none;}
+  .rf:focus{border-color:#94a3b8;}
+  textarea.rf{resize:vertical;min-height:58px;line-height:1.55;}
+  .rf-row{display:flex;gap:7px;}
+  .rf-row>*{flex:1;min-width:0;}
+  .formbtns{display:flex;gap:7px;margin-top:11px;}
+  .formbtns button{flex:1;padding:9px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;
+    font-family:inherit;border:1px solid #e2e8f0;background:#fff;color:#334155;}
+  .formbtns .save{background:#0f766e;border-color:#0f766e;color:#fff;}
+  .formbtns .del{flex:0 0 60px;color:#c02626;border-color:#f4d6d6;background:#fff7f7;}
+
+  .page{padding:12px 14px 40px;max-width:1080px;margin:0 auto;}
+  .bar{display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap;}
+  .search{flex:1 1 180px;min-width:0;padding:9px 11px;border:1px solid var(--line);border-radius:9px;
+    font-size:12.5px;font-family:inherit;background:#fff;outline:none;}
+  .search:focus{border-color:#94a3b8;}
+  .fbtn{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:#fff;font-size:12px;
+    font-weight:600;color:#475569;cursor:pointer;font-family:inherit;white-space:nowrap;}
+  .fbtn.on{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .fbtn.dark{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .grp{font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.5px;margin:14px 0 7px;display:flex;
+    align-items:center;gap:7px;}
+  .grp i{width:7px;height:7px;border-radius:2px;display:inline-block;}
+  .grp .n{margin-left:auto;font-weight:600;color:#cbd5e1;}
+  .bk-row{display:flex;gap:10px;align-items:center;padding:11px 12px;background:#fff;border:1px solid var(--line);
+    border-radius:11px;margin-bottom:7px;cursor:pointer;box-shadow:var(--sh1);
+    transition:box-shadow .14s ease,border-color .14s ease;}
+  .bk-row:hover{border-color:#dae2ee;box-shadow:var(--sh2);}
+  .bk-dot{flex:0 0 8px;width:8px;height:8px;border-radius:50%;background:#cbd5e1;}
+  .bk-body{flex:1;min-width:0;}
+  .bk-name{font-size:12.5px;font-weight:700;line-height:1.4;color:#0f172a;}
+  .bk-sub{font-size:10.5px;color:#94a3b8;margin-top:2px;line-height:1.45;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .bk-sub b{color:#475569;font-weight:600;}
+  .bk-right{flex:0 0 auto;text-align:right;}
+  .sbadge{display:inline-block;font-size:10px;font-weight:700;padding:3px 7px;border-radius:6px;white-space:nowrap;}
+  .empty{text-align:center;color:#94a3b8;font-size:12.5px;padding:40px 20px;line-height:1.8;}
+
+  /* 线路卡 */
+  .plan-card{background:#fff;border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden;
+    box-shadow:var(--sh1);}
+  .plan-card.cur{border-color:#c3d0e4;box-shadow:0 6px 22px rgba(16,24,40,.10);}
+  .pc-head{display:flex;gap:11px;align-items:center;padding:12px 13px;cursor:pointer;}
+  .pc-no{flex:0 0 34px;height:34px;border-radius:10px;color:#fff;font-size:11px;font-weight:800;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;}
+  .pc-no em{font-style:normal;font-size:8.5px;opacity:.8;font-weight:600;}
+  .pc-body{flex:1;min-width:0;}
+  .pc-title{font-size:13.5px;font-weight:700;line-height:1.35;}
+  .pc-meta{font-size:10.5px;color:#94a3b8;margin-top:3px;line-height:1.5;}
+  .pc-right{flex:0 0 auto;text-align:right;}
+  .pc-km{font-size:12.5px;font-weight:800;color:#0f172a;font-variant-numeric:tabular-nums;}
+  .pc-sub{font-size:9.5px;color:#94a3b8;margin-top:2px;}
+  .pc-body2{padding:0 13px 12px;display:none;}
+  .pc-body2.on{display:block;}
+  .mini{display:flex;gap:7px;margin-top:2px;}
+  .mini button{flex:1;padding:8px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;
+    font-size:11.5px;font-weight:700;color:#334155;cursor:pointer;font-family:inherit;}
+  .mini button.pri{background:#0f172a;border-color:#0f172a;color:#fff;}
+  .stepline{display:flex;gap:9px;padding:8px 0;border-top:1px dashed #eef2f7;cursor:pointer;align-items:flex-start;}
+  .stepline .n{flex:0 0 20px;height:20px;border-radius:6px;background:#f1f5f9;color:#475569;
+    font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .stepline .t{flex:1;min-width:0;font-size:11.5px;line-height:1.5;color:#334155;font-weight:600;}
+  .stepline .t span{display:block;font-weight:400;color:#94a3b8;font-size:10px;margin-top:1px;}
+
+  .hero{background:linear-gradient(145deg,#0b1220,#16233d 60%,#1a2b4a);color:#fff;border-radius:15px;
+        padding:17px;box-shadow:0 8px 28px rgba(11,18,32,.22);}
+  .hero .k{font-size:11px;color:#94a3b8;letter-spacing:.6px;}
+  .hero .v{font-size:20px;font-weight:800;margin-top:5px;line-height:1.3;}
+  .hero .s{font-size:11.5px;color:#cbd5e1;margin-top:6px;line-height:1.6;}
+  .hero .btns{display:flex;gap:8px;margin-top:13px;}
+  .hero .btns button{flex:1;padding:10px;border-radius:9px;border:0;font-size:12.5px;font-weight:700;
+    cursor:pointer;font-family:inherit;background:rgba(255,255,255,.14);color:#fff;}
+  .hero .btns button.main{background:#fff;color:#0f172a;}
+  .pbar{height:7px;border-radius:99px;background:#eef2f7;overflow:hidden;margin-top:9px;}
+  .pbar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2563eb,#0891b2);}
+
+  .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px;}
+  .kcard{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 10px;text-align:center;
+    box-shadow:var(--sh1);}
+  .kcard .n{font-size:19px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.2;}
+  .kcard .l{font-size:10px;color:#94a3b8;margin-top:3px;}
+  .kcard.q .n{color:#b45309;} .kcard.w .n{color:#0f766e;} .kcard.n .n{color:#64748b;}
+  .rev{background:#fff;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:6px;
+    font-size:11.5px;line-height:1.6;color:#334155;}
+  .rev b{color:#0f172a;}
+  .rev .t{float:right;color:#cbd5e1;font-size:10px;}
+
+  .toast{position:fixed;left:50%;bottom:34px;transform:translateX(-50%) translateY(16px);z-index:3000;
+    background:#0f172a;color:#fff;font-size:12.5px;font-weight:600;padding:10px 16px;border-radius:10px;
+    opacity:0;pointer-events:none;transition:all .22s ease;box-shadow:0 8px 24px rgba(15,23,42,.28);}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0);}
+  @supports (height:100dvh){ html,body{height:100dvh;} }
+
+  @media (max-width:900px){
+    #view-map.on{grid-template-columns:minmax(0,1fr);
+      grid-template-rows:clamp(140px,26vh,215px) minmax(0,1fr);}
+    .panel{border-left:0;border-top:1px solid var(--line);overflow:hidden;}
+    .panel-head{flex:0 0 auto;}
+    .stat{gap:11px;}
+    .brand-sub{display:none;}
+    .legend{display:none;}
+    .list{padding-bottom:40px;}
+    .sheet-panel{left:0;right:0;top:auto;bottom:0;height:86vh;border-radius:16px 16px 0 0;
+      animation:slideUp .22s ease;}
+    @keyframes slideUp{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+    .cards{grid-template-columns:repeat(2,1fr);}
+    .tab{min-width:52px;padding:10px 4px;font-size:12px;border-radius:10px;}
+    /* 底部固定导航 */
+    .tabs{position:fixed;left:0;right:0;bottom:0;z-index:1500;background:rgba(255,255,255,.97);
+      border-top:1px solid var(--line);padding:5px 8px calc(5px + env(safe-area-inset-bottom));
+      gap:3px;box-shadow:0 -3px 14px rgba(15,23,42,.07);backdrop-filter:blur(8px);}
+    .view{bottom:58px;}
+    .fab{bottom:74px;}
+    .toast{bottom:74px;}
+    .panel-head{padding-bottom:9px;}
+  }
+
+  /* 探同类 */
+  .pr-tabs{display:flex;gap:8px;padding:10px 18px 4px;}
+  .pr-tab{flex:1;padding:9px 6px;border-radius:9px;border:1px solid #e2e8f0;background:#fff;
+    font-size:12.5px;font-weight:800;color:#475569;}
+  .pr-tab.on{background:#0f172a;color:#fff;border-color:#0f172a;}
+  .pr-item{padding:12px 18px;border-bottom:1px solid #f1f5f9;position:relative;}
+  .pr-item b{display:block;font-size:13.5px;font-weight:800;line-height:1.4;padding-right:76px;}
+  .pr-item .pr-m{display:block;font-size:11.5px;color:#64748b;margin-top:4px;line-height:1.5;}
+  .pr-tag{display:inline-block;font-size:9.5px;font-weight:800;padding:1px 6px;border-radius:5px;margin-right:6px;}
+  .pr-tag.s{background:#fee2e2;color:#b91c1c;}
+  .pr-tag.w{background:#e0e7ff;color:#4338ca;}
+  .pr-add{position:absolute;right:16px;top:12px;font-size:12px;font-weight:800;color:#2563eb;
+    border:1px solid #bfdbfe;background:#eff6ff;border-radius:8px;padding:5px 10px;}
+  .pr-add.on{background:#f8fafc;color:#94a3b8;border-color:#e2e8f0;}
+
+  /* ===================== 视觉规范层 v2：统一色阶 / 圆角 / 阴影 ===================== */
+  :root{--line:#e5ebf3;--sub:#667085;}
+  body{-webkit-font-smoothing:antialiased;}
+  .topbar{box-shadow:none;border-bottom:1px solid var(--line);}
+  .brand-mark{box-shadow:0 2px 8px rgba(11,18,32,.22);}
+  .brand-title{font-size:15.5px;letter-spacing:-.2px;}
+  .stat-num{font-size:15.5px;letter-spacing:-.3px;}
+  .stat-lb{font-size:10.5px;}
+
+  .tab{font-weight:600;color:#667085;}
+  .tab.on{background:#eff4ff;color:#1d4ed8;font-weight:700;}
+
+  .chip{color:#475467;border-color:#e5ebf3;}
+  .chip.on{background:#eff4ff;border-color:#cfe0ff;color:#1d4ed8;font-weight:700;}
+
+  .panel-title{font-size:13.5px;}
+  .pt-links button{border-color:#e5ebf3;color:#667085;font-weight:600;}
+
+  .go{background:#2563eb;border-radius:10px;box-shadow:0 1px 2px rgba(37,99,235,.22);}
+  .go.ghost{background:#fff;color:#344054;border:1px solid #dbe3ee;box-shadow:none;}
+  .go.warm{background:#0e7c66;box-shadow:none;}
+
+  .site{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .site:hover{border-color:#cfdaea;box-shadow:0 3px 12px rgba(16,24,40,.07);}
+  .site.active{border-color:#2563eb;box-shadow:0 4px 16px rgba(37,99,235,.14);}
+  .site-name{font-size:13.5px;letter-spacing:-.1px;}
+  .co-name{font-size:12px;color:#344054;}
+  .co-room{font-weight:600;color:#475467;background:#f4f6fa;}
+
+  .co-card{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .co-card.has{border-color:#cfe0ff;box-shadow:0 1px 3px rgba(37,99,235,.1);}
+  .co-n{font-size:14px;font-weight:600;}
+  .co-r{background:#f4f6fa;color:#475467;font-weight:600;}
+  .co-acts a,.co-acts button{border-radius:9px;font-weight:600;}
+  .co-acts .pri{background:#2563eb;border-color:#2563eb;}
+  .co-acts .lnk{background:#eff4ff;border-color:#cfe0ff;color:#1d4ed8;}
+
+  .sh-name{font-size:19px;letter-spacing:-.3px;}
+  .sh-btns{gap:7px;}
+  .sh-btn{background:#2563eb;border-radius:10px;}
+  .sh-btn.alt{background:#fff;border-color:#dbe3ee;color:#344054;}
+
+  .search,.fbtn{border-color:#dbe3ee;border-radius:10px;}
+  .fbtn.on{background:#eff4ff;border-color:#cfe0ff;color:#1d4ed8;}
+  .fbtn.dark{background:#2563eb;border-color:#2563eb;}
+  .bk-row{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .plan-card{border-radius:14px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .plan-card.cur{border-color:#cfe0ff;box-shadow:0 4px 16px rgba(37,99,235,.12);}
+  .kcard{border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);}
+  .hero{border-radius:16px;}
+  .pc-no{border-radius:11px;}
+  .pop-btn{background:#2563eb;border-radius:9px;}
+  .toast{border-radius:12px;}
+  .pill.on{background:#eff4ff;border-color:#cfe0ff;color:#1d4ed8;}
+
+  /* ===================== 减负：降低同屏信息噪音 ===================== */
+  .brand-sub{display:none;}
+  .topbar-inner{padding:8px 15px 6px;gap:10px;}
+  .stat{gap:13px;}
+  .stat-num{font-size:14.5px;font-weight:600;}
+  .stat-lb{font-size:9.5px;color:#98a2b3;}
+
+  /* 筛选：去掉一排药丸感，只在选中时给底色 */
+  .chips{gap:2px;padding:0 10px 5px;}
+  .chip{border-color:transparent;background:transparent;padding:4px 7px;font-size:11px;
+    color:#667085;font-weight:500;}
+  .chip:hover{background:#f3f6fa;}
+  .chip.on{background:#eff4ff;border-color:transparent;color:#1d4ed8;font-weight:700;}
+  .chip i{width:5px;height:5px;opacity:.5;}
+  .chip.on i{opacity:1;}
+
+  /* 面板头：小链接退成灰字 */
+  .panel-head{padding:11px 14px 9px;}
+  .pt-links{gap:2px;}
+  .pt-links button{font-size:10.5px;font-weight:500;padding:3px 7px;border-color:transparent;
+    background:transparent;color:#98a2b3;}
+  .panel-meta{font-size:10.5px;color:#98a2b3;margin-top:3px;}
+  .go{padding:8px 8px;font-size:12px;font-weight:600;}
+
+  /* 列表：地址与备注压成单行 */
+  .list{padding:8px 10px 24px;}
+  .site{padding:10px 10px 10px 9px;margin-bottom:7px;gap:9px;}
+  .site-addr{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10.5px;margin-top:2px;}
+  .note{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:10px;color:#98a2b3;}
+  .co{margin-top:6px;padding-top:6px;}
+  .co-row{margin-top:4px;}
+  .co-name{font-size:11.5px;}
+  .co-room{font-size:10px;padding:0 5px;}
+  .tag{font-size:9px;}
+  .legend{display:none;}
+.distbar{display:flex;gap:6px;overflow-x:auto;padding:7px 0 1px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.distbar::-webkit-scrollbar{display:none}
+.distbar button{flex:0 0 auto;font:inherit;font-size:11.5px;padding:4px 10px;border-radius:999px;border:1px solid #e6ebf2;background:#fff;color:#5b6b82;display:flex;align-items:center;gap:4px;line-height:1.3}
+.distbar button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.distbar button i{font-style:normal;font-size:10px;opacity:.6}
+.co-prof{font-size:10.5px;color:#94a3b8;margin-top:4px;line-height:1.45}
+.co-ang{font-size:11px;color:#475569;margin-top:5px;line-height:1.5;padding-left:7px;border-left:2px solid #e2e8f0}
+.co-ang b{color:#b45309;font-weight:600;margin-right:5px;font-size:10.5px}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:#dfe5ee;border-radius:6px}
+::-webkit-scrollbar-track{background:transparent}
+.list,.page,.sheet-panel,.model-card,.modal-card{scrollbar-width:thin;scrollbar-color:#dfe5ee transparent}
+
+  /* ================= v5 · 报价单同款（与运费测算页统一） ================= */
+:root{
+  --navy:#0D1B2A; --navy2:#16293D;
+  --red:#C1121F; --red-d:#9B0E19;
+  --ink:#101828; --sub:#667085; --sub2:#98A2B3;
+  --line:#E4E7EC; --line2:#F0F1F4;
+  --bg:#F6F7F9; --card:#FFFFFF;
+  --ok:#067647; --okbg:#F4FAF6;
+  --sh1:0 1px 2px rgba(16,24,40,.05);
+  --sh2:0 8px 24px -14px rgba(16,24,40,.20);
+}
+body{background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans SC','PingFang SC','Microsoft YaHei',system-ui,-apple-system,sans-serif;
+  -webkit-font-smoothing:antialiased;}
+.num,.stat-num,.idx,.co-room,.kcard .n,.price,.cnt{font-variant-numeric:tabular-nums;}
+
+/* ---- 顶栏：深墨蓝 ---- */
+.topbar{background:var(--navy);border-bottom:1px solid rgba(255,255,255,.08);color:#fff;
+  backdrop-filter:none;-webkit-backdrop-filter:none;}
+.topbar-inner{padding:11px 16px 10px;}
+.brand-mark{width:26px;height:26px;border-radius:3px;background:var(--red);color:#fff;
+  font-size:13px;font-weight:800;box-shadow:none;}
+.brand-title{font-size:14.5px;font-weight:800;letter-spacing:.02em;color:#E8EBF0;}
+.brand-sub{font-size:10.5px;color:#7E8A9B;letter-spacing:.06em;}
+.stat-num{font-size:16px;font-weight:800;letter-spacing:.02em;color:#fff;}
+.stat-num.q{color:#FFB4B8;}
+.stat-num.w{color:#7BD8A8;}
+.stat-lb{font-size:9px;color:#7E8A9B;letter-spacing:.08em;}
+.stat-item{padding:0 11px;}
+.stat-item+.stat-item{border-left:1px solid rgba(255,255,255,.12);}
+
+/* ---- 分段导航：底部红线 ---- */
+.tabs{background:transparent;border:0;border-top:1px solid rgba(255,255,255,.07);
+  border-radius:0;padding:0 6px;margin:0;gap:0;}
+.tab{flex:0 0 auto;min-width:0;padding:11px 15px 10px;border-radius:0;font-size:13px;font-weight:600;
+  color:#8D99AB;background:transparent;position:relative;}
+.tab.on{background:transparent;color:#fff;font-weight:700;box-shadow:none;}
+.tab.on::after{display:block;content:"";position:absolute;left:15px;right:15px;bottom:0;
+  height:2px;background:var(--red);border-radius:1px;}
+
+/* ---- 筛选胶囊：hero 标签同款 ---- */
+.chips{background:transparent;padding:9px 16px 11px;gap:7px;}
+.chip{background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.15);color:#D5DCE6;
+  border-radius:100px;padding:5px 12px;font-size:11.5px;font-weight:500;box-shadow:none;letter-spacing:.01em;}
+.chip:hover{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);}
+.chip.on{background:#fff;color:var(--navy);border-color:#fff;font-weight:700;}
+.chip i{width:6px;height:6px;opacity:.9;}
+
+/* ---- 列表面板 ---- */
+.panel{background:var(--bg);border:0;}
+.panel-head{background:#fff;border-bottom:1px solid var(--line);padding:12px 14px 11px;}
+.panel-title{font-size:14px;font-weight:800;letter-spacing:-.01em;color:var(--ink);
+  display:flex;align-items:center;gap:8px;}
+.panel-title #pDot{width:3px;height:14px;background:var(--red);border-radius:1px;display:inline-block;flex:0 0 3px;}
+.panel-meta{font-size:11.5px;color:var(--sub);margin-top:3px;}
+.pt-links{margin-left:auto;gap:6px;}
+.pt-links button{background:#fff;border:1px solid var(--line);border-radius:4px;color:var(--ink);
+  font-size:11px;font-weight:600;padding:4px 9px;transition:.14s;}
+.pt-links button:hover{border-color:var(--ink);}
+
+.distbar button{background:#fff;border:1px solid var(--line);border-radius:4px;color:var(--sub);
+  font-size:11px;font-weight:600;padding:4px 10px;box-shadow:none;}
+.distbar button.on{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;}
+
+.go{background:var(--navy);border-radius:4px;font-size:12.5px;font-weight:700;padding:10px;
+  letter-spacing:.02em;box-shadow:none;}
+.go:hover{background:var(--navy2);}
+.go.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none;}
+.go.warm{background:var(--red);box-shadow:none;}
+.go.warm:hover{background:var(--red-d);}
+
+.list{padding:12px 14px 30px;}
+.site{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh1);
+  padding:12px 12px 11px;margin-bottom:8px;transition:.15s;}
+.site:hover{border-color:#C9CFDA;box-shadow:var(--sh2);}
+.site.active{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red),0 8px 24px -14px rgba(193,18,31,.30);}
+.site-name{font-size:13.5px;font-weight:800;letter-spacing:-.01em;}
+.site-addr{font-size:11px;color:var(--sub);}
+.idx{border-radius:3px;width:22px;height:22px;flex:0 0 22px;font-size:10px;font-weight:800;box-shadow:none;}
+.co{border-top:1px solid var(--line2);}
+.co-name{font-size:12px;color:#344054;font-weight:600;}
+.co-room{color:var(--sub2);font-weight:700;letter-spacing:.02em;}
+.tag{border-radius:3px;font-size:9.5px;font-weight:700;letter-spacing:.02em;}
+.tag.k{background:#EEF4FF;color:#175CD3;}
+.note{color:var(--sub2);}
+
+/* ---- 抽屉 ---- */
+.sheet-panel{background:var(--bg);box-shadow:-24px 0 60px rgba(9,15,24,.22);}
+.sh-head{background:var(--navy);border:0;padding:20px 18px 18px;color:#fff;}
+.sh-name{font-size:20px;font-weight:900;letter-spacing:-.02em;color:#fff;}
+.sh-addr{font-size:11.5px;color:#98A5B8;margin-top:3px;}
+.sh-note{background:rgba(255,255,255,.07);border-left:2px solid var(--red);border-radius:0 4px 4px 0;
+  color:#C6CDD8;font-size:11.5px;padding:7px 10px;}
+.sh-btn{background:var(--navy);border-radius:4px;font-weight:700;font-size:12.5px;letter-spacing:.02em;}
+.sh-btn:hover{background:var(--navy2);}
+.sh-btn.alt{background:#fff;color:var(--ink);border:1px solid var(--line);}
+.sh-btn.alt:hover{background:#F9FAFB;}
+.sh-sec{color:var(--sub2);font-size:10.5px;font-weight:800;letter-spacing:.14em;}
+.sh-body{background:var(--bg);padding:0 14px 44px;}
+.co-card{background:#fff;border:1px solid var(--line);border-radius:8px;box-shadow:var(--sh1);padding:14px;}
+.co-card.has{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red);}
+.co-n{font-size:13px;font-weight:800;letter-spacing:-.01em;}
+.co-r{background:var(--navy);color:#fff;border-radius:3px;font-weight:700;font-size:10.5px;padding:2px 6px;}
+.co-cat{background:#F2F4F7;color:#475467;border-radius:3px;font-weight:600;font-size:10.5px;}
+.co-acts a,.co-acts button{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:4px;
+  font-weight:700;font-size:11.5px;padding:9px 6px;transition:.14s;}
+.co-acts a:hover,.co-acts button:hover{border-color:var(--ink);}
+.co-acts .pri{background:var(--navy);color:#fff;border-color:var(--navy);}
+.co-acts .pri:hover{background:var(--navy2);}
+.co-acts .lnk{background:#FEF3F2;color:var(--red-d);border-color:#FBD5D5;}
+.co-acts .lnk:hover{background:#FEE4E2;}
+.co-prof{color:var(--sub2);font-size:11px;letter-spacing:.01em;}
+.co-ang{border-left:2px solid var(--red);background:#FAFBFC;color:#475467;border-radius:0 4px 4px 0;
+  padding:8px 10px;font-size:11.5px;}
+
+/* ---- 其他页 ---- */
+.page{background:var(--bg);}
+.plan-card,.bk-row,.kcard{background:#fff;border:1px solid var(--line);border-radius:8px;
+  box-shadow:var(--sh1);}
+.plan-card.cur{border-color:var(--red);box-shadow:inset 0 -2px 0 var(--red);}
+.kcard{padding:13px 10px;}
+.kcard .n{font-size:22px;font-weight:800;letter-spacing:-.03em;}
+.kcard .l{font-size:10px;color:var(--sub2);letter-spacing:.04em;}
+.kcard.q .n{color:#B45309;} .kcard.w .n{color:var(--ok);} .kcard.n .n{color:var(--sub);}
+
+.hero{background:var(--navy);border:0;border-radius:8px;overflow:hidden;position:relative;color:#fff;}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(255,255,255,.10) 1px,transparent 1px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(100deg,transparent 42%,#000 100%);
+          mask-image:linear-gradient(100deg,transparent 42%,#000 100%);}
+.hero>*{position:relative;z-index:1;}
+.hero .k{font-size:10.5px;color:#7E8A9B;letter-spacing:.2em;font-weight:700;}
+.hero .v{font-size:22px;font-weight:900;letter-spacing:-.02em;}
+.hero .s{font-size:11.5px;color:#ADB6C4;}
+.hero .btns button{border-radius:4px;font-weight:700;letter-spacing:.02em;}
+.hero .btns button.main{background:#fff;color:var(--navy);}
+
+.search,.fbtn{background:#fff;border:1px solid var(--line);border-radius:4px;box-shadow:none;
+  font-size:13px;color:var(--ink);}
+.search:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,27,42,.07);}
+.fbtn{font-weight:600;color:var(--ink);}
+.fbtn:hover{border-color:var(--ink);}
+.fbtn.on,.fbtn.dark{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:700;}
+.bar{gap:8px;}
+
+.legend{background:rgba(255,255,255,.96);border:1px solid var(--line);border-radius:6px;
+  box-shadow:0 8px 24px -14px rgba(16,24,40,.28);font-size:11px;color:var(--sub);}
+.legend b{color:var(--ink);font-size:11px;font-weight:800;letter-spacing:.02em;}
+.fab{background:var(--navy);color:#fff;border:0;border-radius:4px;width:42px;height:42px;font-size:17px;
+  box-shadow:0 8px 24px -10px rgba(9,15,24,.5);}
+.fab.on{background:var(--red);}
+.locbar{background:#fff;border:1px solid var(--line);border-radius:6px;box-shadow:var(--sh2);
+  font-size:11.5px;color:var(--ink);}
+.toast{background:var(--navy);border-radius:4px;font-size:12px;font-weight:600;letter-spacing:.02em;
+  box-shadow:0 10px 30px -10px rgba(9,15,24,.5);}
+
+/* ---- v6 · 白顶栏（去黑底 / 去彩点） ---- */
+.topbar{background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 2px rgba(16,24,40,.04);}
+.brand-title{color:var(--navy);font-weight:900;}
+.brand-sub{color:var(--sub2);letter-spacing:.04em;}
+.brand-mark{background:var(--red);color:#fff;}
+.stat-num{color:var(--navy);font-weight:900;}
+.stat-num.q{color:#B54708;}
+.stat-num.w{color:var(--ok);}
+.stat-lb{color:var(--sub2);}
+.stat-item{padding:0 11px;}
+.stat-item+.stat-item{border-left:1px solid var(--line);}
+.tabs{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+.tab{color:var(--sub);}
+.tab.on{color:var(--navy);}
+.tab.on::after{background:var(--red);height:2px;}
+.chips{background:#fff;border-bottom:1px solid var(--line);padding:9px 16px 10px;gap:6px;}
+.chip{background:#fff;border:1px solid var(--line);color:var(--sub);border-radius:4px;
+  font-size:11.5px;font-weight:600;letter-spacing:.01em;}
+.chip:hover{background:#FAFBFC;border-color:var(--sub2);}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff;box-shadow:none;}
+.chip i{display:none;}
+
+/* ---- 本栋爬楼条 ---- */
+.co-fl{display:inline-block;font-size:9.5px;font-weight:800;color:#fff;background:var(--navy);
+  border-radius:2px;padding:1px 4px;margin-right:6px;vertical-align:1.5px;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.flbar{margin:8px 14px 0;padding:10px 12px 11px;background:#FAFBFC;border:1px solid var(--line);border-radius:6px;}
+.fltip{font-size:11px;color:var(--sub);margin-bottom:9px;line-height:1.5;}
+.fltip b{color:var(--navy);font-weight:800;font-variant-numeric:tabular-nums;}
+.flrow{display:flex;align-items:center;gap:8px;margin-bottom:4px;}
+.flrow:last-child{margin-bottom:0;}
+.fln{font-size:10px;font-weight:800;color:var(--sub2);width:24px;flex:0 0 24px;
+  font-variant-numeric:tabular-nums;letter-spacing:.02em;text-align:right;}
+.flps{display:flex;gap:4px;flex-wrap:wrap;}
+.flp{width:15px;height:15px;border-radius:2px;border:1px solid #D0D5DD;background:#fff;cursor:pointer;padding:0;transition:.12s;}
+.flp:hover{transform:scale(1.18);}
+.flp.b{background:#175CD3;border-color:#175CD3;}
+.flp.q{background:#B54708;border-color:#B54708;}
+.flp.w{background:#067647;border-color:#067647;}
+.flp.n{background:#98A2B3;border-color:#98A2B3;}
+.flp.p{background:#6941C6;border-color:#6941C6;}
+.flm{font-size:9.5px;color:var(--red);font-weight:800;letter-spacing:.02em;}
+
+.bk-tel{color:#175CD3;font-weight:700;font-variant-numeric:tabular-nums;}
+/* ---- 查询按钮组：两列 ---- */
+.co-acts{display:grid;grid-template-columns:1fr 1fr;gap:7px;}
+.co-acts a,.co-acts button{flex:none;width:auto;}
+.co-acts .cp{background:#F9FAFB;}
+
+/* ---- 电话 ---- */
+a.tel{color:#175CD3;font-weight:700;text-decoration:none;font-variant-numeric:tabular-nums;}
+a.tel:hover{text-decoration:underline;}
+.pr-tel{display:inline-block;margin:4px 0 0;font-size:11px;font-weight:700;color:#175CD3;
+  text-decoration:none;font-variant-numeric:tabular-nums;letter-spacing:.02em;}
+.pr-tel:hover{text-decoration:underline;}
+.rf-row .rf-tel{flex:1;}
+
+/* ---- 探点：东南亚筛选 ---- */
+.pr-item.dim{opacity:.5;}
+.pr-more{display:block;width:100%;margin:8px 0 2px;padding:10px;background:#fff;border:1px dashed #D0D5DD;
+  border-radius:4px;color:var(--sub);font-size:11.5px;font-weight:700;letter-spacing:.02em;cursor:pointer;}
+.pr-more:hover{border-color:var(--navy);color:var(--navy);}
+
+/* ---- 扫街 · 身边条 ---- */
+.nearbar{display:none;margin:8px 0 0;border:1px solid var(--line);border-radius:6px;background:#FAFBFC;overflow:hidden;}
+.nearbar.on{display:block;}
+.nb-h{background:var(--navy);color:#fff;font-size:10.5px;font-weight:800;letter-spacing:.06em;
+  padding:6px 10px;display:flex;align-items:center;gap:6px;}
+.nb-h::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--red);flex:0 0 5px;
+  box-shadow:0 0 0 3px rgba(193,18,31,.25);}
+.nb-row{display:flex;align-items:center;gap:8px;padding:8px 10px;border-top:1px solid var(--line2);cursor:pointer;}
+.nb-row:hover{background:#fff;}
+.nb-row b{font-size:12px;font-weight:700;color:var(--ink);flex:1;min-width:0;overflow:hidden;
+  text-overflow:ellipsis;white-space:nowrap;}
+.nb-row span{font-size:10.5px;color:var(--sub);flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.nb-row button{background:#fff;border:1px solid var(--line);border-radius:3px;color:var(--ink);
+  font-size:10.5px;font-weight:700;padding:3px 8px;flex:0 0 auto;}
+.nb-row button:hover{background:var(--navy);border-color:var(--navy);color:#fff;}
+#btnWalk.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700;}
+
+/* ---- 移动端：面板贴图 ---- */
+@media (max-width:900px){
+  .panel{margin-top:0;border-radius:0;box-shadow:none;}
+  .panel-head{border-top:1px solid var(--line);}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-mark">金</span>
+      <span class="brand-txt"><span class="brand-title" id="brandTitle">扫楼 · 深圳158家</span><span class="brand-sub" id="brandSub">自动编排</span></span>
+    </div>
+    <div class="stat">
+      <div class="stat-item"><span class="stat-num" id="sDone">0</span><span class="stat-lb" id="sTotalLb">已扫/70</span></div>
+      <div class="stat-item"><span class="stat-num q" id="sIntent">0</span><span class="stat-lb">有意向</span></div>
+      <div class="stat-item"><span class="stat-num w" id="sDeal">0</span><span class="stat-lb">已成交</span></div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab on" data-tab="map">地图</button>
+    <button class="tab" data-tab="plan">线路</button>
+    <button class="tab" data-tab="book">台账</button>
+    <button class="tab" data-tab="stat">进度</button>
+  </div>
+  <div class="chips" id="chips"></div>
+</header>
+
+<main>
+  <section class="view on" id="view-map">
+    <div class="mapbox">
+      <div id="map"></div>
+      <button class="fab" id="btnLoc">◎</button>
+      <div class="locbar" id="locBar"></div>
+      <div class="legend">
+        <b>点楼 = 看本栋公司档案</b><br>
+        编号＝路线顺序，颜色＝同一趟线路。白圈变粗＝已扫过。
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="panel-head">
+        <div class="panel-title"><i id="pDot"></i><span id="pTitle">全部点位</span>
+          <span class="pt-links">
+            <button id="btnAdd">＋加点位</button>
+            <button id="btnWalk">扫街</button>
+            <button id="btnFit">全图</button>
+          </span>
+        </div>
+        <div class="panel-meta" id="pMeta"></div>
+        <div class="nearbar" id="nearBar"></div>
+        <div class="distbar" id="distBar"></div>
+        <div class="go-row">
+          <button class="go" id="btnRoute" title="地铁：家 → 本趟首站">① 去首站</button>
+          <button class="go warm" id="btnHome" title="地铁：本趟末站 → 家">② 回家</button>
+          <button class="go ghost" id="btnRide" title="片区内骑行串楼">③ 串楼</button>
+        </div>
+      </div>
+      <div class="list" id="list"></div>
+    </aside>
+  </section>
+
+  <section class="view" id="view-plan">
+    <div class="page" id="planPage"></div>
+  </section>
+
+  <section class="view" id="view-book">
+    <div class="page">
+      <div class="bar">
+        <input class="search" id="bkSearch" placeholder="搜公司 / 楼名 / 房号 / 对接人 / 备注">
+        <button class="fbtn" id="bkAdd">＋ 加点位</button>
+        <button class="fbtn" id="bkExport">导出CSV</button>
+        <button class="fbtn" id="bkBackup">备份</button>
+        <button class="fbtn" id="bkRestore">恢复</button>
+        <input type="file" id="bkFile" accept=".json,application/json" style="display:none">
+      </div>
+      <div class="bar" id="bkFilters"></div>
+      <div id="bkList"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-stat">
+    <div class="page" id="statPage"></div>
+  </section>
+</main>
+
+<div class="modal" id="addM"><div class="modal-card" id="addCard"></div></div>
+<div class="sheet" id="sheet"><div class="sheet-panel" id="sheetPanel"></div></div>
+<div class="sheet" id="probe"><div class="sheet-panel" id="probePanel"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://fastly.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* =========================================================
+   点位数据：只写地址，线路由下面的引擎自动编排
+   ========================================================= */
+const SITES = [
+ {n:"天安云谷二期6栋",addr:"龙岗区坂田街道雪岗北路2018号（天安云谷二期）",lat:22.660408,lng:114.067193,
+  co:[{name:"深圳市尔苟电子商务科技有限公司",room:"西座3103",t:"k"},
+      {name:"深圳遨腾云创科技有限公司",room:"1301-1302",t:"k"}],
+  note:"同栋两家，先西座再东座；10号线岗头站"},
+
+ {n:"金鸿德电商产业园",addr:"龙岗区坂田街道雪岗南路137号",lat:22.653810,lng:114.073635,
+  co:[{name:"深圳市莱森光科技有限公司",room:"B栋307",t:"k"}],
+  note:"电商产业园，整园同类客户多，可顺扫上下层"},
+
+ {n:"亿源通创新产业园",addr:"龙岗区坂田街道中浩二路22号",lat:22.653890,lng:114.079180,
+  co:[{name:"海仓派供应链管理（深圳）有限公司",room:"综合楼501",t:"u"}],
+  note:"园区进门右手第一栋；供应链仓配类，现场先判断同行还是直客"},
+
+ {n:"孺子牛大厦",addr:"龙岗区坂田街道中浩一路56号",lat:22.658049,lng:114.078042,
+  co:[{name:"深圳市傲思拓科技有限公司",room:"A栋1301",t:"k"}],
+  note:"10号线雪象站E口，楼下麦当劳"},
+
+ {n:"百瑞达大厦A座",addr:"龙岗区坂田街道坂雪岗大道4001号",lat:22.644435,lng:114.065593,
+  co:[{name:"深圳市创智为新能源技术有限公司",room:"A座22F2215",t:"k"}],
+  note:"神舟智园内，与天运、神舟电脑连成一片"},
+
+ {n:"神舟天运大厦",addr:"龙岗区坂田街道冲之大道（神舟智园）",lat:22.645922,lng:114.062622,
+  co:[{name:"深圳市星纬云舟贸易有限公司",room:"1708",t:"k"},
+      {name:"深圳市华耀星途科技有限公司",room:"1606",t:"k"},
+      {name:"深圳市鹏鑫宇科技有限公司",room:"1603",t:"k"}],
+  note:"三层三家一次扫完；华耀星途登记写“十三层1606”，按房号1606找"},
+
+ {n:"神舟电脑大厦",addr:"龙岗区坂田街道冲之大道2号",lat:22.643194,lng:114.063242,
+  co:[{name:"衡哲信息科技（深圳）有限公司",room:"6A-12室",t:"k"},
+      {name:"深圳鑫思创电子商务有限公司",room:"综合楼三层",t:"k"}],
+  note:"主楼6A与综合楼分开，问下前台"},
+
+ {n:"民安大厦",addr:"龙岗区坂田街道布龙路529号",lat:22.626823,lng:114.076766,
+  co:[{name:"深圳市新歆贸易有限公司",room:"101-102",t:"k"}],
+  note:"5号线杨美站A口；是布龙路529号，不是平湖民安路"},
+
+ {n:"深汇大厦",addr:"龙岗区坂田街道环城南路26号",lat:22.628075,lng:114.080625,
+  co:[{name:"深圳市致简贸易有限公司",room:"1栋501",t:"k"}],
+  note:"恒大深汇，布龙路与环城南路交汇"},
+
+ {n:"坂田集团·新塘智慧园",addr:"龙岗区坂田街道马安堂社区中兴路11号",lat:22.622349,lng:114.077881,
+  co:[{name:"深圳市爆米花科技有限公司",room:"A栋217-218",t:"k"}],
+  note:"A栋在园区靠里，招商中心同栋"},
+
+ {n:"中国太平龙璧工业区",addr:"龙岗区坂田街道大发埔社区大发路27号",lat:22.632893,lng:114.053449,
+  co:[{name:"深圳市金信远科技有限公司",room:"5栋二楼",t:"k"}],
+  note:"老工业区楼栋多，进门先查5栋位置"},
+
+ {n:"星河WORLD",addr:"龙岗区坂田街道五和大道与雅宝路交汇处",lat:22.604113,lng:114.061505,
+  co:[{name:"深圳市依诺信科技有限公司",room:"B栋1301",t:"k"},
+      {name:"深圳市瞳学科技有限公司（可啦啦）",room:"C座10楼",t:"k"},
+      {name:"深圳乔唯科技有限公司",room:"二期E座1106",t:"k"},
+      {name:"深圳市唯迹科技股份有限公司（优篮子Ulanzi）",room:"A座17楼",t:"k"}],
+  note:"园区体量大，B栋在COCO Park一侧，C座隔一条路；10号线雅宝站"},
+
+ {n:"乐荟中心（科创中心）",addr:"龙岗区坂田街道吉华路489号",lat:22.639978,lng:114.078268,
+  co:[{name:"深圳市星禾里跨境科技有限公司",room:"1栋2232",t:"k"},
+      {name:"深圳市锐泽源跨境电商有限公司",room:"2栋502",t:"k"},
+      {name:"深圳市晟锋霖跨境电商有限公司",room:"2栋1809",t:"k"},
+      {name:"深圳荟跨科技有限公司",room:"3栋6层B2",t:"k"},
+      {name:"深圳市境思贸易有限公司",room:"3栋6层B1",t:"k"},
+      {name:"深圳市茂胜电子商务有限公司",room:"3栋8楼G1",t:"k"},
+      {name:"深圳市途创新瑞科技有限公司",room:"3栋8楼B1",t:"k"},
+      {name:"富宇华电子",room:"3栋9楼D室",t:"k"},
+      {name:"深圳市蓝鲸智慧仓储服务有限公司",room:"3栋9楼E1",t:"p"},
+      {name:"深圳市乐中天贸易有限公司",room:"3栋12层A",t:"k"},
+      {name:"深圳市三必网络科技有限公司",room:"3栋14层C1",t:"k"},
+      {name:"深圳市智锦远跨境电商有限公司",room:"3栋14层E3-2",t:"k"},
+      {name:"深圳市思盛电子商务有限公司",room:"3栋15层B2",t:"k"},
+      {name:"深圳迦勒底贸易有限公司",room:"3栋19层A",t:"k"},
+      {name:"深圳佐创跨境电商有限公司",room:"3栋20层C1",t:"k"},
+      {name:"广东启悦未来科技有限公司",room:"3栋22楼C1",t:"k"},
+      {name:"汰晟（深圳）科技有限公司",room:"3栋22层B2",t:"k"},
+      {name:"深圳炽野科技有限公司",room:"3栋31层C2",t:"k"},
+      {name:"深圳市泽川海业贸易有限公司",room:"3栋33层F",t:"k"},
+      {name:"郑州八方来财网络科技有限公司",room:"3栋3A1",t:"k"},
+      {name:"深圳华商安航科技有限公司",room:"4栋303",t:"k"},
+      {name:"深圳市威欣品电子商务有限公司",room:"4栋307",t:"k"},
+      {name:"深圳市景雄鑫达跨境电子商务有限公司",room:"5栋16层A",t:"k"},
+      {name:"深圳市美美星球科技有限公司",room:"6栋5层A1",t:"k"},
+      {name:"深圳升维实业有限公司",room:"6栋12层B-1",t:"k"},
+      {name:"深圳市物华东茂出海科技有限公司",room:"6栋14层A",t:"u"},
+      {name:"深圳市乐通跨境供应链有限公司",room:"7栋2层A-2",t:"p"},
+      {name:"艾姆勒海外仓储（深圳）有限公司",room:"7栋13层A",t:"p"},
+      {name:"深圳宸光际达跨境电商有限公司",room:"9栋1914",t:"k"},
+      {name:"牛马实业（深圳）有限公司",room:"9栋1519",t:"k"},
+      {name:"燚量寰球（深圳）跨境电商有限公司",room:"10栋1012",t:"k"},
+      {name:"浪焰方舟跨境电商（深圳）有限责任公司",room:"10栋1013",t:"k"},
+      {name:"深圳市熠慕科技有限公司",room:"11栋B座1120",t:"k"},
+      {name:"缘宝（深圳）科技有限公司",room:"11栋B座1406",t:"k"},
+      {name:"深圳浩刚科技有限公司",room:"11栋A座1714",t:"k"},
+      {name:"厦门星波机器人有限公司",room:"12栋20层D2",t:"k"},
+      {name:"深圳安朵科技有限公司",room:"12栋24层B1",t:"k"},
+      {name:"深圳畅达数贸跨境电商服务有限公司",room:"12栋25楼",t:"p"},
+      {name:"深圳市瀚通达网络科技有限公司",room:"12栋27层",t:"k"},
+      {name:"聚水潭电子商务（深圳）有限公司",room:"12栋9层",t:"u"},
+      {name:"深圳市木乔科技有限公司",room:"12栋",t:"k"},
+      {name:"深圳市泛购电子商务有限公司",room:"13栋3层",t:"k"},
+      {name:"深圳市万城跨境有限公司",room:"13栋9层G6",t:"k"},
+      {name:"深圳市星乐谷国际科技有限公司",room:"栋号待定",t:"k"},
+      {name:"深圳市小海鸟网络科技有限公司",room:"栋号待定",t:"k"}],
+  note:"45家，3栋最密（18家）先扫；星乐谷泰国自建3000㎡仓、星波1万㎡海外仓、富宇华泰印菲自建仓、启悦越南菲印自建仓——这4家最缺东南亚线；3栋9楼E1蓝鲸、7栋、12栋畅达是同行"},
+
+ {n:"金苹果创新园A座",addr:"龙岗区吉华街道甘李二路9号",lat:22.648922,lng:114.115048,
+  co:[{name:"深圳市铭吉科技有限公司",room:"A座19楼",t:"k"}],
+  note:"10号线凉帽山站D2口"},
+
+ {n:"东久创新科技园二期5栋",addr:"龙岗区南湾街道布澜路76号",lat:22.633584,lng:114.133915,
+  co:[{name:"云恩视界（深圳）科技有限公司",room:"5栋409",t:"k"}],
+  note:"14号线石芽岭站；园区被铁路分两期，二期在铁路南侧"},
+
+ {n:"东久创新科技园二期6栋",addr:"龙岗区南湾街道布澜路76号",lat:22.634100,lng:114.134420,
+  co:[{name:"柒彩拾光（深圳）贸易有限责任公司",room:"6栋1209室",t:"k"}],
+  note:"与5栋同园区，步行3分钟"},
+
+ {n:"上李朗智创园",addr:"龙岗区吉华街道平吉大道10号",lat:22.654896,lng:114.124302,
+  co:[{name:"泰德利（深圳）电商运营有限公司",room:"4栋B区7楼",t:"k"}],
+  note:"4B电梯直达7楼；Shopee/Lazada/TikTok，3C与个护美妆"},
+
+ {n:"宝能智创谷B栋",addr:"龙岗区平湖街道富康路6号",lat:22.670288,lng:114.130963,
+  co:[{name:"深圳市米特欧科技有限公司",room:"B栋A单元8A01",t:"k"},
+      {name:"深圳市新福豪贸易有限公司",room:"B栋6A22",t:"k"}],
+  note:"同栋两家，8楼扫完下楼到6楼"},
+
+ {n:"融湖广场",addr:"龙岗区平湖街道平吉大道408号",lat:22.692841,lng:114.122082,
+  co:[{name:"深圳市汕林科技有限公司",room:"L14-03",t:"k"}],
+  note:"商场上盖办公，10号线平湖站A口"},
+
+ {n:"乾龙物流园",addr:"龙岗区平湖街道平安大道3号",lat:22.680575,lng:114.134025,
+  co:[{name:"深圳德坤物流有限公司",room:"4栋",t:"p"}],
+  note:"同行（大票零担/5A级），谈代货或同行价，不当直客"},
+
+ {n:"荣德国际B座",addr:"龙岗区横岗街道龙岗大道与保康路交汇处",lat:22.650895,lng:114.209326,
+  co:[{name:"深圳优越品科技有限公司",room:"B座2016",t:"k"}],
+  note:"3号线横岗站C口，综合体多栋别走错"},
+
+ {n:"将军帽工业区（三利达）",addr:"龙岗区龙岗街道五联社区将军帽小区27号",lat:22.744538,lng:114.225112,
+  co:[{name:"深圳市三利达电器科技有限公司",room:"A栋",t:"k"}],
+  note:"工厂型客户，400+人，小家电/厨电；主推整柜大货"},
+
+ {n:"天安龙岗数码城2栋B座",addr:"龙岗区龙城街道黄阁路447号",lat:22.723721,lng:114.216660,
+  co:[{name:"严迪健康科技（深圳）有限公司",room:"2栋B座904",t:"k"}],
+  note:"龙岗中心城，园区多期，2栋靠黄阁路"},
+
+ {n:"荣城国际A栋",addr:"龙华区龙华街道清华社区和平路24号（清湖北站C口）",lat:22.672159,lng:114.039673,
+  co:[{name:"深圳市生辉盛电子有限公司",room:"A栋307",t:"k"},
+      {name:"深圳市灿兴泰电子有限公司",room:"A栋3楼307室",t:"k"},
+      {name:"深圳市阿拉拉电子商务有限公司",room:"A栋",t:"k"}],
+  note:"清湖北站出口就是；生辉盛2019新加坡建仓、2024巴西建仓，灿兴泰菲新台墨都有仓——两家本土仓卖家，DDP直接对口"},
+
+ {n:"镇乾大厦",addr:"龙华区龙华街道油松社区龙华工业路80号",lat:22.639065,lng:114.044295,
+  co:[{name:"星刻科技（卫觅生活电器）",room:"23A楼A09-A13",t:"k"}],
+  note:"企生活·镇乾大厦，23A层一带；星刻TK/Shopee/Lazada东南亚0-1，3C数码"},
+
+ {n:"光浩国际中心A座",addr:"龙华区民治街道梅龙路441号",lat:22.628393,lng:114.029633,
+  co:[{name:"深圳市守恒电子商务有限公司",room:"A座27-D",t:"k"}],
+  note:"4号线红山站步行约10分钟，中梅路口西80米"},
+
+ {n:"ICC.AI园B3栋",addr:"龙华区福城街道新和社区观澜大道72号（竹村地铁站A口）",lat:22.688813,lng:114.041322,
+  co:[{name:"深圳市晟弘国际贸易有限公司",room:"B3栋302",t:"k"},
+      {name:"深圳市泰嘉物流有限公司",room:"观澜大道73号5栋101/301",t:"p"}],
+  note:"晟弘=何总那家，亚马逊欧美+菲律宾泰国Shopee/TikTok/Lazada；泰嘉在隔壁73号智源云谷；竹村站A口出站即到"},
+
+ {n:"福城数字创新园",addr:"龙华区福城街道福民社区狮径路15-5",lat:22.715594,lng:114.024015,
+  co:[{name:"深圳市博瀚云科技有限公司",room:"一单元803",t:"k"}],
+  note:"亚马逊/TikTok，主做欧美+美妆；塘光路园区"},
+
+ {n:"金西城1栋",addr:"龙华区大浪街道龙平社区向荣路8号",lat:22.635071,lng:114.006789,
+  co:[{name:"深圳适途实业有限公司",room:"1栋3楼",t:"k"}],
+  note:"汽配跨境，eBay/亚马逊/速卖通，100-499人"},
+
+ {n:"金銮国际商务大厦1期",addr:"龙华区龙华街道和平路（清湖地铁站C2口旁）",lat:22.663826,lng:114.035614,
+  co:[{name:"深圳盈卓电子商务有限公司",room:"1期11楼1111",t:"k"},
+      {name:"深圳市九耳跨境电子商务有限公司",room:"2期弓村商业广场B311",t:"k"},
+      {name:"深圳市艾特酷网络科技有限公司",room:"16层1608",t:"k"},
+      {name:"深圳市企鹅跨境科技有限公司",room:"大厦内（房号待查）",t:"u"},
+      {name:"深圳市云帆新程电子商务有限公司",room:"2期C403（东魅也报这个房号，问清谁在）",t:"k"},
+      {name:"深圳市三匠乐创科技有限公司",room:"1期24楼",t:"k"}],
+  note:"大厦分1/2/3期，先到大堂确认1期电梯"},
+
+ {n:"展滔科技大厦B座",addr:"龙华区民治街道民治大道1079号",lat:22.639863,lng:114.037541,
+  co:[{name:"深圳市彼肯科技有限公司",room:"B座2601（另一址C座816）",t:"k"},
+      {name:"深圳市慕晨科技有限公司（慕晨国际）",room:"C座1508（注册C1510-1511）",t:"k"},
+      {name:"吾双科技（深圳）有限公司",room:"B座B2605",t:"k"},
+      {name:"深圳机智蜂跨境电商有限公司",room:"B座B515A",t:"k"},
+      {name:"深圳市蓝禾技术有限公司",room:"C座1311（另一址C座1809）",t:"k"},],
+  note:"龙华首个电商产业园，整栋同类客户，可多扫两层；慕晨是37亿级大卖，C座1508"},
+
+ {n:"融创智汇大厦A座",addr:"龙华区民治街道景龙建设路与龙胜路交汇处",lat:22.642375,lng:114.019475,
+  co:[{name:"深圳市辰凡互联网有限公司",room:"A座17楼",t:"k"}],
+  note:"4号线龙胜站/6号线上芬站，A座单独电梯厅"},
+
+ {n:"安宏基天曜广场A栋",addr:"龙华区民治街道新区大道与中梅路交汇处",lat:22.624291,lng:114.019038,
+  co:[{name:"深圳安士精机科技有限公司",room:"A栋9层",t:"k"},
+      {name:"深圳市煜升网络科技有限公司",room:"1栋A座27层",t:"k"}],
+  note:"电梯出门左手第一间；27层煜升同栋，红山站步行6分钟"},
+
+ {n:"深国际华南数字谷H栋",addr:"龙华区民治街道华南路1号",lat:22.610226,lng:114.053227,
+  co:[{name:"深圳市千帆渡电子商务有限公司",room:"H栋15层C",t:"k"}],
+  note:"园区塔楼+独栋多栋，H栋先问门岗"},
+
+ {n:"万科深南广场T2座",addr:"罗湖区南湖街道深南东路2011号",lat:22.544271,lng:114.129073,
+  co:[{name:"国彬货运代理（深圳）有限公司",room:"T2座502",t:"p"}],
+  note:"同行货代；9号线文锦站D口、2号线湖贝站"},
+
+ {n:"莲塘第一工业区124栋",addr:"罗湖区莲塘街道国威路72号",lat:22.564698,lng:114.171617,
+  co:[{name:"蓝鲸优选（深圳）跨境电商有限公司",room:"124栋306",t:"k"}],
+  note:"老厂房园区411家企业，栋号靠路牌找"},
+
+ {n:"方大城T1栋",addr:"南山区桃源街道龙珠四路2号",lat:22.556026,lng:113.972787,
+  co:[{name:"至速科技（深圳）有限公司",room:"T1栋2301",t:"k"}],
+  note:"综合体多塔，T1靠北环大道一侧"},
+
+ {n:"金骐智谷大厦",addr:"南山区桃源街道塘岭路1号（崇文花园4号）",lat:22.589098,lng:113.992929,
+  co:[{name:"深圳市智策科技有限公司",room:"1301室",t:"k"}],
+  note:"5号线塘朗站步行约700米"},
+
+ {n:"深圳国际创新谷8栋",addr:"南山区西丽街道打石一路",lat:22.574525,lng:113.947975,
+  co:[{name:"深圳市亿控电子科技有限公司",room:"8A栋40楼4002",t:"k"}],
+  note:"8栋分A/B座，40楼走高区电梯；13号线石鼓站"},
+
+ {n:"乐普大厦西塔",addr:"南山区西丽街道兴科路66号",lat:22.577440,lng:113.945280,
+  co:[{name:"深圳市新汉科技有限公司",room:"西塔2501",t:"k"}],
+  note:"东西双塔，别走错塔；留仙洞总部基地"},
+
+ {n:"虚拟大学园产业化基地",addr:"南山区粤海街道粤兴三道2号",lat:22.527276,lng:113.944416,
+  co:[{name:"深圳市沫米家居材料科技有限公司",room:"5楼B501",t:"k"}],
+  note:"科技园片区，科苑站D口步行120米"},
+
+ {n:"长虹科技大厦",addr:"南山区粤海街道科技南十二路18号",lat:22.538135,lng:113.957613,
+  co:[{name:"东莞仓穹联动科技有限公司",room:"2003",t:"k"}],
+  note:"公司名是东莞，办公在深圳；1号线高新园站"},
+
+ {n:"旭生大厦",addr:"宝安区西乡街道宝安大道4004号",lat:22.583792,lng:113.863663,
+  co:[{name:"深圳市未来优品网络科技有限公司",room:"15楼1516-1518",t:"k"}],
+  note:"西乡客运站后方，1号线西乡站"},
+
+ {n:"侨鸿盛文化产业园B1栋",addr:"宝安区西乡街道共和工业路银田工业区",lat:22.586290,lng:113.861583,
+  co:[{name:"深圳市平凡之路国际贸易有限公司",room:"B1栋5楼",t:"k"}],
+  note:"园区A/B栋，B1单独一栋，进门问保安"},
+
+ {n:"怀德万利商务中心1栋B座",addr:"宝安区福永街道怀德南路与福永大道交汇处",lat:22.667400,lng:113.819700,
+  co:[{name:"广州万岛联程国际物流有限公司",room:"1栋B座1201",t:"p"}],
+  note:"同行国际物流，谈代货；12号线怀德站B1口"},
+
+ {n:"塘尾股份商务大厦",addr:"宝安区福海街道有利路6号",lat:22.698564,lng:113.816240,
+  co:[{name:"深圳市鲸链国际物流有限公司",room:"701",t:"p"}],
+  note:"同行国际物流；11号线塘尾站B口200米"},
+
+ {n:"百利西城C栋",addr:"宝安区沙井街道蚝乡社区百利西城1号",lat:22.735693,lng:113.788699,
+  co:[{name:"深圳市安泰科国际进出口有限公司",room:"C405/C407/C409-C410",t:"k"}],
+  note:"清单写“前海合作区”，实际在沙井蚝乡，本批最西最远，放最后"},
+
+ {n:"智云大厦",addr:"龙华区观澜街道观兴北路（龙澜大道旁）",lat:22.722015,lng:114.021856,
+  co:[{name:"深圳市简黛兰电子商务有限公司",room:"6楼",t:"k"}],
+  note:"离你家 3km，适合当早上第一个"},
+
+ {n:"裕展五路16号B栋",addr:"龙华区观澜街道裕展五路16号",lat:22.742350,lng:114.097679,
+  co:[{name:"深圳市悠优乐科技有限公司",room:"B栋2楼",t:"k"}],
+  note:"全城最北一站，靠观澜湖；B栋在园区里侧，进门问保安"},
+
+ {n:"玫瑰轩北座",addr:"龙华区观澜街道盈丰路",lat:22.716887,lng:114.058061,
+  co:[{name:"深圳市东魅科技有限公司",room:"北座608（另一处：金銮2期C403）",t:"k"}],
+  note:"东魅清单里两个地址，另一个在金銮国际2期C403，先扫这处"},
+
+ {n:"荣超新时代广场A栋",addr:"龙华区观湖街道澜清二路/观盛四路",lat:22.686012,lng:114.068225,
+  co:[{name:"深圳市茗楷航科技有限公司",room:"A栋19楼整层",t:"k"}],
+  note:"整层办公，前台报公司名直接进"},
+
+ {n:"龙华区数字经济跨境电商产业园L栋",addr:"龙华区观湖街道翠幽路",lat:22.687343,lng:114.042572,
+  co:[{name:"北京钧镕白泽科技有限公司（深圳点）",room:"L栋",t:"k"},
+      {name:"深圳欣盛商科技有限公司",room:"9栋3楼",t:"k"},
+      {name:"深圳市智博通电子有限公司",room:"6栋3楼",t:"k"}],
+  note:"离家 3.6km，跨境电商聚集园区，L栋扫完可多问两家"},
+
+ {n:"鸿泰信跨境智慧物流产业园B栋",addr:"龙华区大浪街道浪水路",lat:22.699025,lng:113.998825,
+  co:[{name:"深圳市鸿泰信寰宇国际物流有限公司",room:"B栋",t:"p"}],
+  note:"同行货代，谈同行代货，不当直客"},
+
+ {n:"元芬科创园（泉森启创园）",addr:"龙华区大浪街道布龙路58-60号（元芬站D1口160米）",lat:22.654326,lng:114.005051,
+  co:[{name:"深圳市杰夫瑞贸易科技有限公司",room:"B栋423",t:"k"},
+      {name:"深圳普捷利科技有限公司",room:"B栋421（就在杰夫瑞隔壁）",t:"u"},
+      {name:"深圳市丹频科技有限公司",room:"B栋319",t:"u"},
+      {name:"深圳阳明国际贸易有限公司",room:"B栋209",t:"k"},
+      {name:"深圳市天境创汇科技有限公司",room:"A栋207",t:"k"},
+      {name:"深圳市金圣德科技有限公司",room:"A栋404",t:"k"},
+      {name:"华利合胜控股（深圳）有限公司",room:"A栋103 / 工业区B区D栋708-709",t:"u"},
+      {name:"深圳市移星科技有限公司",room:"515",t:"u"},
+      {name:"深圳市希之望科技有限公司",room:"E栋602",t:"u"},
+      {name:"深圳市爱宠智能科技有限公司",room:"D栋301",t:"u"},
+      {name:"深圳拾光爱实业有限公司",room:"4楼",t:"u"},
+      {name:"深圳市诗怡实业有限公司",room:"BC栋136",t:"u"}],
+  note:"元芬站D1口160米，A/B/D/E栋全在园内；B栋421-423挨着两家，先扫这一层"},
+
+ {n:"元芬工业区（A/C/8栋）",addr:"龙华区大浪街道布龙路339号（元芬站D2口90米）",lat:22.655064,lng:114.004086,
+  co:[{name:"深圳市宝扬科技有限公司（宝扬国际）",room:"A栋403",t:"k"},
+      {name:"深圳宝扬供应链有限公司",room:"A栋（宝扬同门）",t:"u"},
+      {name:"深圳市金颢旻科技有限公司",room:"A栋303",t:"k"},
+      {name:"深圳市鑫存科技有限公司",room:"C栋208（布龙路341号）",t:"u"},
+      {name:"深圳市辉途电子科技有限公司",room:"第8栋5层",t:"u"},
+      {name:"深圳市瓦力智控科技有限公司",room:"B区D栋501",t:"u"}],
+  note:"元芬站D2口90米；A栋两家跨境（宝扬403、金颢旻303），一上一下"},
+
+ {n:"锦华大厦（西环路）",addr:"龙华区大浪街道陶元社区西环路（元芬站D口200米）",lat:22.647941,lng:114.005679,
+  co:[{name:"深圳市静思宇科技有限公司",room:"6楼601",t:"k"},
+      {name:"深圳阿尔沃信息科技有限公司",room:"2105-2112",t:"u"},
+      {name:"深圳市流数科技有限公司",room:"1711",t:"u"},
+      {name:"深圳市加境通供应链管理有限公司",room:"楼层待查",t:"u"},
+      {name:"深圳市姜憬轩电子商务有限公司",room:"楼层待查",t:"u"},
+      {name:"深圳市圆润电子商务有限公司",room:"楼层待查",t:"u"},
+      {name:"深圳市黄豆电子商务有限公司",room:"楼层待查",t:"u"}],
+  note:"元芬站D口200米，一栋60+家公司，逐层按水牌扫；名字带电子商务/供应链的先敲门"},
+
+ {n:"嘉安达工业园2栋",addr:"龙华区大浪街道同胜社区华繁路110号",lat:22.681260,lng:113.992093,
+  co:[{name:"深圳市科新创展实业有限公司（蜂能FONENG）",room:"2栋5楼整层",t:"k"}],
+  note:"3C配件出口30多国、走B端渠道，DDP直接对口，本批质量最高"},
+
+ {n:"汇亿财富中心",addr:"龙华区大浪街道布龙路",lat:22.659052,lng:114.000126,
+  co:[{name:"深圳市梭潮服饰有限公司",room:"608",t:"k"}],
+  note:"服饰类，问清走空运还是海运拼柜"},
+
+ {n:"恒和国际大厦",addr:"龙华区大浪街道东环一路",lat:22.653079,lng:114.030133,
+  co:[{name:"深圳引力波实业有限公司",room:"605（另一处写8楼805）",t:"k"}],
+  note:"清单两个房号，先605再上805，别跑两趟"},
+
+ {n:"1970科技园（企生活）",addr:"龙华区民治街道民康路",lat:22.619573,lng:114.046783,
+  co:[{name:"广州陇粤智造化妆品有限公司",room:"2栋505",t:"k"},
+      {name:"深圳市米优兔科技有限公司",room:"8栋707",t:"k"},
+      {name:"深圳市铭尊优品科技有限公司",room:"8栋707（与米优兔同址，先问清）",t:"k"},
+      {name:"深圳市燕在飞供应链有限公司",room:"8栋703",t:"p"},
+      {name:"深圳市亨冠跨境贸易有限公司",room:"科技小镇内（房号待查）",t:"k"},
+      {name:"环海通购（电商）",room:"民兴工业区（1970旁，具体待查）",t:"k"},
+      {name:"深圳市飞铭达信息技术有限公司",room:"5栋207",t:"k"},
+      {name:"深圳市暖汐科技有限公司",room:"8栋（房号待查）",t:"k"},
+      {name:"深圳品盛达电子有限公司",room:"A栋520",t:"k"},
+      {name:"深圳市黛觅化妆品有限公司",room:"2栋605",t:"k"}],
+  note:"8栋最密集；铭尊优品泰国有本土仓日单5-6万，亨冠做东南亚美妆，燕在飞是本土店服务商（同行）。5栋207飞铭达100-499人做Shopee/Lazada；8栋暖汐马来1300㎡+菲律宾460㎡自建仓"},
+
+ {n:"东明大厦（民康路）",addr:"龙华区民治街道民康路",lat:22.614257,lng:114.040679,
+  co:[{name:"广东皇星婴童用品有限公司",room:"3楼306",t:"k"},
+      {name:"深圳市优可倍婴童用品有限公司",room:"2楼216",t:"k"},
+      {name:"深圳市金万吉科技有限公司",room:"1406",t:"k"},],
+  note:"婴童用品，东南亚需求大，重点谈菲律宾"},
+
+ {n:"深宝茂大厦",addr:"龙华区民治街道民福北路67号",lat:22.621775,lng:114.035075,
+  co:[{name:"深圳盖亚拓扑网络技术有限公司",room:"2218",t:"k"},
+      {name:"拓富仕（深圳）实业有限公司",room:"2208-09",t:"k"},
+      {name:"冠峰国际（广州冠峰国际控股深圳点）",room:"1117",t:"k"}],
+  note:"22层两家挨着（盖亚2218、拓富仕2208），一趟能扫两家；11层冠峰200人级"},
+
+ {n:"七星商业广场B座",addr:"龙华区民治街道",lat:22.620624,lng:114.033889,
+  co:[{name:"深圳市沃德供应链管理有限公司",room:"B座1406",t:"u"},
+      {name:"深圳市志为数智技术有限公司",room:"写字楼B1807",t:"k"},],
+  note:"供应链公司，先判断同行还是直客"},
+
+ {n:"数字创新中心B座",addr:"龙华区民治街道民塘路",lat:22.618118,lng:114.030121,
+  co:[{name:"深圳云创友翼科技有限公司",room:"39楼",t:"k"},
+      {name:"深圳市智能派科技有限公司",room:"A座6楼",t:"k"},],
+  note:"39楼高层，电梯分高低区，先问前台"},
+
+ {n:"淘金地电子商务孵化基地B座",addr:"龙华区民治街道（民治大道一带）",lat:22.639984,lng:114.011232,
+  co:[{name:"深圳市怀宇实业有限公司",room:"B座8楼813",t:"k"},
+      {name:"深圳市奥可优科技有限公司",room:"E栋510室",t:"k"},],
+  note:"坐标按民治路段估的，到场按楼名找；孵化基地小公司多"},
+
+ {n:"企生活港深国际中心",addr:"龙华区民治街道油松片区",lat:22.637007,lng:114.041070,
+  co:[{name:"深圳市火悦橙科技有限公司",room:"四楼411",t:"k"}],
+  note:""},
+
+ {n:"利金城中心T2座",addr:"龙华区民治街道吉华路",lat:22.635526,lng:114.055139,
+  co:[{name:"深圳市悦来悦好网络有限公司",room:"T2座1605",t:"k"},
+      {name:"深圳市睿丰禾科技有限公司",room:"T2座805",t:"k"},
+      {name:"杰弗士科技（深圳）",room:"T1座（房号待查）",t:"k"}],
+  note:"T1/T2 分开，直接进T2；睿丰禾3C做Shopee/Lazada，杰弗士宠物大健康、菲印马泰自建仓"},
+
+ {n:"环智中心D座",addr:"龙华区龙华大道739号（壹成中心旁）",lat:22.642901,lng:114.032697,
+  co:[{name:"深圳市君诚盛达贸易有限责任公司",room:"D座1705",t:"k"}],
+  note:"壹成环智中心，D座单独入口"},
+
+ {n:"华强创意产业园3栋A座",addr:"光明区光明街道碧眼社区凤恩路",lat:22.739075,lng:113.956075,solo:true,
+  co:[{name:"深圳市利丰达展贸科技有限公司",room:"3栋A座1706室",t:"k"}],
+  note:"实际在光明不在龙岗；单点，先电话约 (0755-84594865) 再去"},
+ {n:"威信达工业园1栋",addr:"龙华区五和大道富业路4号",lat:22.675839,lng:114.069803,
+  co:[{name:"深圳市奇恒达科技有限公司",room:"1栋4楼",t:"k"}],
+  note:"五和大道与科盛路交叉口东260米"},
+
+ {n:"御经堂中医门诊部",addr:"龙华区和平路349号（龙华站D口步行420米）",lat:22.648849,lng:114.019833,
+  co:[{name:"深圳清泓电子商务有限公司",room:"3楼313",t:"k"}],
+  note:"门头是中医门诊，公司在3楼，进门直接问313"},
+
+ {n:"盛龙时代广场A座",addr:"龙华区和平路33号（清湖站D口50米）",lat:22.663813,lng:114.037159,
+  co:[{name:"深圳市原力营销有限公司",room:"3013A",t:"k"}],
+  note:"清湖站D口出来就是"},
+
+ {n:"港之龙商务中心",addr:"龙华区清龙路8号港之龙创新产业园B栋",lat:22.665514,lng:114.040341,
+  co:[{name:"深圳市酷啦科技有限公司",room:"房号待查（I座/B座）",t:"k"}],
+  note:"园区多栋，先到B栋大堂查企业名录"},
+
+ {n:"天马总部大厦A栋",addr:"龙华区民治街道留仙大道（深圳北汽车站西北200米）",lat:22.611283,lng:114.024800,
+  co:[{name:"深圳市卓尔摄影器材有限公司",room:"A栋601-603",t:"k"}],
+  note:"摄影器材，跨境刚需品类"},
+
+ {n:"锦绣时代广场1栋A座",addr:"龙华区工业路69号",lat:22.638761,lng:114.042217,
+  co:[{name:"深圳市跃动创展科技有限公司",room:"A座29层",t:"k"}],
+  note:"写字楼电梯分单双层"},
+
+ {n:"和平时代广场",addr:"龙华区和平路3-5号（清湖北站D口60米）",lat:22.670952,lng:114.040620,
+  co:[{name:"深圳市龙华区嘉浩商贸商行（个体工商户）",room:"二单元新创空间1205A",t:"k"},
+      {name:"深圳市众创空间电子科技有限公司",room:"一单元2301",t:"k"},
+      {name:"深圳市野兽科技有限公司",room:"一单元2303",t:"k"}],
+  note:"一单元二单元分开进门，三家一趟扫完"},
+
+ {n:"明君工业园B1栋",addr:"龙华区大浪街道华宁路8号",lat:22.690887,lng:113.990475,
+  co:[{name:"深圳市睿禾科技有限公司",room:"B1栋2楼",t:"k"}],
+  note:"工业园在福龙路西侧"},
+
+ {n:"冠杰工业园",addr:"龙华区观光路1136号",lat:22.729945,lng:114.069376,
+  co:[{name:"深圳市日昭自动化设备有限公司",room:"厂区内（观光路1136号）",t:"k"}],
+  note:"自动化设备，大件，问海运整柜"},
+
+ {n:"青创园·东环汇B座",addr:"龙华区东环一路1号（天虹东环店旁）",lat:22.640960,lng:114.048131,
+  co:[{name:"中骏控股集团有限公司深圳分公司（添点材）",room:"B座310",t:"k"}],
+  note:""},
+
+ {n:"联建产业园D栋",addr:"龙华区大浪街道华荣路425号",lat:22.683708,lng:113.991708,
+  co:[{name:"深圳市华创时代科技有限公司",room:"D栋13楼1303室",t:"k"}],
+  note:""},
+
+ {n:"富泉大厦B座",addr:"龙华区清泉路与三联路交汇处（清湖站C1口490米）",lat:22.666227,lng:114.032331,
+  co:[{name:"深圳市渝永睿科技有限公司",room:"B座10层",t:"k"}],
+  note:""},
+
+ {n:"民乐科技园B栋",addr:"龙华区民治街道梅坂大道（雅宝站E1口300米）",lat:22.601863,lng:114.058603,
+  co:[{name:"深圳市科斯曼国际贸易有限公司",room:"B栋528",t:"k"}],
+  note:"国际贸易，先问出口目的地"},
+
+ {n:"兴霖产业园B栋",addr:"龙华区观澜街道惠民一路32号",lat:22.723133,lng:114.065051,
+  co:[{name:"深圳市壹辰光科技有限公司",room:"B栋505",t:"k"}],
+  note:""},
+
+ {n:"光浩工业园G栋",addr:"龙华区大浪街道云峰路23号",lat:22.656501,lng:113.999619,
+  co:[{name:"深圳吉瓦时代电气有限公司",room:"G栋",t:"k"}],
+  note:"电气设备，重货，问海运拼箱"},
+
+ {n:"鸿荣源·天俊A栋",addr:"龙华区民治街道民塘路239号",lat:22.617610,lng:114.031057,
+  co:[{name:"深圳市欧度利方科技有限公司",room:"A栋28楼",t:"k"}],
+  note:""},
+
+ {n:"嘉熙业广场",addr:"龙华区民治大道328号",lat:22.623123,lng:114.039840,
+  co:[{name:"深圳顺为智达科技有限公司",room:"1031室",t:"k"}],
+  note:""},
+
+ {n:"卫东龙商务大厦A座",addr:"龙华区龙华大道4549号",lat:22.661918,lng:114.041762,
+  co:[{name:"深圳之华士电子科技有限公司",room:"A座502",t:"k"}],
+  note:""},
+
+];
+
+/* ---------- 公司资料 ---------- */
+/* ---------- 自建点位（存本机，不进源码） ---------- */
+const XKEY='xgd_sites_v1', AKEY='xgd_amapkey_v1';
+const DKEY='90ac7fb2ed30393d154e7ff87f8919ed';
+function getKey(){ let k=''; try{ k=localStorage.getItem(AKEY)||''; }catch(e){} return k||DKEY; }
+let XDATA={sites:[],cos:[]};
+try{
+  const raw=localStorage.getItem(XKEY);
+  if(raw){ const p=JSON.parse(raw); if(Array.isArray(p)) XDATA={sites:p,cos:[]}; else if(p&&p.sites) XDATA=p; }
+}catch(e){}
+function saveX(){ try{ localStorage.setItem(XKEY, JSON.stringify(XDATA)); }catch(e){} }
+XDATA.sites.forEach(s=>{ s._new=true; s.co=s.co||[]; SITES.push(s); });
+XDATA.cos.forEach(c=>{
+  const t=SITES.find(s=>s.n===c.site);
+  if(t && !t.co.some(x=>x.name===c.name)) t.co.push({name:c.name,room:c.room||'',t:c.t||'k'});
+});
+
+
+/* 客户基础资料：est 成立年 / size 规模 / plat 平台 / mk 主要站点 / ang 拜访切入点 */
+const PROFD = {
+"深圳市金圣德科技有限公司":{est:"2015",size:"20-99人",plat:"亚马逊精品",mk:"欧美",ang:"工贸一体、自有3000㎡车间日产能5000+，小风扇车载支架自己造；问欧美线头程和FBA补货"},
+"深圳市阳明国际贸易有限公司":{size:"0-20人",plat:"亚马逊/Temu",mk:"欧美·日本",ang:"小团队全品类、自己盯供应链；东南亚可以试探，主推报价单对比"},
+"深圳市移星科技有限公司":{est:"2021",size:"20-99人",plat:"多平台",ang:"在招运营助理说明在扩；先问平台和月票数"},
+"深圳市希之望科技有限公司":{size:"20-99人",plat:"外贸B2B",ang:"底薪1万招外贸文员，B端为主；谈B2B小包和空运"},
+"深圳市爱宠智能科技有限公司":{size:"20-99人",plat:"宠物智能硬件",mk:"多国",ang:"宠物智能用品、有对外手机号；问本土仓和退换货怎么处理"},
+"深圳市静思宇科技有限公司":{est:"2014",size:"20-99人",plat:"亚马逊/TikTok",mk:"欧美",ang:"老牌亚马逊+EPR合规服务商，正招TK运营；问欧洲合规件能不能一起走"},
+"深圳市金颢旻科技有限公司":{est:"2019",size:"0-20人",plat:"TikTok",mk:"多国",ang:"小团队TK铺货，老板郑洪锐直接拍板；先问一个月几票"},
+"深圳普捷利科技有限公司":{size:"待查",plat:"待确认",ang:"就在杰夫瑞421隔壁，顺路敲门问一句"},
+"深圳市丹频科技有限公司":{size:"待查",plat:"待确认",ang:"B栋319，和杰夫瑞同栋，一层层问过去"},
+"深圳市鑫存科技有限公司":{size:"待查",plat:"待确认",ang:"工业区C栋208，现场看有没有打包台"},
+"深圳市辉途电子科技有限公司":{size:"待查",plat:"电子",ang:"第8栋5层，有对外手机号可先打"},
+"深圳市瓦力智控科技有限公司":{size:"待查",plat:"待确认",ang:"B区D栋501，工控类，跨境概率中等"},
+"深圳市加境通供应链管理有限公司":{size:"待查",plat:"供应链",ang:"名字带跨境供应链，先问是不是做东南亚头程"},
+"深圳阿尔沃信息科技有限公司":{size:"待查",plat:"待确认",ang:"锦华21层整半层，规模不小"},
+"深圳市流数科技有限公司":{size:"待查",plat:"待确认",ang:"锦华1711，有手机号可先打"},
+"深圳市姜憬轩电子商务有限公司":{size:"待查",plat:"电商",ang:"锦华楼内，名字直指电商"},
+"深圳市圆润电子商务有限公司":{size:"待查",plat:"电商",ang:"锦华楼内，名字直指电商"},
+"深圳市黄豆电子商务有限公司":{size:"待查",plat:"电商",ang:"锦华楼内，名字直指电商"},
+"深圳拾光爱实业有限公司":{size:"待查",plat:"待确认",ang:"科创园4楼整层，实业类可能自有产线"},
+"深圳市诗怡实业有限公司":{size:"待查",plat:"待确认",ang:"科创园BC栋136，一楼好找"},
+"华利合胜控股（深圳）有限公司":{est:"2022",size:"1-49人",plat:"亚马逊/速卖通/Temu",mk:"欧美",ang:"背后是30多年外贸工厂，新开toC线；问工厂出货能不能接"},
+"拓富仕（深圳）实业有限公司":{est:"2015",size:"0-20人",plat:"跨境电商精品",mk:"多国",ang:"小而精、单品打爆款，老板自己拍板；先问现在走哪家、什么价"},
+"冠峰国际（广州冠峰国际控股深圳点）":{est:"2022",size:"200+人",plat:"Shopee/Lazada/TikTok/独立站",mk:"东南亚·欧美",ang:"工贸研一体、广州总部、深圳是分部；谈的是深圳出货这一段怎么接"},
+"深圳市智博通电子有限公司":{size:"100-499人",plat:"TikTok/Shopee",mk:"东南亚",ang:"3C数码100-499人，园区内6栋3楼；先问月出货票数和现有时效"},
+"深圳市杰夫瑞贸易科技有限公司":{est:"2023",size:"20-99人",plat:"TikTok/Shopee/Lazada",mk:"东南亚",ang:"三年年增150%、年轻团队决策快；主推菲马试单+运费测算链接"},
+"深圳市天境创汇科技有限公司":{size:"0-20人",plat:"亚马逊",mk:"欧美",ang:"亚马逊家居户外、自有品牌；东南亚不是主战场，留作FBA备选"},
+"深圳市宝扬科技有限公司（宝扬国际）":{est:"2011",size:"20-99人",plat:"Shopee/亚马逊/美客多/Temu",mk:"东南亚·全球",ang:"2011年老牌、3C全品类、全球仓；店长岗在招说明东南亚在扩，问印尼越南站点发货"},
+"深圳市飞铭达信息技术有限公司":{est:"2010",size:"100-499人",plat:"Shopee/Lazada",mk:"东南亚·韩国Coupang",ang:"2010年老牌、长沙广州长春有分公司，量大且稳；主问现有头程怎么走、旺季有没有爆仓"},
+"深圳市暖汐科技有限公司":{est:"2018",size:"20-99人",plat:"Shopee/Lazada/TikTok",mk:"马来·菲律宾",ang:"马来仓1300㎡+菲律宾仓460㎡，本土店自扛仓；主问补货频率和菲线马尼拉派送，最对口"},
+"深圳品盛达电子有限公司":{est:"2014",size:"0-20人",plat:"Shopee",mk:"东南亚",ang:"小团队离民治站300米，决策快；先递运费测算链接，问现在走哪家、贵在哪"},
+"深圳市黛觅化妆品有限公司":{est:"",size:"20-99人",plat:"TikTok/Shopee",mk:"东南亚",ang:"化妆品属敏感货，直接谈敏感货渠道+小包起量"},
+"深圳市三匠乐创科技有限公司":{size:"20-99人",plat:"亚马逊",mk:"澳洲·欧美",ang:"亚马逊澳洲站为主，不是东南亚主战场；可留作非FBA小包备选",legal:"陈剑",est:"2022",cc:"91440300MA5H79B129",scale:"中型"},
+"深圳乔唯科技有限公司":{est:"2022",size:"20-99人",plat:"Shopee/Lazada",mk:"东南亚·南美",ang:"东南亚+南美多国自建仓，团队资深；谈南美线与东南亚线能不能一起并",legal:"魏亦乔",cc:"91440300MA5H7JKP3H",scale:"小型"},
+"深圳市唯迹科技股份有限公司（优篮子Ulanzi）":{size:"500-999人",plat:"亚马逊/Shopee/Lazada/TikTok",mk:"全球190国",ang:"摄影配件全球第一，体量大；谈的是旺季爆仓备选和偏远国家派送"},
+"深圳市睿丰禾科技有限公司":{est:"2020",size:"20-99人",plat:"Shopee/Lazada/TikTok",mk:"东南亚",ang:"3C音频汽摩配、自有私模；问现在头程时效、菲线清关是否被卡过"},
+"杰弗士科技（深圳）":{size:"20-99人",plat:"Shopee/Lazada",mk:"菲·印尼·马来·泰",ang:"宠物大健康、四国自建仓；宠物用品体积大，泡重是关键，主推半泡算法帮他省"},
+"星刻科技（卫觅生活电器）":{size:"20-99人",plat:"TikTok/Shopee/Lazada",mk:"东南亚",ang:"国内已有体量、跨境刚0-1，最容易被拿下；先给菲律宾/马来试单方案+测算链接"},
+"深圳市生辉盛电子有限公司":{est:"2017",size:"20-99人",plat:"Shopee/TikTok/Mercado",mk:"新加坡·巴西",ang:"新加坡自建仓已成熟，主问马来/菲要不要一起并柜，本土店退件怎么处理",legal:"郑灿生",cc:"91440300MA5ECB1F3F",scale:"微型"},
+"深圳市灿兴泰电子有限公司":{est:"2015",size:"30+人",plat:"Shopee/Lazada/Mercado",mk:"菲·新·台·墨",ang:"四个站点各设仓，菲线最可能换供应商，直接报菲律宾DDP含税价对比",legal:"郑灿欣",cc:"91440300349930120N",scale:"微型"},
+"深圳市慕晨科技有限公司（慕晨国际）":{size:"37亿级",plat:"Lazada/Shopee/TikTok",mk:"东南亚·巴西",ang:"体量大，正常谈不进，谈的是异常件和旺季爆仓备选，先递测算链接"},
+"吾双科技（深圳）有限公司":{plat:"Lazada/Shopee",mk:"东南亚",ang:"家居户外汽摩配，体积重占大头，谈拼箱+马来东海岸偏远派送"},
+"深圳机智蜂跨境电商有限公司":{plat:"",mk:"",ang:"进出口贸易，先问出口国家，再定线路",legal:"张帅",est:"2023",cc:"91440300MAD7DRW21H",scale:"小型"},
+"深圳市铭尊优品科技有限公司":{plat:"TikTok",mk:"泰国",ang:"泰国有仓、日单5-6万，问越南/菲有没有并行扩站的打算"},
+"深圳市亨冠跨境贸易有限公司":{plat:"Shopee/TikTok/美客多",mk:"东南亚",ang:"美妆个护，先问能不能走化妆品敏感货渠道"},
+"环海通购（电商）":{size:"100人+",plat:"TikTok",mk:"泰·马·印·菲",ang:"四国都有本土仓，属于自己扛仓的，谈的是补货频次和断货应急"},
+"深圳市燕在飞供应链有限公司":{plat:"",mk:"东南亚",ang:"同行服务商，12个海外仓，谈代货合作不推直客价"},
+"深圳欣盛商科技有限公司":{size:"130人",plat:"eBay/Amazon/速卖通/Shopee",mk:"全球",ang:"6亿级老卖家，Shopee有一块，问东南亚这块走哪家"},
+"深圳市守恒电子商务有限公司":{plat:"亚马逊/TikTok",mk:"中东·欧美",ang:"主战场中东，东南亚可能是增量，先问有没有试水",legal:"于继恒",est:"2020",cc:"91440300MA5GDJAN5F",scale:"小型"},
+"深圳市晟弘国际贸易有限公司":{size:"42人",plat:"亚马逊/Shopee/TikTok/Lazada",mk:"欧美+菲·泰",ang:"菲律宾有收货点，东莞清溪仓发货，直接谈菲线全链路",legal:"吴振炎",est:"2023",cc:"91440300MA5HN08F0K",scale:"微型"},
+"深圳市泰嘉物流有限公司":{plat:"",mk:"",ang:"货代同行，谈代货",legal:"吴臻",est:"2009",cc:"91440300689418676J",scale:"小型"},
+"深圳市博瀚云科技有限公司":{plat:"亚马逊/TikTok",mk:"欧美",ang:"主做欧美+美妆，问东南亚有没有布局",legal:"蒋辉",est:"2025",cc:"91440300MAK0X75R50",scale:"微型"},
+"深圳适途实业有限公司":{size:"100-499人",plat:"eBay/亚马逊/速卖通",mk:"全球",ang:"汽配重货，海运拼箱为主，问菲/泰清关时效",legal:"龚海军",est:"2018",cc:"91440300MA5F0QJB19",scale:"微型"},
+"深圳市九耳跨境电子商务有限公司":{est:"2018",size:"7人参保",plat:"独立站",mk:"",ang:"小团队，决策快，直接聊价格",legal:"梁张虎",cc:"91440300MA5F0A3D24",scale:"小型"},
+"深圳市艾特酷网络科技有限公司":{size:"500-999人",plat:"亚马逊/eBay/速卖通/独立站",mk:"东南亚+欧美",ang:"东南亚是重点，规模大流程长，先找物流负责人",legal:"黄青松",est:"2017",cc:"91440300MA5ETTEB54",scale:"微型"},
+"富宇华电子":{plat:"Shopee/Lazada/TikTok",mk:"泰·印·菲",ang:"三国本土店+自建仓，贴身衣物轻小，问空运补货频率",legal:"夏孟命",est:"2020",cc:"91440300MA5G9QYB78",scale:"微型"},
+"广东启悦未来科技有限公司":{size:"500-999人",plat:"Shopee/Temu/TikTok",mk:"越·菲·印",ang:"在扩招，越南菲印都有自建仓，谈旺季备货和异常件",legal:"袁奇宇",est:"2020",cc:"91440101MA9W0GEC3E",scale:"小型"},
+"深圳迦勒底贸易有限公司":{size:"营收过亿",plat:"TikTok",mk:"菲·马·越",ang:"TikTok为主，日单大，问小包直发和海外仓比例",legal:"邢福浩",est:"2023",cc:"91440300MACQ43FG90",scale:"小型"},
+"深圳市乐中天贸易有限公司":{size:"200-500人",plat:"亚马逊/独立站/阿里国际/TikTok",mk:"美·欧·东南亚",ang:"多平台老卖家，东南亚是其中一块，先问占比",legal:"彭于玲",est:"2017",cc:"91440300MA5ETNLJ9W",scale:"中型"},
+"深圳市三必网络科技有限公司":{size:"100-499人",plat:"Shopee/Lazada",mk:"印尼·东南亚",ang:"印尼有子公司，3C品牌代运营，谈印尼线双清",legal:"伏马力",est:"2017",cc:"91440300MA5ENX071T",scale:"小型"},
+"深圳炽野科技有限公司":{size:"100-499人",plat:"Shopee/TikTok/Lazada/Tokopedia",mk:"印尼·马来·菲",ang:"户外渔具骑行，印尼Tokopedia是主力，问印尼清关",legal:"陈华兴",est:"2016",cc:"91440300MA5DGXD40D",scale:"小型"},
+"深圳市蓝禾技术有限公司":{plat:"亚马逊/独立站",mk:"全球",ang:"知名跨境大卖，C座两个办公室，找供应链或物流负责人，谈的是备用渠道",legal:"黄国文",est:"2017",cc:"91440300MA5EGKDJ92",scale:"中型"},
+"深圳市智能派科技有限公司":{plat:"亚马逊/独立站/速卖通",mk:"全球",ang:"ELEGOO 3D打印机头部，货值高体积大，谈空运+海外仓"},
+"深圳市星乐谷国际科技有限公司":{plat:"Shopee/TikTok",mk:"泰·越·菲",ang:"泰国自建3000㎡仓、日均1.3万单，问越南菲的仓配外包",legal:"王少民",est:"2013",cc:"9144030007036757X3",scale:"小型"},
+"厦门星波机器人有限公司":{size:"100-499人",plat:"Lazada/Shopee/TikTok",mk:"马来·印尼·菲·越",ang:"1万㎡海外仓，四国都有，谈补货干线+尾程"},
+"深圳市瀚通达网络科技有限公司":{plat:"亚马逊/Shopee/Lazada/TikTok/美客多",mk:"东南亚+全球",ang:"饰品家居多平台，东南亚占比不低，先问马来菲时效",legal:"童浩",est:"2020",cc:"91440300MA5GB7M69T",scale:"微型"},
+"深圳市万城跨境有限公司":{plat:"Shopee/美客多",mk:"东南亚·拉美",ang:"Shopee运营为主，谈菲马越三线报价",legal:"王琼锋",est:"2023",cc:"91440300MA5HMM9H84",scale:"中型"},
+"汰晟（深圳）科技有限公司":{plat:"TikTok/Shopee",mk:"东南亚",ang:"个护+汽摩配，先问化妆品能不能走敏感渠道、汽配走海运"},
+"深圳市途创新瑞科技有限公司":{plat:"",mk:"美·欧·东南亚",ang:"工贸一体，三地有分公司和自建仓，谈的是补位和比价",legal:"黄逸尘",est:"2024",cc:"91440300MADBXB991X",scale:"微型"},
+"深圳市阿拉拉电子商务有限公司":{size:"100-499人",plat:"亚马逊",mk:"北美",ang:"日出万单，主战场北美，东南亚是空白，可做增量切入",legal:"赵金连",est:"2016",cc:"91440300MA5D9RP26K",scale:"中型"},
+"深圳市科新创展实业有限公司（蜂能FONENG）":{plat:"B端渠道",mk:"30多国",ang:"3C配件走B端，DDP直接对口，谈的是目的国清关能力"},
+"深圳市卓尔摄影器材有限公司":{plat:"亚马逊/独立站",mk:"全球",ang:"摄影器材精密，怕磕碰，谈包装加固和保险"},
+"深圳市优可倍婴童用品有限公司":{plat:"",mk:"",ang:"婴童用品体积大退换多，主推海运+海外仓+退件处理"},
+"深圳市日昭自动化设备有限公司":{plat:"B端",mk:"",ang:"自动化设备大件重货，问海运整柜和目的国安装配套"},
+"深圳吉瓦时代电气有限公司":{plat:"B端",mk:"",ang:"电气设备重货，海运拼箱，问超重附加费怎么算"},
+"深圳市科斯曼国际贸易有限公司":{plat:"",mk:"",ang:"国际贸易，先问出口国，再报线路"},
+"深圳市原力营销有限公司":{plat:"",mk:"",ang:"营销服务公司，可能服务跨境客户，问有没有客户需要物流"},
+"深圳市中骏控股集团有限公司深圳分公司":{plat:"",mk:"",ang:"建材类，重货，问出口口岸和整柜量"},
+"深圳市尔苟电子商务科技有限公司":{legal:"黄海波",est:"2017",cc:"91440300MA5ERDKY7L",scale:"微型"},
+"深圳遨腾云创科技有限公司":{legal:"吴俊芳",est:"2025",cc:"91440300MAEMDCL778",scale:"小型"},
+"深圳市莱森光科技有限公司":{legal:"胡谋海",est:"2019",cc:"91440300MA5FNGHK09",scale:"微型",tel:"0755-28379916"},
+"深圳市傲思拓科技有限公司":{legal:"郑浩绵",est:"2020",cc:"91440300MA5GFBK69B",scale:"小型",tel:"0755-28997713"},
+"深圳市创智为新能源技术有限公司":{legal:"方洁",est:"2024",cc:"91440300MAE7YAF07M",scale:"微型"},
+"深圳市华耀星途科技有限公司":{legal:"李家豪",est:"2024",cc:"91440300MADPU9WY3N",scale:"中型"},
+"深圳市鹏鑫宇科技有限公司":{legal:"欧金鹏",est:"2013",cc:"91440300064964175J",scale:"微型",tel:"0755-83999765"},
+"深圳鑫思创电子商务有限公司":{legal:"陈斌权",est:"2024",cc:"91440300MADJ7AP29F",scale:"微型"},
+"深圳市新歆贸易有限公司":{legal:"郭洪创",est:"2025",cc:"91440300MAEMR0AY1T",scale:"小型"},
+"深圳市致简贸易有限公司":{legal:"王华纯",est:"2022",cc:"91440300MA5HC5QL83",scale:"小型"},
+"深圳市爆米花科技有限公司":{legal:"谢垂森",est:"2017",cc:"91440300MA5ECM5B6K",scale:"微型"},
+"深圳市金信远科技有限公司":{legal:"余纪云",est:"2015",cc:"91440300349879820U",scale:"小型"},
+"深圳市依诺信科技有限公司":{legal:"胡章毅",est:"2007",cc:"914403006641935971",scale:"小型",tel:"0755-83302640"},
+"深圳市瞳学科技有限公司":{legal:"赵松耿",est:"2018",cc:"91440300MA5F0YGJX7",scale:"中型",tel:"0755-28285364"},
+"深圳市唯迹科技股份有限公司":{legal:"邹青青",est:"2019",cc:"91440300MA5FG1W460",scale:"微型",tel:"0755-33158040"},
+"深圳市星纬云舟贸易有限公司":{legal:"李培欣",est:"2025",cc:"91440300MAEB1CHC7M",scale:"微型"},
+"深圳市星禾里跨境科技有限公司":{legal:"陈佳伟",est:"2024",cc:"91440300MADUTU8U4R",scale:"微型"},
+"深圳市晟锋霖跨境电商有限公司":{legal:"吴佩玲",est:"2025",cc:"91440300MAEXLPLQ1H",scale:"微型"},
+"深圳荟跨科技有限公司":{legal:"何三秀",est:"2024",cc:"91440300MAE07FXCXM",scale:"微型"},
+"深圳市境思贸易有限公司":{legal:"袁立云",est:"2024",cc:"91440300MADH03HA4T",scale:"小型"},
+"深圳市茂胜电子商务有限公司":{legal:"赖可腾",est:"2023",cc:"91440300MAD6X20L3E",scale:"微型"},
+"深圳市蓝鲸智慧仓储服务有限公司":{legal:"庞强",est:"2022",cc:"91440300MA5H7N4K1Y",scale:"小型"},
+"深圳市思盛电子商务有限公司":{legal:"薛凯伦",est:"2022",cc:"91440300MA5HJXGJ2W",scale:"微型"},
+"深圳佐创跨境电商有限公司":{legal:"林佳灿",est:"2023",cc:"91440300MAD95N113Y",scale:"微型"},
+"深圳市泽川海业贸易有限公司":{legal:"林圳孟",est:"2021",cc:"91440300MA5GUJBC44",scale:"小型"},
+"深圳华商安航科技有限公司":{legal:"郭容成",est:"2025",cc:"91440300MAEC9U1F3E",scale:"微型"},
+"深圳市美美星球科技有限公司":{legal:"严红妃",est:"2024",cc:"91440300MADDFJEQ8T",scale:"微型"},
+"深圳升维实业有限公司":{legal:"余俊明",est:"2023",cc:"91440300MA5HTEJGXB",scale:"小型"},
+"深圳市物华东茂出海科技有限公司":{legal:"张德华",est:"2024",cc:"91440300MADB7BTM3N",scale:"小型"},
+"深圳市乐通跨境供应链有限公司":{legal:"高敏",est:"2019",cc:"91440300MA5G19T21B",scale:"微型"},
+"深圳市锐泽源跨境电商有限公司":{legal:"张兴顺",est:"2026",cc:"91440300MAKA6JU83C",scale:"微型"},
+"深圳市智锦远跨境电商有限公司":{legal:"吴远强",est:"2026",cc:"91440300MAKBJ8893Q",scale:"微型"},
+"深圳市威欣品电子商务有限公司":{legal:"李伟新",est:"2026",cc:"91440300MAKGP7XN1K",scale:"微型"},
+"深圳市景雄鑫达跨境电子商务有限公司":{legal:"陈景文",est:"2026",cc:"91440300MAKL2W051W",scale:"微型"},
+"深圳宸光际达跨境电商有限公司":{legal:"资慧",est:"2026",cc:"91440300MAKBRUYT60",scale:"微型"},
+"深圳市熠慕科技有限公司":{legal:"孙文莉",est:"2025",cc:"91440300MAK2EGBM50",scale:"微型"},
+"深圳浩刚科技有限公司":{legal:"陈洁丽",est:"2021",cc:"91440300MA5GQ4UN2N",scale:"微型"},
+"深圳安朵科技有限公司":{legal:"叶海芳",est:"2022",cc:"91440300MA5HBJH44L",scale:"微型"},
+"深圳畅达数贸跨境电商服务有限公司":{legal:"惠海健",est:"2022",cc:"91440300MA5HGHR07N",scale:"小型"},
+"深圳市木乔科技有限公司":{legal:"陈建伟",est:"2019",cc:"91440300MA5FMBUX0G",scale:"小型"},
+"深圳市泛购电子商务有限公司":{legal:"任梓豪",est:"2023",cc:"91440300MACWUWB5XW",scale:"微型"},
+"深圳市小海鸟网络科技有限公司":{legal:"罗立凡",est:"2024",cc:"91440300MAE74CLFXT",scale:"微型"},
+"深圳市铭吉科技有限公司":{legal:"任委委",est:"2012",cc:"914403005967601570",scale:"中型"},
+"泰德利电商运营有限公司":{legal:"吴雁平",est:"2024",cc:"91440300MADH494K1B",scale:"微型"},
+"深圳市米特欧科技有限公司":{legal:"于俊文",est:"2019",cc:"91440300MA5FJM6U7X",scale:"中型"},
+"深圳市新福豪贸易有限公司":{legal:"周杨",est:"2016",cc:"91440300MA5DD8G967",scale:"微型"},
+"深圳市汕林科技有限公司":{legal:"吴桂鑫",est:"2021",cc:"91440300MA5GW8584D",scale:"中型"},
+"深圳德坤物流有限公司":{legal:"苏明常",est:"2014",cc:"91440300087793129B",scale:"中型"},
+"深圳优越品科技有限公司":{legal:"许秀娇",est:"2020",cc:"91440300MA5GG8P76U",scale:"中型"},
+"深圳市三利达电器科技有限公司":{legal:"李闯",est:"2014",cc:"91440300088298699C",scale:"小型"},
+"严迪健康科技有限公司":{legal:"杨泽",est:"2017",cc:"91440300MA5EN8XF9Q",scale:"微型"},
+"深圳盈卓电子商务有限公司":{legal:"胡洪",est:"2023",cc:"91440300MA5HU7KCX2",scale:"小型"},
+"深圳市企鹅跨境科技有限公司":{legal:"许永新",est:"2015",cc:"91440300358265492A",scale:"微型"},
+"深圳市云帆新程电子商务有限公司":{legal:"钟竣全",est:"2026",cc:"91440300MAKFF9Q097",scale:"微型"},
+"深圳市彼肯科技有限公司":{legal:"杨雷",est:"2014",cc:"914403003119311017",scale:"小型"},
+"深圳市慕晨科技有限公司":{legal:"唐斌",est:"2017",cc:"91440300MA5EJ0GY20",scale:"小型"},
+"吾双科技有限公司":{legal:"黄威",est:"2014",cc:"914403003985351948",scale:"微型"},
+"深圳市辰凡互联网有限公司":{legal:"周耿涛",est:"2023",cc:"91440300MA5HXEWT0U",scale:"微型"},
+"深圳安士精机科技有限公司":{legal:"霍亮",est:"2017",cc:"91440300MA5EE71L24",scale:"小型"},
+"深圳市煜升网络科技有限公司":{legal:"蔡惜銮",est:"2017",cc:"91440300MA5DRWRUXH",scale:"小型"},
+};
+function angOf(name){
+  const inf=INFO[name]||'';
+  if(/同行|货代|物流|仓储/.test(inf)) return '同行，谈代货价，别推直客报价';
+  if(/3C|电子|数码|手机/.test(inf)) return '3C货值高，先问空运还是海运、带电能不能走，再报马来菲时效';
+  if(/家居|家具|百货/.test(inf)) return '家居大件看体积重，谈海运拼箱+尾程派送，问超长超重件占比';
+  if(/服饰|内衣|服装|鞋/.test(inf)) return 'SKU多，小包+海外仓备货，问菲越退货怎么处理';
+  if(/婴童|玩具/.test(inf)) return '婴童玩具体积大退换多，推海运+海外仓+退件';
+  if(/户外|渔具|骑行/.test(inf)) return '户外大件，海派整柜，问马来东海岸/海岛偏远派送';
+  if(/美妆|个护|化妆品/.test(inf)) return '敏感货，先问化妆品能不能走，再报双清含税价';
+  if(/汽配|汽车/.test(inf)) return '汽配重货，海运拼箱，问菲泰清关时效和税号';
+  if(/食品/.test(inf)) return '食品走专线，问卫生证和目的国准入';
+  if(/跨境|电商|贸易|外贸|进出口/.test(inf)) return '先问平台和主站国家，再按站点报对应线路';
+  return '先问做哪个平台、主要站点在哪，再报对应线路';
+}
+function profOf(name){
+  const p=PROFD[name]||{};
+  return {est:p.est||'',size:p.size||'',plat:p.plat||'',mk:p.mk||'',ang:p.ang||angOf(name),
+          legal:p.legal||'',insured:p.insured||'',tel:p.tel||'',cc:p.cc||'',scale:p.scale||''};
+}
+
+const INFO = {
+"深圳市奇恒达科技有限公司":"科技（方向待确认）",
+"深圳清泓电子商务有限公司":"电商（方向待确认）",
+"深圳市优可倍婴童用品有限公司":"婴童用品 · 出口潜力",
+"深圳市蓝禾技术有限公司":"⭐知名跨境大卖 · 3C/生活用品 · C座两个办公室",
+"深圳市原力营销有限公司":"营销服务（待确认）",
+"深圳市云帆新程电子商务有限公司":"电商（待确认）",
+"深圳市酷啦科技有限公司":"科技（待确认）",
+"深圳市卓尔摄影器材有限公司":"摄影器材 · 跨境刚需",
+"深圳市跃动创展科技有限公司":"科技（待确认）",
+"深圳市金万吉科技有限公司":"科技（待确认）",
+"深圳市龙华区嘉浩商贸商行（个体工商户）":"商贸 · 个体户",
+"深圳市睿禾科技有限公司":"科技（待确认）",
+"深圳市日昭自动化设备有限公司":"自动化设备 · 大件",
+"深圳市中骏控股集团有限公司深圳分公司":"建材/控股（添点材）",
+"深圳市华创时代科技有限公司":"科技（待确认）",
+"深圳市渝永睿科技有限公司":"科技（待确认）",
+"深圳市志为数智技术有限公司":"数智技术（待确认）",
+"深圳市众创空间电子科技有限公司":"电子（待确认）",
+"深圳市野兽科技有限公司":"科技（待确认）",
+"深圳市奥可优科技有限公司":"科技（待确认）",
+"深圳市科斯曼国际贸易有限公司":"国际贸易",
+"深圳市壹辰光科技有限公司":"科技（待确认）",
+"深圳吉瓦时代电气有限公司":"电气设备 · 重货",
+"深圳市欧度利方科技有限公司":"科技（待确认）",
+"深圳顺为智达科技有限公司":"科技（待确认）",
+"深圳之华士电子科技有限公司":"电子（待确认）",
+"深圳市智能派科技有限公司":"⭐ELEGOO 3D打印机 · 跨境大卖",
+"深圳市生辉盛电子有限公司":"⭐新加坡自建仓+巴西仓 · Shopee/TikTok/Mercado · 3C小家电",
+"深圳市灿兴泰电子有限公司":"⭐菲/新/台/墨站点各设仓 · Shopee/Lazada · 3C家居",
+"深圳市阿拉拉电子商务有限公司":"亚马逊北美 · 日出万单",
+"深圳市慕晨科技有限公司（慕晨国际）":"⭐年销37亿 · Lazada/Shopee/TikTok · 巴西工厂",
+"吾双科技（深圳）有限公司":"家居户外/汽摩配 · 亚马逊/Lazada/Shopee",
+"深圳机智蜂跨境电商有限公司":"进出口 · 农机日用",
+"深圳市铭尊优品科技有限公司":"⭐TikTok东南亚 · 3C · 泰国有本土仓 · 日单5-6万",
+"深圳市燕在飞供应链有限公司":"同行 · 东南亚本土店+12海外仓服务商",
+"深圳市亨冠跨境贸易有限公司":"东南亚Shopee/TikTok/美客多 · 美妆个护",
+"环海通购（电商）":"⭐泰马印菲都有本土仓 · TikTok东南亚 · 100人+",
+"深圳欣盛商科技有限公司":"6亿级大卖 · eBay/Amazon/速卖通/Shopee · 130人",
+"深圳市守恒电子商务有限公司":"品牌出海 · 中东欧美 · 有海外仓",
+"深圳市晟弘国际贸易有限公司":"⭐亚马逊欧美+菲泰Shopee/TikTok/Lazada · ICC.AI园",
+"深圳市泰嘉物流有限公司":"同行 · 跨境物流/一件代发",
+"深圳市博瀚云科技有限公司":"亚马逊/TikTok · 欧美+美妆",
+"深圳适途实业有限公司":"汽配跨境 · eBay/亚马逊/速卖通 · 100-499人",
+"深圳市九耳跨境电子商务有限公司":"跨境 · 独立站",
+"深圳市艾特酷网络科技有限公司":"东南亚+欧美 · 500-999人",
+"深圳市企鹅跨境科技有限公司":"跨境（方向待确认）",
+"深圳市星乐谷国际科技有限公司":"⭐泰国自建3000㎡仓+越菲第三方仓 · 日均1.3万单",
+"厦门星波机器人有限公司":"⭐马来/印尼/菲/越 · 1万㎡海外仓 · 100-499人",
+"深圳市蓝鲸智慧仓储服务有限公司":"同行 · 跨境仓储/一件代发",
+"汰晟（深圳）科技有限公司":"⭐东南亚TK/Shopee · 个护汽摩配",
+"深圳市途创新瑞科技有限公司":"工贸一体 · 美欧东南亚有分公司和自建仓",
+"深圳荟跨科技有限公司":"跨境 · 家居户外 · 亚马逊top店",
+"深圳市熠慕科技有限公司":"家居日用 · 进出口（方向待确认）",
+"缘宝（深圳）科技有限公司":"软件+进出口（方向待确认）",
+"深圳浩刚科技有限公司":"电子 · 进出口（方向待确认）",
+"深圳市星禾里跨境科技有限公司":"跨境 · 进出口",
+"深圳市锐泽源跨境电商有限公司":"跨境（2026新设）",
+"深圳市晟锋霖跨境电商有限公司":"跨境供应链",
+"深圳迦勒底贸易有限公司":"⭐TikTok · 菲马越 · 年营收过亿",
+"深圳市乐中天贸易有限公司":"亚马逊/独立站/TikTok · 200-500人",
+"深圳市三必网络科技有限公司":"⭐3C代运营(小米/OPPO) · 印尼子公司 · Shopee超级大卖",
+"深圳市智锦远跨境电商有限公司":"跨境（2026新设）",
+"深圳华商安航科技有限公司":"跨境贸易",
+"深圳市威欣品电子商务有限公司":"日用百货/户外",
+"深圳市景雄鑫达跨境电子商务有限公司":"跨境（2026新设）",
+"深圳升维实业有限公司":"汽配/家居 · 亚马逊速卖通美客多",
+"深圳市物华东茂出海科技有限公司":"供应链 · 经营异常⚠️",
+"深圳市乐通跨境供应链有限公司":"同行 · 国际货代",
+"艾姆勒海外仓储（深圳）有限公司":"同行 · 俄线海外仓",
+"深圳宸光际达跨境电商有限公司":"跨境 · 直播",
+"牛马实业（深圳）有限公司":"TikTok · 潮玩IP",
+"浪焰方舟跨境电商（深圳）有限责任公司":"跨境 · 运输代理",
+"深圳市瀚通达网络科技有限公司":"亚马逊/Shopee/Lazada/TK · 饰品家居",
+"深圳市万城跨境有限公司":"Shopee/美客多运营",
+"富宇华电子":"⭐贴身衣物 · 泰印菲Shopee/Lazada/TK本土店+自建海外仓",
+"广东启悦未来科技有限公司":"⭐内衣 · 越菲印 Shopee/Temu/TK 本土店+自建仓",
+"深圳佐创跨境电商有限公司":"跨境 · 多平台",
+"深圳市茂胜电子商务有限公司":"亚马逊向",
+"深圳市思盛电子商务有限公司":"亚马逊美国向",
+"深圳市境思贸易有限公司":"贸易",
+"深圳市木乔科技有限公司":"品牌出海渠道",
+"聚水潭电子商务（深圳）有限公司":"ERP服务商（待确认）",
+"深圳畅达数贸跨境电商服务有限公司":"同行 · 一件代发",
+"深圳市美美星球科技有限公司":"电商",
+"燚量寰球（深圳）跨境电商有限公司":"跨境 · 多平台",
+"深圳市泛购电子商务有限公司":"电商",
+"深圳炽野科技有限公司":"⭐户外渔具 · 印尼/马来/菲本土店 · 100-499人",
+"深圳市小海鸟网络科技有限公司":"跨境（2024成立）",
+"深圳市尔苟电子商务科技有限公司":"电商 · 百货",
+"深圳遨腾云创科技有限公司":"科技 · 电商",
+"深圳市莱森光科技有限公司":"LED · 照明电子",
+"海仓派供应链管理（深圳）有限公司":"供应链 · 仓配",
+"深圳市傲思拓科技有限公司":"电子",
+"深圳市创智为新能源技术有限公司":"新能源",
+"深圳市星纬云舟贸易有限公司":"贸易",
+"深圳市华耀星途科技有限公司":"科技",
+"深圳市鹏鑫宇科技有限公司":"电子",
+"衡哲信息科技（深圳）有限公司":"信息技术",
+"深圳鑫思创电子商务有限公司":"电商",
+"深圳市新歆贸易有限公司":"贸易",
+"深圳市致简贸易有限公司":"贸易",
+"深圳市爆米花科技有限公司":"科技",
+"深圳市金信远科技有限公司":"电子",
+"深圳市依诺信科技有限公司":"3C · 电子",
+"深圳市瞳学科技有限公司（可啦啦）":"美瞳 · 眼健康",
+"郑州八方来财网络科技有限公司":"网络 · 电商",
+"深圳市泽川海业贸易有限公司":"贸易",
+"深圳安朵科技有限公司":"科技",
+"深圳市铭吉科技有限公司":"电子",
+"云恩视界（深圳）科技有限公司":"显示 · 视听",
+"柒彩拾光（深圳）贸易有限责任公司":"贸易",
+"泰德利（深圳）电商运营有限公司":"3C · 个护美妆",
+"深圳市米特欧科技有限公司":"电子",
+"深圳市新福豪贸易有限公司":"贸易",
+"深圳市汕林科技有限公司":"科技",
+"深圳德坤物流有限公司":"大票零担 · 5A物流",
+"深圳优越品科技有限公司":"科技",
+"深圳市三利达电器科技有限公司":"小家电 · 厨电",
+"严迪健康科技（深圳）有限公司":"健康科技",
+"深圳盈卓电子商务有限公司":"电商",
+"深圳市彼肯科技有限公司":"科技",
+"深圳市辰凡互联网有限公司":"互联网 · 电商",
+"深圳安士精机科技有限公司":"精密机械",
+"深圳市煜升网络科技有限公司":"网络 · 电商",
+"深圳市千帆渡电子商务有限公司":"电商",
+"国彬货运代理（深圳）有限公司":"货代",
+"蓝鲸优选（深圳）跨境电商有限公司":"跨境电商",
+"至速科技（深圳）有限公司":"科技 · 物流系统",
+"深圳市智策科技有限公司":"科技",
+"深圳市亿控电子科技有限公司":"电子控制",
+"深圳市新汉科技有限公司":"科技",
+"深圳市沫米家居材料科技有限公司":"家居材料",
+"东莞仓穹联动科技有限公司":"仓储科技",
+"深圳市未来优品网络科技有限公司":"网络 · 电商",
+"深圳市平凡之路国际贸易有限公司":"国际贸易",
+"广州万岛联程国际物流有限公司":"国际物流",
+"深圳市鲸链国际物流有限公司":"国际物流",
+"深圳市安泰科国际进出口有限公司":"进出口",
+"深圳市简黛兰电子商务有限公司":"电商",
+"深圳市悠优乐科技有限公司":"科技 · 电商",
+"深圳市东魅科技有限公司":"科技 · 美妆",
+"深圳市茗楷航科技有限公司":"科技",
+"北京钧镕白泽科技有限公司（深圳点）":"跨境电商",
+"深圳市鸿泰信寰宇国际物流有限公司":"跨境物流",
+"深圳市科新创展实业有限公司（蜂能FONENG）":"3C数码配件",
+"深圳市梭潮服饰有限公司":"服饰",
+"深圳引力波实业有限公司":"实业 · 贸易",
+"广州陇粤智造化妆品有限公司":"化妆品",
+"深圳市米优兔科技有限公司":"科技 · 电商",
+"广东皇星婴童用品有限公司":"婴童用品",
+"深圳盖亚拓扑网络技术有限公司":"网络技术",
+"深圳市沃德供应链管理有限公司":"供应链",
+"深圳云创友翼科技有限公司":"软件 · 云服务",
+"深圳市怀宇实业有限公司":"实业",
+"深圳市火悦橙科技有限公司":"科技",
+"深圳市悦来悦好网络有限公司":"网络",
+"深圳市君诚盛达贸易有限责任公司":"贸易",
+"深圳市利丰达展贸科技有限公司":"展贸 · 科技"
+};
+
+const TIP = {
+"深圳市科新创展实业有限公司（蜂能FONENG）":"3C数码配件，自有品牌FONENG蜂能，出口全球30多国、主走B端代理渠道，DDP直接对口，本批优先级最高。",
+"深圳市三利达电器科技有限公司":"工厂型客户，规模大，小家电/厨电；主推整柜大货和长期约价。",
+"泰德利（深圳）电商运营有限公司":"做 Shopee/Lazada/TikTok，品类3C与个护美妆，多平台发货，适合报小包+海外仓组合。",
+"深圳德坤物流有限公司":"同行（大票零担、5A级物流），谈同行代货或分段合作，不当直客。",
+"深圳市鸿泰信寰宇国际物流有限公司":"同行跨境物流，园区自有，谈同行代货。",
+"广州万岛联程国际物流有限公司":"同行国际物流，谈代货或互补线路。",
+"深圳市鲸链国际物流有限公司":"同行国际物流，先摸清他们主做哪条线，避免撞价。",
+"国彬货运代理（深圳）有限公司":"同行货代，谈代货，不当直客。",
+"深圳市沃德供应链管理有限公司":"供应链公司，可能自有渠道，现场先判断是同行还是直客。",
+"海仓派供应链管理（深圳）有限公司":"仓配/供应链服务商，先判断是同行还是货主，再决定谈法。",
+"北京钧镕白泽科技有限公司（深圳点）":"北京公司深圳落点，在跨境电商产业园内，园区同类客户多，值得多问两家。",
+"深圳市瞳学科技有限公司（可啦啦）":"美瞳品牌「可啦啦」，以国内电商为主，问清是否有跨境/东南亚计划。",
+"广东皇星婴童用品有限公司":"婴童用品，东南亚需求大，重点谈菲律宾、马来。",
+"广州陇粤智造化妆品有限公司":"广州公司深圳点，化妆品；化妆品属敏感货，正好用你的敏感货渠道。",
+"深圳市安泰科国际进出口有限公司":"清单写「前海合作区」，实际在沙井蚝乡，本批最西，别按前海规划路线。",
+"深圳市东魅科技有限公司":"清单给了两个地址（玫瑰轩608 / 金銮2期C403），先扫这处。",
+"深圳引力波实业有限公司":"清单两个房号（605 / 8楼805），先605再上805。",
+"深圳市利丰达展贸科技有限公司":"实际在光明，不在龙岗；单点，建议先电话约（0755-84594865）再去。"
+};
+
+/* ---------- 家 ---------- */
+const HOME = {n:"家 · 鸿寓(九龙山数字城店)", addr:"龙华区九龙山数字城（观澜）", lat:22.701589, lng:114.032525};
+
+const R=6371, K=Math.PI/180;
+function distKm(a,b){
+  const dLat=(b.lat-a.lat)*K, dLng=(b.lng-a.lng)*K;
+  const h=Math.sin(dLat/2)**2+Math.cos(a.lat*K)*Math.cos(b.lat*K)*Math.sin(dLng/2)**2;
+  return 2*R*Math.asin(Math.sqrt(h));
+}
+
+/* =========================================================
+   自动编排引擎
+   1. 按地址里的「街道」打标签（点位天然按街道成群）
+   2. 单街道超过一天上限 → 按经度切成几块
+   3. 街道单元做最近邻链 → 沿链装箱成「一趟」
+   4. 每趟内 2-opt 求最短闭环（家出发、回家结束）
+   ========================================================= */
+const PALETTE = ['#3B6EA5','#1B7F82','#6A5A9E','#A2547A','#B0623A','#3F7A5C','#8C7A2E','#8E3E46','#46557F','#2D7F72','#7A5AA0','#8A5B2E','#546072','#2C6F9E','#7A3F7A'];
+const CFG = {maxPer:8, maxSpan:13};
+
+function streetOf(s){
+  const m = s.addr.match(/([\u4e00-\u9fa5]{2,4}区)([\u4e00-\u9fa5]{2,4}(?:街道|镇))/);
+  return m ? m[2].replace(/(街道|镇)$/,'') : null;
+}
+const cenOf = idx => {
+  let la=0, ln=0;
+  idx.forEach(i=>{ la+=SITES[i].lat; ln+=SITES[i].lng; });
+  return {lat:la/idx.length, lng:ln/idx.length};
+};
+const spanOf = idx => {
+  let m=0;
+  for(let i=0;i<idx.length;i++) for(let j=i+1;j<idx.length;j++)
+    m=Math.max(m, distKm(SITES[idx[i]], SITES[idx[j]]));
+  return m;
+};
+function closedLen(idx){
+  if(!idx.length) return 0;
+  let s = distKm(HOME, SITES[idx[0]]);
+  for(let i=1;i<idx.length;i++) s += distKm(SITES[idx[i-1]], SITES[idx[i]]);
+  return s + distKm(SITES[idx[idx.length-1]], HOME);
+}
+function twoOpt(idx){
+  let best = idx.slice(), bestL = closedLen(best), imp = true, guard = 0;
+  while(imp && guard++ < 300){
+    imp = false;
+    for(let i=0;i<best.length-1;i++){
+      for(let j=i+1;j<best.length;j++){
+        const cand = best.slice(0,i).concat(best.slice(i,j+1).reverse(), best.slice(j+1));
+        const l = closedLen(cand);
+        if(l < bestL - 1e-9){ best = cand; bestL = l; imp = true; }
+      }
+    }
+  }
+  return {order:best, km:bestL};
+}
+
+let PLAN=[], GIDX={}, NO={};
+function computePlan(){
+  // 1) 街道标签
+  SITES.forEach(s=>{ s._st = streetOf(s); });
+  SITES.forEach(s=>{
+    if(s._st) return;
+    let b=null, bd=1e9;
+    SITES.forEach(o=>{ if(!o._st) return; const d=distKm(s,o); if(d<bd){bd=d;b=o._st;} });
+    s._st = b || '其他';
+  });
+  // 2) 按街道归堆，超限按经度切（标记 solo 的单点不参团）
+  const by={};
+  const solos=[];
+  SITES.forEach((s,i)=>{
+    if(s.solo){ solos.push(i); return; }
+    (by[s._st] = by[s._st] || []).push(i);
+  });
+  const units=[];
+  Object.keys(by).forEach(k=>{
+    const idx = by[k].slice().sort((a,b)=>SITES[a].lng - SITES[b].lng);
+    const parts = Math.ceil(idx.length / CFG.maxPer);
+    const per = Math.ceil(idx.length / parts);
+    for(let p=0;p<parts;p++){
+      const c = idx.slice(p*per, (p+1)*per);
+      if(c.length) units.push({st:k, idx:c});
+    }
+  });
+  // 3) 最近邻链（从离家最近的区块起）
+  const rest = units.slice();
+  let cur = rest.reduce((a,b)=> distKm(HOME, cenOf(a.idx)) < distKm(HOME, cenOf(b.idx)) ? a : b);
+  rest.splice(rest.indexOf(cur),1);
+  const chain=[cur];
+  while(rest.length){
+    const c0 = cenOf(cur.idx);
+    let bi=0, bd=1e9;
+    rest.forEach((u,i)=>{ const d=distKm(c0, cenOf(u.idx)); if(d<bd){bd=d;bi=i;} });
+    cur = rest.splice(bi,1)[0];
+    chain.push(cur);
+  }
+  // 4) 沿链装箱
+  const boxes=[]; let box=[];
+  chain.forEach(u=>{
+    if(!box.length){ box = u.idx.slice(); return; }
+    const join = box.concat(u.idx);
+    if(join.length <= CFG.maxPer && spanOf(join) <= CFG.maxSpan){ box = join; }
+    else { boxes.push(box); box = u.idx.slice(); }
+  });
+  if(box.length) boxes.push(box);
+  // 单点（需预约）各自成趟，排在最后
+  solos.forEach(i=>boxes.push([i]));
+  // 5) 组内最优
+  PLAN = boxes.map((idx,gi)=>{
+    const o = twoOpt(idx);
+    const cnt={};
+    o.order.forEach(i=>{ const k=SITES[i]._st; cnt[k]=(cnt[k]||0)+1; });
+    let names = Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,2).map(e=>e[0]);
+    const isSolo = idx.length===1 && SITES[idx[0]].solo;
+    if(isSolo) names = ['单点 · 先电话约'];
+    return {
+      gi: gi+1, idx: o.order, km: o.km,
+      color: PALETTE[gi % PALETTE.length],
+      label: names.join(' + '),
+      solo: isSolo,
+      mins: Math.round(o.order.length*22 + o.km/12*60)
+    };
+  });
+  GIDX={}; NO={};
+  let n=1;
+  PLAN.forEach(g=>g.idx.forEach(i=>{ GIDX[i]=g.gi; NO[i]=n++; }));
+  document.getElementById('brandSub').textContent = PLAN.length + ' 趟 · 每天 ' + CFG.maxPer + ' 家';
+}
+
+/* ---------- 拜访记录 ---------- */
+const LSKEY = 'xgd_saolou_v2';
+const ST = {'':"未拜访", b:"已拜访", q:"有意向", w:"已成交", n:"无意向", p:"同行·谈代货"};
+const STC = {
+  '':{c:'#94a3b8',bg:'#f1f5f9'}, b:{c:'#1d4ed8',bg:'#e8f0ff'}, q:{c:'#b45309',bg:'#fff4e0'},
+  w:{c:'#0f766e',bg:'#e6fbf6'}, n:{c:'#64748b',bg:'#f1f5f9'}, p:{c:'#c02626',bg:'#ffeded'}
+};
+const PLATS = ["Shopee","Lazada","TikTok","Temu","亚马逊","独立站","1688/国内","其他"];
+const STFILTER = [['all',"全部"],['todo',"未拜访"],['done',"已拜访"],['q',"有意向"],['w',"已成交"],['n',"无意向"],['p',"同行"]];
+
+let DB = {v:{}};
+try{ const raw=localStorage.getItem(LSKEY); if(raw){ const p=JSON.parse(raw); if(p&&p.v) DB=p; } }catch(e){}
+function persist(){ try{ localStorage.setItem(LSKEY, JSON.stringify(DB)); }catch(e){ toast('本机存储不可用'); } }
+function recOf(name){ return DB.v[name] || null; }
+
+const ALLCO = [];
+let TOTAL_CO = 0;
+function buildAllco(){
+  ALLCO.length = 0;
+  SITES.forEach((s,si)=>s.co.forEach((c,ci)=>ALLCO.push({name:c.name,room:c.room,t:c.t,si,ci})));
+  TOTAL_CO = ALLCO.length;
+  const tl=document.getElementById('sTotalLb'); if(tl) tl.textContent='已扫/'+TOTAL_CO;
+  const bt=document.getElementById('brandTitle'); if(bt) bt.textContent='扫楼 · 深圳'+TOTAL_CO+'家';
+}
+buildAllco();
+
+function counts(){
+  let done=0,intent=0,deal=0,no=0,peer=0;
+  ALLCO.forEach(o=>{
+    const r=DB.v[o.name];
+    if(!r||!r.st) return;
+    done++;
+    if(r.st==='q') intent++;
+    if(r.st==='w') deal++;
+    if(r.st==='n') no++;
+    if(r.st==='p') peer++;
+  });
+  return {done,intent,deal,no,peer,total:TOTAL_CO};
+}
+function siteState(si){
+  const s=SITES[si]; let hasW=false,hasQ=false,dn=0;
+  s.co.forEach(c=>{ const r=DB.v[c.name]; if(r&&r.st){ dn++; if(r.st==='w')hasW=true; if(r.st==='q')hasQ=true; } });
+  if(hasW) return 'w';
+  if(hasQ) return 'q';
+  if(dn===s.co.length && dn>0) return 'b';
+  if(dn>0) return 'm';
+  return '';
+}
+
+/* ---------- 先编排，再做地图 ---------- */
+computePlan();
+
+/* ---------- 地图 ---------- */
+const map = L.map('map',{zoomControl:true, attributionControl:false}).setView([22.64,114.03], 11);
+L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}',{
+  subdomains:['1','2','3','4'], maxZoom:19, minZoom:9
+}).addTo(map);
+
+const AMAP='src=xgd&coordinate=gaode&callnative=1';
+const IS_IOS=/iPad|iPhone|iPod/.test(navigator.userAgent);
+const IS_MOBILE=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+const APP_SRC='XGD扫楼';
+function navUrlOf(s){
+  return `https://uri.amap.com/marker?position=${s.lng},${s.lat}&name=${encodeURIComponent(s.n)}&${AMAP}`;
+}
+function webNavUrl(from,to,mode,via){
+  const f=`${from.lng},${from.lat},${encodeURIComponent(from.n)}`;
+  const t=`${to.lng},${to.lat},${encodeURIComponent(to.n)}`;
+  let u=`https://uri.amap.com/navigation?from=${f}&to=${t}&mode=${mode}&policy=1&${AMAP}`;
+  if(via&&via.length){
+    u+=`&via=${via.map(s=>`${s.lng},${s.lat},${encodeURIComponent(s.n)}`).join('|')}`;
+  }
+  return u;
+}
+function appNavUrl(from,to,mode){
+  const dev = mode==='bus'?1 : mode==='walk'?2 : mode==='ride'?3 : 0;
+  const q=`sourceApplication=${encodeURIComponent(APP_SRC)}`
+    +`&slat=${from.lat}&slon=${from.lng}&sname=${encodeURIComponent(from.n)}`
+    +`&dlat=${to.lat}&dlon=${to.lng}&dname=${encodeURIComponent(to.n)}`
+    +`&dev=${dev}&t=0`;
+  return IS_IOS ? `iosamap://path?${q}` : `androidamap://route?${q}`;
+}
+function openNav(from,to,mode,via){
+  let vias = via ? via.slice() : [];
+  if(vias.length>6){ vias=vias.slice(0,6); toast('途经点太多，只带前 6 站，剩下的分两天跑'); }
+  const web=webNavUrl(from,to,mode,vias);
+  if(!IS_MOBILE){ window.open(web,'_blank'); return; }
+  if(vias.length){ location.href=web; return; }          // 多站串联只能走网页版
+  // 单点：优先唤起高德 App，1.4 秒跳不走就回落网页版
+  let leaved=false;
+  const onVis=()=>{ if(document.hidden) leaved=true; };
+  document.addEventListener('visibilitychange',onVis);
+  try{ location.href=appNavUrl(from,to,mode); }catch(e){}
+  setTimeout(()=>{
+    document.removeEventListener('visibilitychange',onVis);
+    if(!leaved && !document.hidden) location.href=web;
+  },1400);
+}
+let toastT=null;
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('on');
+  clearTimeout(toastT); toastT=setTimeout(()=>el.classList.remove('on'),1600);
+}
+function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
+
+const markers = {};
+function mkIcon(si){
+  const s=SITES[si], st=siteState(si), g=PLAN[GIDX[si]-1];
+  const ring = st==='w'?'#0f766e' : st==='q'?'#f59e0b' : st==='b'?'#2563eb' : st==='m'?'rgba(37,99,235,.5)' : '#fff';
+  const w = (st && st!=='m') ? 3.5 : 2;
+  return L.divIcon({
+    className:'pin'+(s._new?' new':''),
+    html:`<span style="background:${g.color};border-color:${ring};border-width:${w}px">${NO[si]}</span>`,
+    iconSize:[24,24], iconAnchor:[12,12], popupAnchor:[0,-12]
+  });
+}
+function popHtml(si){
+  const s=SITES[si], g=PLAN[GIDX[si]-1];
+  const coHtml=s.co.map(c=>{
+    const r=DB.v[c.name];
+    const dot=r&&r.st?STC[r.st].c:'#cbd5e1';
+    return `<div style="display:flex;gap:6px;align-items:flex-start;margin-top:5px">
+      <span style="flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:${dot};margin-top:4px"></span>
+      <span style="flex:1;font-size:11.5px;color:#334155;line-height:1.45">${esc(c.name)}</span>
+      <span class="co-room">${esc(c.room)}</span></div>`;
+  }).join('');
+  return `<div class="pop-h">${NO[si]}. ${esc(s.n)}</div>
+    <div class="pop-a">第${g.gi}趟 · ${esc(g.label)} · ${esc(s.addr)}</div>
+    ${coHtml}
+    <div class="pop-b">
+      <a class="pop-btn" href="#" onclick="__navTo(${si});return false;">导航到这</a>
+      <a class="pop-btn alt" href="#" onclick="openSheet(${si});return false;">公司档案</a>
+      ${s._new?`<a class="pop-btn alt" href="#" onclick="delSite(${si});return false;">删点位</a>`:''}
+    </div>`;
+}
+function buildMarkers(){
+  Object.keys(markers).forEach(k=>{ map.removeLayer(markers[k]); delete markers[k]; });
+  SITES.forEach((s,i)=>{
+    const m=L.marker([s.lat,s.lng],{icon:mkIcon(i),title:s.n}).addTo(map);
+    m.bindPopup(popHtml(i),{maxWidth:290,closeButton:true});
+    m.on('click',()=>setActive(i));
+    markers[i]=m;
+  });
+}
+buildMarkers();
+function refreshMarkers(){
+  SITES.forEach((s,i)=>{ markers[i].setIcon(mkIcon(i)); markers[i].setPopupContent(popHtml(i)); });
+}
+function baseIcon(label,bg){
+  return L.divIcon({className:'pin',
+    html:`<span style="background:${bg};width:26px;height:26px;border-radius:8px;font-size:12px">${label}</span>`,
+    iconSize:[26,26], iconAnchor:[13,13], popupAnchor:[0,-13]});
+}
+L.marker([HOME.lat,HOME.lng],{icon:baseIcon('家','#111827'),zIndexOffset:900}).addTo(map)
+  .bindPopup(`<div class="pop-h">${HOME.n}</div><div class="pop-a">${HOME.addr}</div>
+    <div class="pop-b"><a class="pop-btn" href="#" onclick="__navHome();return false;">导航回家</a></div>`,{maxWidth:260});
+
+/* ---------- 片段 ---------- */
+function tagOf(t){
+  if(t==='p') return '<span class="tag p">同行</span>';
+  if(t==='u') return '<span class="tag u">待判断</span>';
+  return '<span class="tag k">直客</span>';
+}
+function sBadge(st){
+  if(st==='m') return `<span class="sbadge" style="color:#1d4ed8;background:#e8f0ff">部分已扫</span>`;
+  const k=STC[st]?st:'', v=STC[k];
+  return `<span class="sbadge" style="color:${v.c};background:${v.bg}">${ST[k]}</span>`;
+}
+function hhmm(mins){
+  const h=Math.floor(mins/60), m=mins%60;
+  return h? `${h}小时${m?m+'分':''}` : `${m}分`;
+}
+
+/* ---------- 列表 ---------- */
+const listEl=document.getElementById('list');
+function renderList(){
+  const gi = state.group;
+  const dt=state.dist;
+  const cur = SITES.map((s,i)=>({s,i})).filter(o=>(!dt||distOf(o.s)===dt) && (!gi || GIDX[o.i]===gi))
+    .sort((a,b)=>NO[a.i]-NO[b.i]);
+  listEl.innerHTML = cur.map((o,idx)=>{
+    const s=o.s,i=o.i;
+    const cos=s.co.map(c=>{
+      const r=DB.v[c.name];
+      const dot=r&&r.st?STC[r.st].c:'#cbd5e1';
+      return `<div class="co-row"><span class="co-dot" style="background:${dot}"></span><span class="co-name">${esc(c.name)}</span><span class="co-room">${esc(c.room)}</span>${tagOf(c.t)}</div>`;
+    }).join('');
+    let leg='';
+    if(idx>0){
+      const pv=cur[idx-1].i;
+      const dm=distKm(SITES[pv], s);
+      leg=`<div class="leg${dm>3?' warn':''}">↗ 距上一站 ${dm.toFixed(1)} km${dm>3?' · 这趟建议地铁跳':' · 步行/骑车'}</div>`;
+    }
+    const st=siteState(i);
+    const ring = st==='w'?'box-shadow:0 0 0 2px #0f766e':st==='q'?'box-shadow:0 0 0 2px #f59e0b':(st==='b'||st==='m')?'box-shadow:0 0 0 2px #2563eb':'';
+    return `<div class="site" data-i="${i}" id="site-${i}">
+      <div class="idx" style="background:${PLAN[GIDX[i]-1].color};${ring}">${NO[i]}</div>
+      <div class="site-body">
+        <div class="site-name">${esc(s.n)}</div>
+        <div class="site-addr">${esc(s.addr)}</div>
+        ${leg}
+        <div class="co">${cos}</div>
+        ${s.note?`<div class="note">${esc(s.note)}</div>`:''}
+      </div>
+      <button class="mark${st?' done':''}" data-mark="${i}" title="${st?'这栋记过了，点开可改':'一键标记整栋已拜访'}">${st?'✓':'○'}</button>
+    </div>`;
+  }).join('');
+  listEl.querySelectorAll('.site').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const i=+el.dataset.i;
+      map.setView([SITES[i].lat,SITES[i].lng],16,{animate:true});
+      openSheet(i);
+    });
+  });
+  listEl.querySelectorAll('[data-mark]').forEach(b=>{
+    b.addEventListener('click',ev=>{
+      ev.stopPropagation();
+      markVisited(+b.dataset.mark);
+    });
+  });
+}
+function markVisited(i){
+  const s=SITES[i]; let n=0;
+  s.co.forEach(c=>{
+    const r=DB.v[c.name];
+    if(!r||!r.st){ DB.v[c.name]=Object.assign({}, r||{}, {st:'b', ts:Date.now()}); n++; }
+  });
+  if(!n){ toast('这栋都记过了，点开单独改'); return; }
+  persist(); refreshAll();
+  toast('已记 '+n+' 家「已拜访」');
+}
+window.markVisited=markVisited;
+function setActive(i){
+  document.querySelectorAll('.site').forEach(e=>e.classList.remove('active'));
+  const el=document.getElementById('site-'+i);
+  if(el){ el.classList.add('active'); el.scrollIntoView({block:'nearest',behavior:'smooth'}); }
+}
+
+/* ---------- 抽屉 ---------- */
+const sheetEl=document.getElementById('sheet');
+const sheetPanel=document.getElementById('sheetPanel');
+let curSheet=-1;
+function closeSheet(){ sheetEl.classList.remove('on'); curSheet=-1; }
+window.closeSheet=closeSheet;
+sheetEl.addEventListener('click',e=>{ if(e.target===sheetEl) closeSheet(); });
+
+function recFormHtml(c){
+  const r=recOf(c.name)||{};
+  const st=r.st||'';
+  const plats=(r.plat||"").split('+').filter(Boolean);
+  return `<div class="rec-form" data-name="${esc(c.name)}">
+    <div class="fl">拜访结果</div>
+    <div class="pillrow">${Object.keys(ST).map(k=>`<button class="pill${st===k?' on':''}" data-st="${k}">${ST[k]}</button>`).join('')}</div>
+    <div class="fl">对接人</div>
+    <input class="rf rf-who" placeholder="称呼 / 职位，例：王总（老板娘）" value="${esc(r.who||'')}">
+    <input class="rf rf-tel" type="tel" placeholder="电话 / 微信，记下来下次直接拨" value="${esc(r.tel||'')}">
+    <div class="fl">平台</div>
+    <div class="pillrow">${PLATS.map(p=>`<button class="pchip${plats.includes(p)?' on':''}" data-p="${p}">${p}</button>`).join('')}</div>
+    <div class="fl">现有物流 / 出货方式</div>
+    <input class="rf rf-cur" placeholder="例：现走XX海运，马来+菲律宾为主" value="${esc(r.cur||'')}">
+    <div class="fl">账期 / 主营</div>
+    <div class="rf-row">
+      <input class="rf rf-pay" placeholder="现结 / 30天 / 60天" value="${esc(r.pay||'')}">
+      <input class="rf rf-prod" placeholder="主营产品" value="${esc(r.prod||'')}">
+    </div>
+    <div class="fl">意向备注</div>
+    <textarea class="rf rf-note" placeholder="报价接受度、要什么线路、下一步动作">${esc(r.note||'')}</textarea>
+    <div class="formbtns">
+      <button class="save" data-act="savenext">保存 · 下一站 →</button>
+      <button class="del" data-act="save">只存</button>
+      <button class="del" data-act="del">删</button>
+    </div>
+  </div>`;
+}
+/* 从房号解析楼层：1905→19 / 607→6 / B2003→20 / 9楼E1→9 */
+function floorOf(room){
+  if(room==null) return null;
+  const str=String(room);
+  const ms=str.match(/\d{3,4}/);
+  if(ms){
+    const n=ms[0];
+    const f=+n.slice(0,n.length-2);
+    if(f>=1&&f<=90) return f;
+  }
+  const m2=str.match(/(\d{1,2})\s*(?:楼|F)/i);
+  if(m2){ const f=+m2[1]; if(f>=1&&f<=90) return f; }
+  const m3=str.match(/\d{1,2}/);
+  if(m3){ const f=+m3[0]; if(f>=1&&f<=90) return f; }
+  return null;
+}
+function __jumpCo(k){
+  const el=sheetPanel.querySelector('.co-card[data-co="'+k+'"]');
+  if(el) el.scrollIntoView({block:'start',behavior:'smooth'});
+}
+
+function openSheet(i){
+  curSheet=i;
+  const s=SITES[i], g=PLAN[GIDX[i]-1];
+  /* 按楼层从高到低排，给出现场爬楼顺序 */
+  const ordered = s.co.map((c,k)=>({c,k,f:floorOf(c.room)})).sort((a,b)=>{
+    if(a.f&&b.f) return b.f-a.f;
+    if(a.f) return -1;
+    if(b.f) return 1;
+    return 0;
+  });
+  const cosHtml=ordered.map(o=>{
+    const c=o.c, f=o.f;
+    const inf=INFO[c.name]||'', tip=TIP[c.name]||'';
+    const pr=profOf(c.name);
+    const pl=[pr.est?pr.est+'年成立':'', pr.size, pr.plat, pr.mk?('主站 '+pr.mk):''].filter(Boolean).join(' · ');
+    const gh=[pr.legal?('法人 '+pr.legal):'', pr.insured?('参保 '+pr.insured):'', pr.scale?(pr.scale+'企业'):''].filter(Boolean).join(' · ');
+    const gtel=pr.tel?`<a class="tel" href="tel:${esc(pr.tel)}">☎ ${esc(pr.tel)}</a>`:'';
+    const r=recOf(c.name);
+    const q=encodeURIComponent(c.name.replace(/（.*?）/g,''));
+    const rbUrl = /iPhone|iPad|iPod|Android|Mobile/i.test(navigator.userAgent)
+      ? 'https://m2.riskbird.com/h5/pages/multiCndSearch/result/index?keyword='+q
+      : 'https://www.riskbird.com/search/company?keyword='+q+'&timestamp='+Date.now();
+    const st=r&&r.st?r.st:'';
+    const summary = r ? `<div class="rec-sum">
+        <b>${esc(r.who||'未填对接人')}</b>${r.prod?' · '+esc(r.prod):''}${r.plat?' · '+esc(r.plat):''}
+        ${r.tel?`<div class="kv">电话：<a class="tel" href="tel:${esc(r.tel)}">${esc(r.tel)}</a></div>`:''}
+        ${r.cur?`<div class="kv">现有物流：${esc(r.cur)}</div>`:''}
+        ${r.pay?`<div class="kv">账期：${esc(r.pay)}</div>`:''}
+        ${r.note?`<div class="kv">备注：${esc(r.note)}</div>`:''}
+      </div>` : '';
+    return `<div class="co-card${r?' has':''}" data-co="${o.k}">
+      <div class="co-top"><span class="co-n">${f?`<span class="co-fl">${f}F</span>`:''}${esc(c.name)}</span><span class="co-r">${esc(c.room)}</span></div>
+      <div class="co-meta">${tagOf(c.t)}<span class="co-cat">${esc(inf||'品类待确认')}</span>${sBadge(st)}</div>
+      ${pl?`<div class="co-prof">${esc(pl)}</div>`:''}
+      ${(gh||gtel)?`<div class="co-prof gh">${esc(gh)}${gh&&gtel?' · ':''}${gtel}</div>`:''}
+      <div class="co-ang"><b>怎么聊</b>${esc(pr.ang)}</div>
+      ${tip?`<div class="co-tip">${esc(tip)}</div>`:''}
+      ${summary}
+      <div class="co-acts">
+        <button class="pri" data-act="toggleform" data-name="${esc(c.name)}">${r?'改记录':'记一笔'}</button>
+        <a class="lnk" href="${rbUrl}" target="_blank" rel="noreferrer noopener">风鸟查电话</a>
+        <a href="https://www.qcc.com/web/search?key=${q}" target="_blank" rel="noreferrer noopener">企查查</a>
+        <button class="cp" data-name="${esc(c.name)}" onclick="__copyName(this)">复制名称</button>
+      </div>
+      ${recFormHtml(c)}
+    </div>`;
+  }).join('');
+
+  /* 楼层分布条 */
+  const byFloor={};
+  ordered.forEach(o=>{ if(o.f) (byFloor[o.f]=byFloor[o.f]||[]).push(o); });
+  const fks=Object.keys(byFloor).map(Number).sort((a,b)=>b-a);
+  const noFl=ordered.filter(o=>!o.f);
+  let floorBar='';
+  if(fks.length){
+    const rows=fks.map(f=>{
+      const arr=byFloor[f];
+      const dots=arr.map(o=>{
+        const rr=recOf(o.c.name);
+        const cls=rr&&rr.st?rr.st:'';
+        return `<button class="flp ${cls}" title="${esc(o.c.name)} · ${esc(o.c.room||'房号待补')}" onclick="__jumpCo(${o.k})"></button>`;
+      }).join('');
+      return `<div class="flrow"><span class="fln">${f}F</span><span class="flps">${dots}</span>${arr.length>1?`<span class="flm">同层${arr.length}</span>`:''}</div>`;
+    }).join('');
+    const asc=fks.slice().reverse();
+    floorBar=`<div class="flbar">
+      <div class="fltip">电梯到 <b>${fks[0]}F</b> 往下走：${asc.map(f=>f+'F').join(' → ')}</div>
+      ${rows}${noFl.length?`<div class="flrow"><span class="fln">—</span><span class="flps"><span class="flm">${noFl.length} 家房号待补</span></span></div>`:''}
+    </div>`;
+  }
+
+  const dn=s.co.filter(c=>recOf(c.name)&&recOf(c.name).st).length;
+  const pos=g.idx.indexOf(i)+1;
+  sheetPanel.innerHTML = `
+    <div class="sh-head">
+      <button class="sh-x" onclick="closeSheet()">✕</button>
+      <span class="sh-tag" style="background:${g.color}">第${g.gi}趟 · ${esc(g.label)} · 第${pos}/${g.idx.length}站</span>
+      <div class="sh-name">${esc(s.n)}</div>
+      <div class="sh-addr">${esc(s.addr)}</div>
+      ${s.note?`<div class="sh-note">${esc(s.note)}</div>`:''}
+      <div class="sh-btns">
+        <button class="sh-btn" onclick="__navTo(${i})">导航到这栋</button>
+        <button class="sh-btn alt" onclick="__probe(${i})">探同类</button>
+        <button class="sh-btn alt" data-act="closesheet">回到地图</button>
+      </div>
+    </div>
+    <div class="sh-sec">本栋 ${s.co.length} 家 · 已记 ${dn}/${s.co.length}</div>
+    ${floorBar}
+    <div class="sh-body">${cosHtml}</div>`;
+  sheetEl.classList.add('on');
+  sheetPanel.scrollTop=0;
+}
+window.openSheet=openSheet;
+window.__copyName=function(el){
+  const t=el&&el.dataset?el.dataset.name||'':'';
+  if(!t) return;
+  const done=()=>toast('已复制，去风鸟 App 里粘贴搜索');
+  const fb=()=>{
+    const ta=document.createElement('textarea');
+    ta.value=t; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ toast('长按公司名手动复制'); }
+    ta.remove();
+  };
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(t).then(done).catch(fb);
+  } else fb();
+};
+
+sheetPanel.addEventListener('click',e=>{
+  const btn=e.target.closest('[data-act]');
+  if(!btn) return;
+  const act=btn.dataset.act;
+  if(act==='closesheet'){ closeSheet(); return; }
+  if(act==='toggleform'){
+    const card=btn.closest('.co-card');
+    const form=card.querySelector('.rec-form');
+    const on=form.classList.toggle('on');
+    btn.textContent = on ? '收起' : (recOf(form.dataset.name)?'改记录':'记一笔');
+    if(on) form.scrollIntoView({block:'center',behavior:'smooth'});
+    return;
+  }
+  if(act==='save'||act==='savenext'){
+    const form=btn.closest('.rec-form');
+    const name=form.dataset.name;
+    const pill=form.querySelector('.pill.on');
+    const st=pill?pill.dataset.st:'';
+    const who=form.querySelector('.rf-who').value.trim();
+    const tel=form.querySelector('.rf-tel').value.trim();
+    const plats=[...form.querySelectorAll('.pchip.on')].map(b=>b.dataset.p);
+    const cur=form.querySelector('.rf-cur').value.trim();
+    const pay=form.querySelector('.rf-pay').value.trim();
+    const prod=form.querySelector('.rf-prod').value.trim();
+    const note=form.querySelector('.rf-note').value.trim();
+    if(!st && !who && !tel && !note){ delete DB.v[name]; }
+    else { DB.v[name]={st,who,tel,plat:plats.join('+'),cur,pay,prod,note,ts:Date.now()}; }
+    persist(); refreshAll();
+    if(act==='savenext'){
+      const from=curSheet;
+      const g=PLAN[GIDX[from]-1];
+      const pos=g?g.idx.indexOf(from):-1;
+      if(pos>=0 && pos<g.idx.length-1){
+        const ni=g.idx[pos+1];
+        map.setView([SITES[ni].lat,SITES[ni].lng],16,{animate:true});
+        openSheet(ni);
+        toast('已存 · 下一站 '+(pos+2)+'/'+g.idx.length+'：'+SITES[ni].n);
+      }else{
+        closeSheet();
+        toast('保存好了，这趟到头了');
+      }
+      return;
+    }
+    openSheet(curSheet<0?0:curSheet);
+    toast('已保存');
+    return;
+  }
+  if(act==='del'){
+    const form=btn.closest('.rec-form');
+    delete DB.v[form.dataset.name];
+    persist(); refreshAll();
+    openSheet(curSheet<0?0:curSheet);
+    toast('已删除这条记录');
+    return;
+  }
+});
+sheetPanel.addEventListener('click',e=>{
+  const p=e.target.closest('.pill');
+  if(p){ p.parentNode.querySelectorAll('.pill').forEach(x=>x.classList.remove('on')); p.classList.add('on'); return; }
+  const c=e.target.closest('.pchip');
+  if(c) c.classList.toggle('on');
+});
+
+/* ---------- 状态 & 筛选 ---------- */
+const state={group:null, dist:'', tab:'map', bkFilter:'all', bkQ:''};
+const chipsEl=document.getElementById('chips');
+
+function distOf(s){
+  const a=s.addr||'';
+  for(const k of ['龙华','龙岗','南山','宝安','罗湖','光明','坪山','盐田']) if(a.indexOf(k)>=0) return k;
+  return '其他';
+}
+const distBar=document.getElementById('distBar');
+function renderDist(){
+  const set=[]; SITES.forEach(s=>{const d=distOf(s); if(set.indexOf(d)<0) set.push(d);});
+  const order=['龙华','龙岗','南山','宝安','罗湖','光明','坪山','盐田','其他'];
+  set.sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const all=[['','全部',SITES.length]].concat(set.map(d=>[d,d,SITES.filter(s=>distOf(s)===d).length]));
+  distBar.innerHTML=all.map(([k,lab,n])=>`<button class="${state.dist===k?'on':''}" data-d="${k}">${lab}<i>${n}</i></button>`).join('');
+  distBar.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{
+    state.dist=b.dataset.d; state.group=null; renderDist(); renderChips(); applyFilter();
+  }));
+}
+function renderChips(){
+  chipsEl.innerHTML = `<button class="chip${state.group===null?' on':''}" data-k="all">全部<span class="cnt">${SITES.length}栋/${TOTAL_CO}家</span></button>`
+    + PLAN.map(g=>`<button class="chip${state.group===g.gi?' on':''}" data-k="${g.gi}">
+        <i style="background:${g.color}"></i><span>${g.gi}. ${esc(g.label)}</span><span class="cnt">${g.idx.length}</span>
+      </button>`).join('');
+  chipsEl.querySelectorAll('.chip').forEach(c=>{
+    c.addEventListener('click',()=>{
+      chipsEl.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));
+      c.classList.add('on');
+      const k=c.dataset.k;
+      state.group = (k==='all') ? null : +k;
+      applyFilter();
+    });
+  });
+}
+
+function applyFilter(){
+  const gi=state.group, dt=state.dist;
+  const okD=s=>!dt || distOf(s)===dt;
+  const shown = SITES.map((s,i)=>({s,i})).filter(o=>okD(o.s) && (!gi || GIDX[o.i]===gi));
+  SITES.forEach((s,i)=>{ if(okD(s) && (!gi || GIDX[i]===gi)){ markers[i].addTo(map); } else { map.removeLayer(markers[i]); } });
+  if(shown.length){
+    const b=L.latLngBounds(shown.map(o=>[o.s.lat,o.s.lng]).concat([[HOME.lat,HOME.lng]]));
+    map.fitBounds(b,{padding:[40,40], maxZoom:15});
+  }
+  const g = gi ? PLAN[gi-1] : null;
+  document.getElementById('pDot').style.background = g ? g.color : '#0f172a';
+  const dtN = dt ? SITES.filter(s=>distOf(s)===dt).length : SITES.length;
+  const dtC = dt ? SITES.filter(s=>distOf(s)===dt).reduce((a,s)=>a+s.co.length,0) : TOTAL_CO;
+  document.getElementById('pTitle').textContent = g ? `第${g.gi}趟 · ${g.label}` : (dt ? dt+' · 只看这块' : '全部点位');
+  document.getElementById('pMeta').innerHTML = g
+    ? `${g.idx.length}栋/${g.idx.reduce((a,i)=>a+SITES[i].co.length,0)}家 · 闭环 ${g.km.toFixed(1)}km · 约${hhmm(g.mins)}<br><b style="color:${g.km>30?'#b91c1c':'#0f766e'}">${g.km>30?'跨区大，建议地铁跳站':'一辆电动车能串完'}</b>`
+    : `${dtN}栋/${dtC}家${dt?'（已筛区域）':''} · ${PLAN.length}趟 · 每趟按街道自动成团，顺序为最优闭环`;
+  renderList();
+}
+function curIdx(){
+  return state.group ? PLAN[state.group-1].idx : SITES.map((_,i)=>i);
+}
+
+document.getElementById('btnRoute').addEventListener('click',()=>{
+  const arr=curIdx(); if(!arr.length) return;
+  openNav(HOME, SITES[arr[0]], 'bus');
+});
+document.getElementById('btnHome').addEventListener('click',()=>{
+  const arr=curIdx(); if(!arr.length) return;
+  openNav(SITES[arr[arr.length-1]], HOME, 'bus');
+});
+document.getElementById('btnRide').addEventListener('click',()=>{
+  const arr=curIdx(); if(!arr.length) return;
+  if(arr.length===1){ openNav(HOME, SITES[arr[0]], 'ride'); return; }
+  openNav(SITES[arr[0]], SITES[arr[arr.length-1]], 'ride', arr.slice(1,-1).map(i=>SITES[i]));
+});
+document.getElementById('btnFit').addEventListener('click',()=>{
+  map.fitBounds(L.latLngBounds(SITES.map(s=>[s.lat,s.lng])),{padding:[40,40]});
+});
+
+/* ---------- Tab ---------- */
+document.getElementById('tabs').addEventListener('click',e=>{
+  const t=e.target.closest('.tab'); if(!t) return;
+  switchTab(t.dataset.tab);
+});
+function switchTab(k){
+  state.tab=k;
+  document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('on', b.dataset.tab===k));
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on', v.id==='view-'+k));
+  chipsEl.style.display = (k==='map') ? 'flex' : 'none';
+  if(k==='map') setTimeout(()=>map.invalidateSize(),60);
+  if(k==='plan') renderPlan();
+  if(k==='book') renderBook();
+  if(k==='stat') renderStat();
+}
+
+/* ---------- 线路页 ---------- */
+let openGroup = null;
+function groupProg(g){
+  const total = g.idx.reduce((a,i)=>a+SITES[i].co.length,0);
+  let done=0;
+  g.idx.forEach(i=>SITES[i].co.forEach(c=>{ const r=DB.v[c.name]; if(r&&r.st) done++; }));
+  return {total, done};
+}
+function renderPlan(){
+  const pages = PLAN.map(g=>{
+    const p=groupProg(g);
+    const pct = p.total? Math.round(p.done/p.total*100):0;
+    const on = openGroup===g.gi;
+    const first=SITES[g.idx[0]], last=SITES[g.idx[g.idx.length-1]];
+    return `<div class="plan-card${state.group===g.gi?' cur':''}">
+      <div class="pc-head" data-open="${g.gi}">
+        <div class="pc-no" style="background:${g.color}">${g.gi}<em>趟</em></div>
+        <div class="pc-body">
+          <div class="pc-title">${esc(g.label)}</div>
+          <div class="pc-meta">${g.idx.length}栋/${p.total}家 · 已扫 ${p.done} · ${esc(first.n)} → ${esc(last.n)}</div>
+        </div>
+        <div class="pc-right">
+          <div class="pc-km">${g.km.toFixed(1)} km</div>
+          <div class="pc-sub">约${hhmm(g.mins)}</div>
+        </div>
+      </div>
+      <div class="pc-body2${on?' on':''}">
+        <div class="pbar" style="margin-top:0"><i style="width:${pct}%;background:${g.color}"></i></div>
+        <div class="mini" style="margin-top:9px">
+          <button class="pri" data-nav="${g.gi}">导航首站</button>
+          <button data-home="${g.gi}">末站回家</button>
+          <button data-focus="${g.gi}">只看这趟</button>
+        </div>
+        ${g.idx.map((i,k)=>{
+          const s=SITES[i];
+          const dn=s.co.filter(c=>{const r=DB.v[c.name];return r&&r.st;}).length;
+          return `<div class="stepline" data-site="${i}">
+            <span class="n">${k+1}</span>
+            <span class="t">${esc(s.n)}<span>${esc(s.addr)} · ${dn}/${s.co.length}家</span></span>
+            ${sBadge(siteState(i))}
+          </div>`;
+        }).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  const cfgBtns = [6,8,10].map(n=>`<button class="fbtn${CFG.maxPer===n?' on':''}" data-per="${n}">每天 ${n} 家</button>`).join('');
+
+  document.getElementById('planPage').innerHTML = `
+    <div class="hero">
+      <div class="k">自动编排结果</div>
+      <div class="v">${PLAN.length} 趟 · 每趟 ${CFG.maxPer} 家以内</div>
+      <div class="s">同一街道的点自动成团，每趟从家出发、回家结束，按最短闭环排序。加新点位后重排就是最优解。</div>
+      <div class="btns"><button class="main" data-regen="1">重新编排</button><button data-map="1">看全图</button></div>
+    </div>
+    <div class="bar" style="margin-top:12px">${cfgBtns}</div>
+    ${pages}
+    <div style="font-size:10.5px;color:#94a3b8;line-height:1.7;margin-top:6px">
+      趟次顺序＝从离家最近的一片开始，一圈推到最远，不用来回折返。改动「每天几家」后会立刻重排。
+    </div>
+    <div style="height:16px"></div>`;
+
+  const page=document.getElementById('planPage');
+  page.querySelectorAll('[data-open]').forEach(el=>{
+    el.addEventListener('click',()=>{
+      const gi=+el.dataset.open;
+      openGroup = (openGroup===gi)? null : gi;
+      renderPlan();
+    });
+  });
+  page.querySelectorAll('[data-nav]').forEach(b=>{
+    b.addEventListener('click',ev=>{ ev.stopPropagation();
+      const g=PLAN[+b.dataset.nav-1]; openNav(HOME, SITES[g.idx[0]], 'bus'); });
+  });
+  page.querySelectorAll('[data-home]').forEach(b=>{
+    b.addEventListener('click',ev=>{ ev.stopPropagation();
+      const g=PLAN[+b.dataset.home-1]; openNav(SITES[g.idx[g.idx.length-1]], HOME, 'bus'); });
+  });
+  page.querySelectorAll('[data-focus]').forEach(b=>{
+    b.addEventListener('click',ev=>{ ev.stopPropagation();
+      state.group=+b.dataset.focus;
+      chipsEl.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on', x.dataset.k===String(state.group)));
+      switchTab('map'); applyFilter(); });
+  });
+  page.querySelectorAll('[data-site]').forEach(el=>{
+    el.addEventListener('click',()=>openSheet(+el.dataset.site));
+  });
+  page.querySelectorAll('[data-per]').forEach(b=>{
+    b.addEventListener('click',()=>{ CFG.maxPer=+b.dataset.per; recompute(); renderPlan(); toast('已按每天 '+CFG.maxPer+' 家重排'); });
+  });
+  page.querySelectorAll('[data-regen]').forEach(b=>{
+    b.addEventListener('click',()=>{ recompute(); renderPlan(); toast('已重新编排'); });
+  });
+  page.querySelectorAll('[data-map]').forEach(b=>{
+    b.addEventListener('click',()=>switchTab('map'));
+  });
+}
+function recompute(){
+  computePlan();
+  if(state.group && !PLAN[state.group-1]) state.group=null;
+  refreshAll();
+}
+
+/* ---------- 台账 ---------- */
+function renderBook(){
+  const fEl=document.getElementById('bkFilters');
+  fEl.innerHTML=STFILTER.map(([k,l])=>{
+    const n = k==='all' ? TOTAL_CO
+      : k==='todo' ? ALLCO.filter(o=>{const r=DB.v[o.name];return !r||!r.st;}).length
+      : ALLCO.filter(o=>{const r=DB.v[o.name];return r&&r.st===k;}).length;
+    return `<button class="fbtn${state.bkFilter===k?' on':''}" data-f="${k}">${l} ${n}</button>`;
+  }).join('');
+  fEl.querySelectorAll('.fbtn').forEach(b=>{
+    b.addEventListener('click',()=>{ state.bkFilter=b.dataset.f; renderBook(); });
+  });
+
+  const q=state.bkQ.trim().toLowerCase();
+  const rows=ALLCO.filter(o=>{
+    const r=DB.v[o.name];
+    if(state.bkFilter==='todo' && r && r.st) return false;
+    if(['b','q','w','n','p'].includes(state.bkFilter) && !(r&&r.st===state.bkFilter)) return false;
+    if(!q) return true;
+    const hay=[o.name,SITES[o.si].n,o.room,r?r.who:'',r?r.tel:'',r?r.note:'',r?r.cur:'',r?r.prod:''].join(' ').toLowerCase();
+    return hay.includes(q);
+  });
+  const groups={};
+  rows.forEach(o=>{ const g=GIDX[o.si]; (groups[g]=groups[g]||[]).push(o); });
+
+  const html = PLAN.filter(g=>groups[g.gi]).map(g=>{
+    return `<div class="grp"><i style="background:${g.color}"></i>第${g.gi}趟 · ${esc(g.label)}<span class="n">${groups[g.gi].length}家</span></div>`
+      + groups[g.gi].sort((a,b)=>NO[a.si]-NO[b.si]).map(o=>{
+        const r=DB.v[o.name];
+        const st=r&&r.st?r.st:'';
+        const sub=[esc(SITES[o.si].n)+' · '+esc(o.room)];
+        if(r&&r.who) sub.push('<b>'+esc(r.who)+'</b>');
+        if(r&&r.tel) sub.push('<span class="bk-tel">☎ '+esc(r.tel)+'</span>');
+        if(r&&r.plat) sub.push(esc(r.plat));
+        if(r&&r.prod) sub.push(esc(r.prod));
+        return `<div class="bk-row" data-si="${o.si}">
+          <span class="bk-dot" style="background:${STC[st].c}"></span>
+          <div class="bk-body">
+            <div class="bk-name">${NO[o.si]}. ${esc(o.name)}</div>
+            <div class="bk-sub">${sub.join(' · ')}</div>
+          </div>
+          <div class="bk-right">${sBadge(st)}</div>
+        </div>`;
+      }).join('');
+  }).join('');
+
+  document.getElementById('bkList').innerHTML = html || `<div class="empty">这个筛选下没有公司<br>换个条件或清空搜索</div>`;
+  document.getElementById('bkList').querySelectorAll('.bk-row').forEach(el=>{
+    el.addEventListener('click',()=>openSheet(+el.dataset.si));
+  });
+}
+document.getElementById('bkSearch').addEventListener('input',e=>{ state.bkQ=e.target.value; renderBook(); });
+
+document.getElementById('bkExport').addEventListener('click',()=>{
+  const head=["公司名","楼宇","房号","趟次","线路","类型","状态","对接人","电话","平台","主营产品","现有物流","账期","备注","更新时间"];
+  const lines=[head.join(',')];
+  ALLCO.forEach(o=>{
+    const r=DB.v[o.name]||{};
+    const st=r.st?ST[r.st]:'未拜访';
+    const g=PLAN[GIDX[o.si]-1];
+    const row=[o.name,SITES[o.si].n,o.room,'第'+g.gi+'趟',g.label,
+      o.t==='p'?'同行':o.t==='u'?'待判断':'直客',st,
+      r.who||'',r.tel||'',r.plat||'',r.prod||'',r.cur||'',r.pay||'',(r.note||'').replace(/[\r\n]+/g,' '),
+      r.ts?new Date(r.ts).toLocaleString('zh-CN'):''];
+    lines.push(row.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(','));
+  });
+  const csv='\uFEFF'+lines.join('\r\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='扫楼台账_'+new Date().toISOString().slice(0,10)+'.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1200);
+  toast('已导出 CSV');
+});
+
+document.getElementById('bkBackup').addEventListener('click',()=>{
+  const pack={v:1,at:Date.now(),db:DB,x:XDATA,amap:(function(){try{return localStorage.getItem(AKEY)||''}catch(e){return ''}})()};
+  const blob=new Blob([JSON.stringify(pack)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='扫楼备份_'+new Date().toISOString().slice(0,10)+'.json';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1200);
+  toast('备份已下载，换网址/换手机导入这个文件');
+});
+document.getElementById('bkRestore').addEventListener('click',()=>document.getElementById('bkFile').click());
+document.getElementById('bkFile').addEventListener('change',e=>{
+  const f=e.target.files&&e.target.files[0]; if(!f) return;
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const p=JSON.parse(rd.result);
+      if(p&&p.db&&p.db.v){ DB=p.db; persist(); }
+      if(p&&p.x){ XDATA=p.x; saveX(); }
+      if(p&&typeof p.amap==='string'&&p.amap){ try{localStorage.setItem(AKEY,p.amap)}catch(e){} }
+      toast('已恢复，重新加载中'); setTimeout(()=>location.reload(),800);
+    }catch(err){ toast('不是备份文件'); }
+  };
+  rd.readAsText(f); e.target.value='';
+});
+
+/* ---------- 进度 ---------- */
+function renderStat(){
+  const c=counts();
+  const pct=Math.round(c.done/c.total*100);
+  const rows=PLAN.map(g=>{
+    const p=groupProg(g);
+    const pp=p.total?Math.round(p.done/p.total*100):0;
+    return `<div style="margin-bottom:11px">
+      <div style="display:flex;align-items:center;gap:7px;font-size:12px;font-weight:700">
+        <i style="width:7px;height:7px;border-radius:2px;background:${g.color};display:inline-block"></i>
+        <span style="flex:1">第${g.gi}趟 · ${esc(g.label)}</span>
+        <span style="color:${p.done>=p.total?'#0f766e':'#94a3b8'};font-variant-numeric:tabular-nums">${p.done}/${p.total}</span>
+      </div>
+      <div class="pbar"><i style="width:${pp}%;background:${g.color}"></i></div>
+    </div>`;
+  }).join('');
+
+  const revs=Object.keys(DB.v).map(name=>({name,r:DB.v[name]})).filter(o=>o.r.ts)
+    .sort((a,b)=>b.r.ts-a.r.ts).slice(0,12);
+  const revHtml = revs.length ? revs.map(o=>{
+    const d=new Date(o.r.ts);
+    return `<div class="rev"><span class="t">${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}</span>
+      <b>${esc(o.name)}</b> · ${ST[o.r.st]||'—'}${o.r.who?' · '+esc(o.r.who):''}
+      ${o.r.note?`<div style="color:#64748b;margin-top:3px">${esc(o.r.note)}</div>`:''}</div>`;
+  }).join('') : `<div class="empty">还没有记录<br>去地图点楼、点「记一笔」就行</div>`;
+
+  document.getElementById('statPage').innerHTML = `
+    <div class="kcard" style="border:0;background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff;text-align:left;padding:16px;margin-bottom:12px">
+      <div style="font-size:11px;color:#94a3b8;letter-spacing:.6px">总进度</div>
+      <div style="font-size:26px;font-weight:800;margin-top:4px">${c.done} / ${c.total} 家 · ${pct}%</div>
+      <div class="pbar" style="background:rgba(255,255,255,.16)"><i style="width:${pct}%"></i></div>
+    </div>
+    <div class="cards">
+      <div class="kcard"><div class="n">${c.total-c.done}</div><div class="l">还没扫</div></div>
+      <div class="kcard q"><div class="n">${c.intent}</div><div class="l">有意向</div></div>
+      <div class="kcard w"><div class="n">${c.deal}</div><div class="l">已成交</div></div>
+      <div class="kcard n"><div class="n">${c.peer}</div><div class="l">同行</div></div>
+    </div>
+    <div class="grp">每趟进度<i></i><span class="n">${PLAN.length}趟</span></div>
+    ${rows}
+    <div class="grp" style="margin-top:18px">最近记录<i></i></div>
+    ${revHtml}
+    <div class="grp" style="margin-top:18px">数据<i></i></div>
+    <div class="bar">
+      <button class="fbtn dark" id="stExport">导出全部台账</button>
+      <button class="fbtn" id="stReset">清空所有记录</button>
+    </div>
+    <div style="font-size:10.5px;color:#94a3b8;line-height:1.7;margin-top:6px">
+      记录存在这台设备的浏览器里，换设备/清缓存会丢。要长期留档，隔几天导出一次 CSV。
+    </div>
+    <div style="height:20px"></div>`;
+  document.getElementById('stExport').addEventListener('click',()=>document.getElementById('bkExport').click());
+  document.getElementById('stReset').addEventListener('click',()=>{
+    if(!confirm('清空全部拜访记录？此操作不可恢复。')) return;
+    DB={v:{}}; persist(); refreshAll(); toast('已清空');
+  });
+}
+
+/* ---------- 全量刷新 ---------- */
+function renderHeader(){
+  const c=counts();
+  document.getElementById('sDone').textContent=c.done;
+  document.getElementById('sIntent').textContent=c.intent;
+  document.getElementById('sDeal').textContent=c.deal;
+}
+function refreshAll(){
+  renderHeader();
+  refreshMarkers();
+  renderChips();
+  renderDist();
+  applyFilter();
+  if(state.tab==='plan') renderPlan();
+  if(state.tab==='book') renderBook();
+  if(state.tab==='stat') renderStat();
+}
+
+/* ============================ 加点位 ============================ */
+const addM=document.getElementById('addM'), addCard=document.getElementById('addCard');
+let DRAFT=null;
+function blankDraft(){ return {mode:'ex',si:-1,q:'',name:'',room:'',t:'k',sn:'',sa:'',lat:'',lng:'',kwq:'',res:null,busy:false,showKey:false}; }
+function openAdd(keep){ if(!keep||!DRAFT) DRAFT=blankDraft(); renderAdd(); addM.classList.add('on'); }
+function closeAdd(){ addM.classList.remove('on'); }
+window.closeAdd=closeAdd;
+
+/* WGS84 → GCJ-02（OSM 结果转高德坐标） */
+const XPI=3.14159265358979324, XA=6378245.0, XEE=0.00669342162296594323;
+function _tLat(x,y){let r=-100+2*x+3*y+0.2*y*y+0.1*x*y+0.2*Math.sqrt(Math.abs(x));
+  r+=(20*Math.sin(6*x*XPI)+20*Math.sin(2*x*XPI))*2/3;r+=(20*Math.sin(y*XPI)+40*Math.sin(y/3*XPI))*2/3;
+  r+=(160*Math.sin(y/12*XPI)+320*Math.sin(y*XPI/30))*2/3;return r;}
+function _tLng(x,y){let r=300+x+2*y+0.1*x*x+0.1*x*y+0.1*Math.sqrt(Math.abs(x));
+  r+=(20*Math.sin(6*x*XPI)+20*Math.sin(2*x*XPI))*2/3;r+=(20*Math.sin(x*XPI)+40*Math.sin(x/3*XPI))*2/3;
+  r+=(150*Math.sin(x/12*XPI)+300*Math.sin(x/30*XPI))*2/3;return r;}
+function wgs2gcj(lng,lat){
+  if(!(lng>73.66&&lng<135.05&&lat>3.86&&lat<53.55)) return [lng,lat];
+  let dLat=_tLat(lng-105,lat-35), dLng=_tLng(lng-105,lat-35);
+  const rl=lat/180*XPI; let m=Math.sin(rl); m=1-XEE*m*m; const sm=Math.sqrt(m);
+  dLat=(dLat*180)/((XA*(1-XEE))/(m*sm)*XPI);
+  dLng=(dLng*180)/(XA/sm*Math.cos(rl)*XPI);
+  return [lng+dLng, lat+dLat];
+}
+/* JSONP：绕开跨域限制，高德 restapi 支持 callback */
+function jsonp(url){
+  return new Promise((res,rej)=>{
+    const cb='_jcb'+Math.random().toString(36).slice(2);
+    const s=document.createElement('script');
+    let done=false;
+    const fin=f=>{ if(done) return; done=true; try{ delete window[cb]; }catch(e){} if(s.parentNode) s.parentNode.removeChild(s); f(); };
+    window[cb]=d=>fin(()=>res(d));
+    s.onerror=()=>fin(()=>rej(new Error('jsonp')));
+    s.src=url+(url.indexOf('?')>=0?'&':'?')+'callback='+cb;
+    (document.head||document.body).appendChild(s);
+    setTimeout(()=>fin(()=>rej(new Error('timeout'))),9000);
+  });
+}
+async function searchPlace(kw){
+  let key=getKey();
+  if(key){
+    const u=`https://restapi.amap.com/v3/place/text?key=${key}&keywords=${encodeURIComponent(kw)}&city=${encodeURIComponent('深圳')}&citylimit=false&offset=10&page=1&extensions=base`;
+    let r=null;
+    try{ r=await jsonp(u); }
+    catch(e){ try{ r=await (await fetch(u)).json(); }catch(e2){ r=null; } }
+    if(r&&r.status==='1'&&r.pois&&r.pois.length){
+      return r.pois.filter(p=>p.location).map(p=>{
+        const a=p.location.split(',').map(Number);
+        return {n:p.name, addr:(p.cityname||'')+(p.adname||'')+(p.address||''), lng:a[0], lat:a[1]};
+      });
+    }
+    if(r&&r.status==='0'&&r.info) toast('高德 key 无效：'+r.info);
+  }
+  const u2=`https://nominatim.openstreetmap.org/search?format=json&limit=8&countrycodes=cn&viewbox=113.70,22.35,114.45,22.95&q=${encodeURIComponent(kw)}`;
+  const r2=await (await fetch(u2)).json();
+  return (r2||[]).map(p=>{
+    const g=wgs2gcj(parseFloat(p.lon),parseFloat(p.lat));
+    return {n:(p.display_name||'').split(',')[0], addr:p.display_name, lng:g[0], lat:g[1]};
+  });
+}
+function resListHtml(arr){
+  if(!arr) return '';
+  if(!arr.length) return `<div class="am-item" style="cursor:default"><b>没搜到</b><span>换个关键词，或手填坐标 / 点地图</span></div>`;
+  return arr.map((p,k)=>`<div class="am-item" data-pick="${k}"><b>${esc(p.n)}</b><span>${esc(p.addr||'')}</span></div>`).join('');
+}
+function refillRes(){
+  if(DRAFT.mode!=='ex') return;
+  const el=document.getElementById('amRes'); if(!el) return;
+  const q=(DRAFT.q||'').trim();
+  if(!q){ el.innerHTML=''; return; }
+  const hits=SITES.map((s,i)=>({s,i})).filter(o=>o.s.n.includes(q)||(o.s.addr||'').includes(q)).slice(0,16);
+  el.innerHTML = hits.length
+    ? hits.map(o=>`<div class="am-item" data-si="${o.i}"><b>${esc(o.s.n)}</b><span>${esc(o.s.addr||'')} · 本栋 ${o.s.co.length} 家</span></div>`).join('')
+    : `<div class="am-item" style="cursor:default"><b>没搜到</b><span>新楼请切到「新增一栋楼」</span></div>`;
+}
+function renderAdd(){
+  const d=DRAFT;
+  const seg=`<div class="am-seg"><button data-mode="ex" class="${d.mode==='ex'?'on':''}">挂到已有楼</button><button data-mode="new" class="${d.mode==='new'?'on':''}">新增一栋楼</button></div>`;
+  let body='';
+  if(d.mode==='ex'){
+    const q=(d.q||'').trim();
+    const hits = q ? SITES.map((s,i)=>({s,i})).filter(o=>o.s.n.includes(q)||(o.s.addr||'').includes(q)).slice(0,16) : [];
+    const resHtml = q ? (hits.length?hits.map(o=>`<div class="am-item" data-si="${o.i}"><b>${esc(o.s.n)}</b><span>${esc(o.s.addr||'')} · 本栋 ${o.s.co.length} 家</span></div>`).join(''):`<div class="am-item" style="cursor:default"><b>没搜到</b><span>新楼请切到「新增一栋楼」</span></div>`) : '';
+    const okSel = d.si>=0 && d.si<SITES.length;
+    const picked = okSel ? `<div class="am-pick">已选 <b>${esc(SITES[d.si].n)}</b><br>${esc(SITES[d.si].addr||'')}<br>本栋现有 ${SITES[d.si].co.length} 家</div>` : '';
+    body=`<div class="am-l">① 找楼</div>
+      <input class="am-in" id="amQ" placeholder="搜楼名 / 地址，例：天安云谷、展滔" value="${esc(d.q)}">
+      <div class="am-res" id="amRes">${resHtml}</div>
+      ${picked}
+      <div class="am-l">② 公司信息</div>
+      <input class="am-in" id="amName" placeholder="公司全名，例：深圳市XX科技有限公司" value="${esc(d.name)}">
+      <div class="am-row"><input class="am-in" id="amRoom" placeholder="房号，例：1802" value="${esc(d.room)}"></div>
+      <div class="am-t">${[['k','直客'],['u','待判断'],['p','同行']].map(x=>`<button data-t="${x[0]}" class="${d.t===x[0]?'on':''}">${x[1]}</button>`).join('')}</div>
+      <div class="am-btns"><button class="am-btn main" data-act="saveCo">${okSel?'保存到「'+esc(SITES[d.si].n)+'」':'先选一栋楼'}</button></div>`;
+  }else{
+    let key=getKey();
+    body=`<div class="am-l">楼名 *</div>
+      <input class="am-in" id="amSn" placeholder="例：荣超新时代广场A栋" value="${esc(d.sn)}">
+      <div class="am-l">地址（带上"XX区XX街道"，分线才准）</div>
+      <input class="am-in" id="amSa" placeholder="龙华区民治街道XX路XX号" value="${esc(d.sa)}">
+      <div class="am-l">坐标</div>
+      <div class="am-row">
+        <input class="am-in" id="amLat" placeholder="纬度 22.6xxx" value="${esc(d.lat)}">
+        <input class="am-in" id="amLng" placeholder="经度 114.0xxx" value="${esc(d.lng)}">
+      </div>
+      <div class="am-btns"><button class="am-btn gh" data-act="pick">📍 在地图上点一下取坐标</button></div>
+      <div class="am-l">或按地址搜</div>
+      <input class="am-in" id="amKw" placeholder="例：龙华区展滔科技大厦" value="${esc(d.kwq)}">
+      <div class="am-btns"><button class="am-btn gh" data-act="search" ${d.busy?'disabled':''}>${d.busy?'搜索中…':'搜索坐标'}</button></div>
+      <div class="am-res" id="amRes">${resListHtml(d.res)}</div>
+      <div class="am-hint">搜不准就手填，或点地图。${key?'高德 key 已存':'<a href="#" data-act="kbox">填高德 key</a>（免费，准很多）'}</div>
+      <div id="amKeyBox" style="display:${d.showKey?'block':'none'}">
+        <div class="am-row"><input class="am-in" id="amKey" placeholder="高德 Web 服务 key" value="${esc(key)}"></div>
+        <div class="am-btns"><button class="am-btn gh" data-act="saveKey">保存 key</button></div>
+        <div class="am-hint">amap.com → 控制台 → 应用管理 → 新建「Web服务」Key</div>
+      </div>
+      <div class="am-l">顺带加一家公司（可留空）</div>
+      <input class="am-in" id="amName" placeholder="公司全名" value="${esc(d.name)}">
+      <div class="am-row"><input class="am-in" id="amRoom" placeholder="房号" value="${esc(d.room)}"></div>
+      <div class="am-btns"><button class="am-btn main" data-act="saveSite">保存点位</button></div>`;
+  }
+  addCard.innerHTML=`<div class="am-head"><b>＋ 加点位</b><button class="am-close" data-x="1">✕</button></div><div class="am-body">${seg}${body}</div>`;
+}
+addCard.addEventListener('input',e=>{
+  const id=e.target.id, v=e.target.value;
+  if(id==='amQ'){ DRAFT.q=v; refillRes(); }
+  else if(id==='amName') DRAFT.name=v;
+  else if(id==='amRoom') DRAFT.room=v;
+  else if(id==='amSn') DRAFT.sn=v;
+  else if(id==='amSa') DRAFT.sa=v;
+  else if(id==='amLat') DRAFT.lat=v;
+  else if(id==='amLng') DRAFT.lng=v;
+  else if(id==='amKw') DRAFT.kwq=v;
+});
+function doSaveCo(){
+  const d=DRAFT;
+  if(d.si<0||d.si>=SITES.length){ toast('先选一栋楼'); return; }
+  const name=(d.name||'').trim(), room=(d.room||'').trim(), t=d.t||'k';
+  if(name.length<4){ toast('公司名写全一点'); return; }
+  const s=SITES[d.si];
+  if(s.co.some(c=>c.name===name)){ toast('这家已经在这栋里了'); return; }
+  s.co.push({name,room,t});
+  XDATA.cos.push({site:s.n,name,room,t});
+  saveX(); buildAllco(); computePlan(); buildMarkers(); refreshAll();
+  const nm=s.n; closeAdd(); DRAFT=null; toast('已加到「'+nm+'」，路线已重排');
+}
+function doSaveSite(){
+  const d=DRAFT;
+  const n=(d.sn||'').trim();
+  if(n.length<2){ toast('楼名必填'); return; }
+  if(SITES.some(s=>s.n===n)){ toast('同名楼已存在，请用「挂到已有楼」'); return; }
+  const lat=parseFloat(d.lat), lng=parseFloat(d.lng);
+  if(!(lat>21.8&&lat<23.2&&lng>113.2&&lng<115.0)){ toast('坐标不在深圳范围，检查一下'); return; }
+  const addr=(d.sa||'').trim();
+  const site={cid:'c'+Date.now(), n, addr, lat, lng, co:[], note:'', _new:true};
+  SITES.push(site);
+  XDATA.sites.push({cid:site.cid, n, addr, lat, lng, co:[]});
+  const name=(d.name||'').trim();
+  if(name.length>=4){ XDATA.cos.push({site:n, name, room:(d.room||'').trim(), t:'k'}); site.co.push({name, room:(d.room||'').trim(), t:'k'}); }
+  saveX(); buildAllco(); computePlan(); buildMarkers(); refreshAll();
+  closeAdd(); DRAFT=null;
+  const ni=SITES.length-1;
+  map.setView([site.lat,site.lng],15);
+  if(markers[ni]) markers[ni].openPopup();
+  toast('点位已加，路线已重排');
+}
+function delSite(si){
+  const s=SITES[si];
+  if(!s||!s._new) return;
+  if(!confirm('删掉「'+s.n+'」？本机记录的公司拜访数据不受影响。')) return;
+  closeSheet();
+  XDATA.sites=XDATA.sites.filter(x=>x.cid!==s.cid);
+  XDATA.cos=XDATA.cos.filter(c=>c.site!==s.n);
+  saveX();
+  SITES.splice(si,1);
+  buildAllco(); computePlan(); buildMarkers(); refreshAll();
+  toast('已删除，路线已重排');
+}
+window.delSite=delSite;
+addCard.addEventListener('click', async e=>{
+  const t=e.target.closest('[data-x],[data-mode],[data-si],[data-t],[data-pick],[data-act]');
+  if(!t) return;
+  if(t.tagName==='A') e.preventDefault();
+  const D=t.dataset;
+  if(D.x!==undefined){ closeAdd(); return; }
+  if(D.mode!==undefined){ DRAFT.mode=D.mode; DRAFT.res=null; renderAdd(); return; }
+  if(D.si!==undefined){ DRAFT.si=+D.si; renderAdd(); return; }
+  if(D.t!==undefined){ DRAFT.t=D.t; renderAdd(); return; }
+  if(D.pick!==undefined){
+    const p=(DRAFT.res||[])[+D.pick];
+    if(p){ DRAFT.lat=String(p.lat.toFixed(6)); DRAFT.lng=String(p.lng.toFixed(6));
+      if(!DRAFT.sa&&p.addr) DRAFT.sa=p.addr; if(!DRAFT.sn) DRAFT.sn=p.n;
+      renderAdd(); toast('坐标已填'); }
+    return;
+  }
+  const act=D.act;
+  if(act==='saveCo'){ doSaveCo(); return; }
+  if(act==='saveSite'){ doSaveSite(); return; }
+  if(act==='kbox'){ DRAFT.showKey=true; renderAdd(); return; }
+  if(act==='saveKey'){
+    const v=((document.getElementById('amKey')||{}).value||'').trim();
+    try{ localStorage.setItem(AKEY,v); }catch(e){}
+    DRAFT.showKey=false; renderAdd(); toast(v?'key 已存，再搜一次':'已清空');
+    return;
+  }
+  if(act==='pick'){
+    closeAdd(); toast('在地图上点一下目标位置');
+    map.once('click', ev=>{
+      DRAFT.lat=ev.latlng.lat.toFixed(6);
+      DRAFT.lng=ev.latlng.lng.toFixed(6);
+      openAdd(true);
+    });
+    return;
+  }
+  if(act==='search'){
+    const kw=(DRAFT.kwq||'').trim()||(DRAFT.sa||'').trim()||(DRAFT.sn||'').trim();
+    if(!kw){ toast('先填地址或楼名'); return; }
+    DRAFT.busy=true; renderAdd();
+    try{ DRAFT.res=await searchPlace(kw); }
+    catch(err){ DRAFT.res=[]; toast('搜索失败，手填坐标或点地图'); }
+    DRAFT.busy=false; renderAdd();
+    return;
+  }
+});
+addM.addEventListener('click',e=>{ if(e.target===addM) closeAdd(); });
+document.getElementById('btnAdd').addEventListener('click',()=>openAdd());
+document.getElementById('bkAdd').addEventListener('click',()=>openAdd());
+
+/* ============================ 实时定位 · 随我走 ============================ */
+let myPos=null, myDot=null, myAcc=null, watchId=null, GCJ_ON=true, LOC_ON=false, lastUpd=0;
+const locBar=document.getElementById('locBar'), btnLoc=document.getElementById('btnLoc');
+const legendEl=document.querySelector('.legend');
+
+function fmtDist(d){ return d<1 ? Math.round(d*1000)+'m' : d.toFixed(1)+'km'; }
+function fmtWalk(d){
+  if(d<1.0) return '步行 '+Math.max(1,Math.round(d*1000/72))+' 分';
+  return '骑行 '+Math.max(1,Math.round(d/15*60))+' 分';
+}
+function drawMe(){
+  if(!myPos) return;
+  if(!myDot){
+    myAcc=L.circle([myPos.lat,myPos.lng],{radius:myPos.acc||45,color:'#2563eb',weight:1,
+      fillColor:'#2563eb',fillOpacity:.12,interactive:false}).addTo(map);
+    myDot=L.circleMarker([myPos.lat,myPos.lng],{radius:7,color:'#fff',weight:3,
+      fillColor:'#2563eb',fillOpacity:1,zIndexOffset:1200}).addTo(map);
+  }else{
+    myDot.setLatLng([myPos.lat,myPos.lng]);
+    myAcc.setLatLng([myPos.lat,myPos.lng]).setRadius(myPos.acc||45);
+  }
+}
+function nearList(n){
+  if(!myPos) return [];
+  const cand=SITES.map((s,i)=>({s,i,d:distKm(myPos,s),st:siteState(i)}));
+  const isTodo=o=>o.st===''||o.st==='m';
+  const a=cand.filter(isTodo).sort((x,y)=>x.d-y.d);
+  const b=cand.filter(o=>!isTodo(o)).sort((x,y)=>x.d-y.d);
+  return a.concat(b).slice(0,n||8);
+}
+function updateNear(){
+  if(!myPos){ locBar.classList.remove('on'); if(legendEl) legendEl.style.display=''; return; }
+  const near=nearList(9), t=near[0];
+  if(!t){ locBar.classList.remove('on'); return; }
+  locBar.classList.add('on');
+  if(legendEl) legendEl.style.display='none';
+  locBar.innerHTML=`<div style="display:flex;align-items:center;gap:8px">
+    <div style="flex:1;min-width:0">
+      <div style="font-size:10px;color:#64748b;font-weight:700;letter-spacing:.2px">📍 离你最近 · 第${GIDX[t.i]}趟</div>
+      <div style="font-size:13px;font-weight:800;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(t.s.n)}</div>
+      <div style="font-size:11px;color:#2563eb;margin-top:1px;font-weight:700">${fmtDist(t.d)} · ${fmtWalk(t.d)}</div>
+    </div>
+    <button class="lb-btn p" data-loc="nav">导航</button>
+    <button class="lb-btn g" data-loc="list">附近 9</button>
+  </div>`;
+}
+function pathLen(start, idx){
+  if(!idx.length) return 0;
+  let s=distKm(start, SITES[idx[0]]);
+  for(let i=1;i<idx.length;i++) s+=distKm(SITES[idx[i-1]], SITES[idx[i]]);
+  return s + distKm(SITES[idx[idx.length-1]], HOME);   // 末站还得回家，按闭环算
+}
+function nearestFrom(start, idx){
+  const rest=idx.slice(), out=[]; let cur=start;
+  while(rest.length){
+    let bi=0, bd=1e9;
+    rest.forEach((i,k)=>{ const d=distKm(cur, SITES[i]); if(d<bd){ bd=d; bi=k; } });
+    const pick=rest.splice(bi,1)[0]; out.push(pick); cur=SITES[pick];
+  }
+  let best=out.slice(), bl=pathLen(start,best), imp=true, guard=0;
+  while(imp && guard++<200){
+    imp=false;
+    for(let i=0;i<best.length-1;i++) for(let j=i+1;j<best.length;j++){
+      const c=best.slice(0,i).concat(best.slice(i,j+1).reverse(), best.slice(j+1));
+      const l=pathLen(start,c);
+      if(l<bl-1e-9){ best=c; bl=l; imp=true; }
+    }
+  }
+  return {order:best, km:bl};
+}
+function renumber(){
+  GIDX={}; NO={}; let n=1;
+  PLAN.forEach(g=>g.idx.forEach(i=>{ GIDX[i]=g.gi; NO[i]=n++; }));
+}
+function liveReorder(){
+  if(!myPos){ toast('先点右下角定位'); return; }
+  const t=nearList(1)[0]; if(!t){ toast('附近没有点位'); return; }
+  const gi=GIDX[t.i], g=PLAN[gi-1];
+  if(!g){ toast('这一步没找到趟次'); return; }
+  const r=nearestFrom(myPos, g.idx);
+  g.idx=r.order; g.km=r.km; g.live=true;
+  renumber();
+  refreshMarkers();
+  renderChips(); applyFilter();
+  if(state.tab==='plan') renderPlan();
+  toast('第'+gi+'趟已按你现在的位置重排，末站也变了');
+}
+function openNearSheet(){
+  if(!myPos){ toast('先点右下角定位'); return; }
+  const arr=nearList(12);
+  const rows=arr.map(o=>{
+    const st=o.st;
+    const bd = st? `<span style="color:#64748b">· ${st==='m'?'部分已扫':ST[st]}</span>` : `<span style="color:#b45309">· 未扫</span>`;
+    return `<div class="nr" onclick="openSheet(${o.i})">
+      <div class="nr-l"><b>${esc(o.s.n)}</b><span>${fmtDist(o.d)} · ${fmtWalk(o.d)} · 第${GIDX[o.i]}趟 ${bd}</span></div>
+      <button class="nr-go" onclick="event.stopPropagation();__navTo(${o.i})">导航</button>
+    </div>`;
+  }).join('');
+  curSheet=-2;
+  sheetPanel.innerHTML=`<div class="sh-head"><button class="sh-x" onclick="closeSheet()">✕</button>
+      <div style="font-size:11px;color:#64748b;font-weight:700">📍 我附近 · 按距离</div>
+      <div class="sh-name" style="font-size:16px">最近的 ${arr.length} 个点位</div>
+      <div class="sh-btns"><button class="sh-btn" onclick="liveReorder()">按我现在的位置重排本趟</button></div>
+    </div>
+    <div style="padding:10px 16px 16px">${rows||'<div style="color:#94a3b8;font-size:12px">附近没有点位</div>'}
+      <div style="display:flex;gap:8px;margin-top:16px">
+        <button class="lb-btn g" style="flex:1;padding:11px" onclick="__toggleGCJ()">坐标纠偏：${GCJ_ON?'开':'关'}</button>
+        <button class="lb-btn g" style="flex:1;padding:11px" onclick="__stopLoc()">停止定位</button>
+      </div>
+      <div style="font-size:10.5px;color:#94a3b8;line-height:1.6;margin-top:8px">
+        定位点如果整体偏了一条街，点上面的「坐标纠偏」切一次试试。</div>
+    </div>`;
+  sheetEl.classList.add('on');
+}
+window.openNearSheet=openNearSheet;
+window.liveReorder=liveReorder;
+window.__navTo=i=>{ if(myPos) openNav(myPos, SITES[i], 'walk'); else openNav(HOME, SITES[i], 'walk'); };
+window.__navHome=()=>{
+  if(myPos){ openNav(myPos, HOME, 'bus'); return; }
+  toast('先点右下角定位，才知道从哪儿回家');
+};
+window.__stopLoc=()=>stopLoc();
+window.__toggleGCJ=()=>{ GCJ_ON=!GCJ_ON; toast(GCJ_ON?'已开坐标纠偏':'已关坐标纠偏'); restartLoc(); };
+
+function onPos(p){
+  const raw={lng:p.coords.longitude, lat:p.coords.latitude};
+  const g = GCJ_ON ? wgs2gcj(raw.lng, raw.lat) : [raw.lng, raw.lat];
+  myPos={ lat:g[1], lng:g[0], acc:p.coords.accuracy||45, n:'我的位置' };
+  drawMe();
+  const now=Date.now();
+  if(now-lastUpd>2500){ lastUpd=now; updateNear(); }
+}
+function onPosErr(e){
+  const m={1:'没给位置权限，去浏览器设置里开',2:'信号弱，走到窗边再试',3:'定位超时，再点一次'}[e.code]||'定位失败';
+  toast(m);
+}
+function startLoc(){
+  if(!navigator.geolocation){ toast('这个浏览器不支持定位'); return; }
+  if(watchId!==null) return;
+  LOC_ON=true; btnLoc.classList.add('on');
+  toast('正在定位，请允许位置权限');
+  watchId=navigator.geolocation.watchPosition(onPos, onPosErr,
+    {enableHighAccuracy:true, maximumAge:4000, timeout:20000});
+  setTimeout(()=>{ if(myPos) map.setView([myPos.lat,myPos.lng],16); }, 2600);
+}
+function stopLoc(){
+  if(watchId!==null && navigator.geolocation) navigator.geolocation.clearWatch(watchId);
+  watchId=null; LOC_ON=false; btnLoc.classList.remove('on');
+  locBar.classList.remove('on');
+  if(legendEl) legendEl.style.display='';
+  toast('已停止定位');
+}
+function restartLoc(){ stopLoc(); setTimeout(startLoc,300); }
+btnLoc.addEventListener('click',()=>{
+  if(!LOC_ON){ startLoc(); return; }
+  if(myPos){ map.setView([myPos.lat,myPos.lng],16); toast('已回到你的位置'); }
+  else toast('还在定位，稍等');
+});
+locBar.addEventListener('click',e=>{
+  const b=e.target.closest('[data-loc]'); if(!b) return;
+  const arr=nearList(9);
+  if(b.dataset.loc==='nav' && arr[0]) window.__navTo(arr[0].i);
+  if(b.dataset.loc==='list') openNearSheet();
+});
+
+/* ============================ 探同类公司（高德周边公司企业 POI） ============================ */
+const PROBE_S=/跨境|东南亚|越南|马来|泰国|菲律宾|印尼|新加坡|国际物流|国际货运|双清|海外仓|ship|shopee|lazada|tiktok/i;
+const PROBE_W=/电子商务|电商|供应链|国际贸易|进出口|外贸|贸易|物流|货运|货代/;
+/* 东南亚命中词：地名 + 平台 + 出海特征 */
+const SEA=/东南亚|东盟|越南|马来|新加坡|泰国|菲律宾|印尼|印度尼西亚|柬埔寨|老挝|缅甸|文莱|新马泰|马尼拉|雅加达|吉隆坡|曼谷|胡志明|河内|槟城|宿务|泗水|shopee|lazada|tiktok|tiktokshop|跨境|出海|双清|海外仓|国际物流|国际货运|国际快递|国际货代|国际供应链|进出口|外贸/i;
+/* 全楼模式要滤掉的噪音：楼宇名/配套商户 */
+const PROBE_X=/大厦$|公寓$|广场$|花园$|工业园$|产业园$|科技园$|停车场|物业|超市|餐厅|便利|银行|酒店|宿舍|食堂|门诊|药房|诊所|健身|咖啡|茶餐厅|快递|洗衣|美发|美容|图文|打印|会计|律师|税务|中介|地产|装饰|教育|培训|幼儿园|学校/;
+let PROBE={si:-1,r:150,list:[],busy:false,scope:'biz'};
+function probeKey(){ return getKey(); }
+function dKm(lat1,lng1,lat2,lng2){
+  const R=6371, r=Math.PI/180;
+  const dLat=(lat2-lat1)*r, dLng=(lng2-lng1)*r;
+  const a=Math.sin(dLat/2)*Math.sin(dLat/2)+Math.cos(lat1*r)*Math.cos(lat2*r)*Math.sin(dLng/2)*Math.sin(dLng/2);
+  return 2*R*Math.asin(Math.sqrt(a));
+}
+async function probeAround(lng,lat,r,page){
+  const key=probeKey(); if(!key) return null;
+  const u=`https://restapi.amap.com/v3/place/around?key=${key}&location=${lng},${lat}&radius=${r}&types=170000&offset=25&page=${page}&extensions=all`;
+  let d=null;
+  try{ d=await jsonp(u); }catch(e){ try{ d=await (await fetch(u)).json(); }catch(e2){ d=null; } }
+  if(d&&String(d.status)==='1') return d.pois||[];
+  return null;
+}
+async function runProbe(si,r,scope){
+  if(PROBE.busy) return;
+  const s=SITES[si]; if(!s) return;
+  scope=scope||'biz';
+  if(!probeKey()){ toast('先填高德 key 才能按楼探公司'); openAdd(); return; }
+  PROBE={si,r,scope,list:[],busy:true,showAll:false};
+  drawProbe(true);
+  let all=[];
+  const pages = scope==='all' ? 3 : 2;
+  for(let pg=1;pg<=pages;pg++){
+    const arr=await probeAround(s.lng,s.lat,r,pg);
+    if(arr===null){ PROBE.busy=false; PROBE.list=[]; drawProbe(); toast('高德没响应，检查 key 或网络'); return; }
+    all=all.concat(arr);
+    if(arr.length<25) break;
+  }
+  const seen={};
+  PROBE.list=all.filter(p=>p&&p.name&&p.location).map(p=>{
+    const a=p.location.split(',').map(Number);
+    return {name:p.name, addr:((p.cityname||'')+(p.adname||'')+(p.address||'')), lat:a[1], lng:a[0],
+      km:dKm(s.lat,s.lng,a[1],a[0]), strong:PROBE_S.test(p.name), weak:PROBE_W.test(p.name),
+      sea:SEA.test(p.name), exists:ALLCO.some(c=>c.name===p.name),
+      tel:(Array.isArray(p.tel)?(p.tel[0]||''):(p.tel||''))};
+  }).filter(o=>{
+    if(scope==='all'){ if(PROBE_X.test(o.name)) return false; }
+    else { if(!(o.strong||o.weak)) return false; }
+    if(seen[o.name]) return false;
+    seen[o.name]=1; return true;
+  }).sort((x,y)=>{
+    if(scope==='all') return (y.sea?1:0)-(x.sea?1:0)||x.km-y.km;
+    return (y.sea?1:0)-(x.sea?1:0)||(y.strong?1:0)-(x.strong?1:0)||x.km-y.km;
+  }).slice(0,40);
+  PROBE.busy=false;
+  drawProbe();
+}
+function drawProbe(loading){
+  const s=SITES[PROBE.si]; if(!s) return;
+  const key=probeKey();
+  const isAll=PROBE.scope==='all';
+  const head=`<div class="sh-head" style="padding-bottom:12px">
+      <button class="sh-x" onclick="closeProbe()">✕</button>
+      <span class="sh-tag" style="background:${isAll?'#0D1B2A':'#7c3aed'}">${isAll?'全楼企业 · 高德收录':'探同类 · 东南亚物流 / 电商'}</span>
+      <div class="sh-name">${esc(s.n)}</div>
+      <div class="sh-addr">${isAll?'这栋楼里做东南亚 / 跨境的企业，其他行业自动折起':'按高德地图收录的企业找，只当线索，现场再核房号'}</div>
+    </div>
+    <div class="pr-tabs">
+      <button class="pr-tab ${PROBE.scope!=='all'&&PROBE.r<=200?'on':''}" onclick="__probe(${PROBE.si},150,'biz')">同类 150m</button>
+      <button class="pr-tab ${isAll?'on':''}" onclick="__probe(${PROBE.si},150,'all')">全楼企业</button>
+      <button class="pr-tab ${PROBE.scope!=='all'&&PROBE.r>200?'on':''}" onclick="__probe(${PROBE.si},1000,'biz')">周边 1km</button>
+    </div>`;
+  const seaList=PROBE.list.filter(o=>o.sea);
+  /* 名单内的始终显示，名单外只留东南亚相关 */
+  const shown=(isAll&&!PROBE.showAll)?PROBE.list.filter(o=>o.sea||o.exists||o.weak):PROBE.list;
+  let body='';
+  if(!key){
+    body=`<div class="pr-item"><b>还没有高德 key</b><span class="pr-m">在「＋加点位」里填一个免费的 Web 服务 key，就能按楼探公司</span></div>`;
+  }else if(loading){
+    body=`<div class="pr-item"><b>正在扫 ${PROBE.r}m 范围…</b><span class="pr-m">${isAll?'翻三页，把这栋楼的注册企业全拉出来':'翻两页周边企业，按名字筛同类'}</span></div>`;
+  }else if(!shown.length){
+    body=`<div class="pr-item"><b>这块没探到</b><span class="pr-m">${isAll?'高德上这栋楼收录的企业很少，直接上楼层看水牌最快':'高德上很多小公司没标办公点，换「周边 1km」再试，或直接上楼层看水牌'}</span></div>`;
+  }else{
+    body=shown.map(o=>{
+      const idx=PROBE.list.indexOf(o);
+      const tag = o.sea ? '<span class="pr-tag s">东南亚</span>'
+                : (o.weak ? '<span class="pr-tag w">同类行业</span>'
+                : '<span class="pr-tag w">其他行业</span>');
+      return `<div class="pr-item${o.sea?'':' dim'}">
+      <button class="pr-add ${o.exists?'on':''}" data-pk="${idx}">${o.exists?'已在名单':'＋加入'}</button>
+      <b>${esc(o.name)}</b>
+      <span class="pr-m">${tag}${fmtDist(o.km)} · ${esc(o.addr||'地址待补')}</span>
+      ${o.tel?`<a class="pr-tel" href="tel:${esc(o.tel)}">☎ ${esc(o.tel)}</a>`:''}
+    </div>`;
+    }).join('')
+    + (isAll&&!PROBE.showAll&&PROBE.list.length>seaList.length
+        ? `<button class="pr-more" onclick="__showAll()">＋ 展开其余 ${PROBE.list.length-seaList.length} 家非东南亚</button>` : '')
+    + (isAll&&PROBE.showAll&&PROBE.list.length>seaList.length
+        ? `<button class="pr-more" onclick="__onlySea()">↑ 只看东南亚（${seaList.length} 家）</button>` : '');
+  }
+  const nNew=PROBE.list.filter(o=>!o.exists).length;
+  const nm=shown.filter(o=>!o.exists).length;
+  document.getElementById('probePanel').innerHTML = head +
+    `<div class="sh-sec">东南亚 ${seaList.length} 家 · 名单外 ${nm} 家${isAll&&PROBE.showAll?' · 含其他行业':''}</div><div class="sh-body">${body}</div>`;
+  document.getElementById('probe').classList.add('on');
+}
+function addProbeCo(i){
+  const it=PROBE.list[i]; if(!it) return;
+  if(it.exists){ toast('已经在你的名单里了'); return; }
+  const s=SITES[PROBE.si];
+  if(it.km*1000<=220 && s){
+    if(s.co.some(c=>c.name===it.name)){ toast('这栋已经有了'); return; }
+    s.co.push({name:it.name,room:'',t:'k'});
+    XDATA.cos.push({site:s.n,name:it.name,room:'',t:'k'});
+    saveX(); buildAllco(); computePlan(); buildMarkers(); refreshAll();
+    it.exists=true; drawProbe(); toast('已加到「'+s.n+'」，现场补房号');
+  }else{
+    const cid='c'+Date.now();
+    const site={cid,n:it.name,addr:it.addr,lat:it.lat,lng:it.lng,co:[{name:it.name,room:'',t:'k'}],note:'探测加入 · 现场核地址',_new:true};
+    SITES.push(site);
+    XDATA.sites.push({cid,n:it.name,addr:it.addr,lat:it.lat,lng:it.lng,co:[]});
+    saveX(); buildAllco(); computePlan(); buildMarkers(); refreshAll();
+    it.exists=true; drawProbe(); toast('已加成新点位，路线已重排');
+  }
+}
+window.__probe=(si,r,scope)=>{ PROBE.si=si; runProbe(si, r||150, scope||'biz'); };
+window.__showAll=()=>{ PROBE.showAll=true; drawProbe(); };
+window.__onlySea=()=>{ PROBE.showAll=false; drawProbe(); };
+window.closeProbe=()=>{ const e=document.getElementById('probe'); if(e) e.classList.remove('on'); };
+document.getElementById('probe').addEventListener('click',e=>{
+  if(e.target.id==='probe'){ closeProbe(); return; }
+  const b=e.target.closest('[data-pk]');
+  if(b) addProbeCo(+b.dataset.pk);
+});
+
+/* ============================ 扫街模式：身边还有谁没扫 ============================ */
+let WALK={on:false,wid:null,pos:null,lastR:0};
+function startWalk(){
+  if(!navigator.geolocation){ toast('这个浏览器不给定位'); return; }
+  const b=document.getElementById('btnWalk');
+  if(WALK.on){
+    WALK.on=false;
+    if(WALK.wid!=null){ navigator.geolocation.clearWatch(WALK.wid); WALK.wid=null; }
+    const bar=document.getElementById('nearBar');
+    if(bar){ bar.innerHTML=''; bar.classList.remove('on'); }
+    b&&b.classList.remove('on');
+    toast('扫街模式已关');
+    return;
+  }
+  WALK.on=true; b&&b.classList.add('on');
+  toast('正在定位…');
+  WALK.wid=navigator.geolocation.watchPosition(p=>{
+    WALK.pos={lat:p.coords.latitude,lng:p.coords.longitude};
+    renderNear(true);
+  },err=>{
+    WALK.on=false; b&&b.classList.remove('on');
+    toast('定位失败：'+(err.code===1?'要在浏览器里允许定位':'信号弱，到窗边再试'));
+  },{enableHighAccuracy:true,maximumAge:4000,timeout:15000});
+}
+function renderNear(force){
+  const bar=document.getElementById('nearBar'); if(!bar) return;
+  if(!WALK.on||!WALK.pos){ bar.classList.remove('on'); return; }
+  const now=Date.now();
+  if(!force && now-WALK.lastR<3000) return;
+  WALK.lastR=now;
+  const p=WALK.pos;
+  const cand=SITES.map((st,i)=>{
+    const left=st.co.filter(c=>{const r=recOf(c.name); return !(r&&r.st);}).length;
+    return {i,st,km:dKm(p.lat,p.lng,st.lat,st.lng),left};
+  }).filter(o=>o.left>0&&o.km<=0.5).sort((a,b)=>a.km-b.km).slice(0,4);
+  if(!cand.length){
+    const any=SITES.map((st,i)=>({i,st,km:dKm(p.lat,p.lng,st.lat,st.lng),left:st.co.filter(c=>{const r=recOf(c.name);return !(r&&r.st);}).length}))
+      .filter(o=>o.left>0).sort((a,b)=>a.km-b.km)[0];
+    bar.classList.add('on');
+    bar.innerHTML=`<div class="nb-h">附近 500m 内的都扫完了</div>`+
+      (any?`<div class="nb-row" onclick="openSheet(${any.i})"><b>最近一站：${esc(any.st.n)}</b><span>${any.left} 家 · ${fmtDist(any.km)}</span><button onclick="event.stopPropagation();__navTo(${any.i})">导航</button></div>`:'');
+    return;
+  }
+  const tot=cand.reduce((n,o)=>n+o.left,0);
+  bar.classList.add('on');
+  bar.innerHTML=`<div class="nb-h">身边 ${cand.length} 栋 · 还有 ${tot} 家没扫</div>`+
+    cand.map(o=>`<div class="nb-row" onclick="openSheet(${o.i})"><b>${esc(o.st.n)}</b><span>${o.left} 家 · ${fmtDist(o.km)}</span><button onclick="event.stopPropagation();__navTo(${o.i})">导航</button></div>`).join('');
+}
+document.getElementById('btnWalk').addEventListener('click', startWalk);
+
+
+/* ---------- init ---------- */
+computePlan();
+renderHeader();
+renderChips();
+applyFilter();
+setTimeout(()=>map.invalidateSize(),200);
+window.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(),150));
+window.addEventListener('orientationchange',()=>setTimeout(()=>map.invalidateSize(),350));
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',()=>setTimeout(()=>map.invalidateSize(),150));
+}
+</script>
+</body>
+</html>
