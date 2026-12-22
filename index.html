@@ -6370,7 +6370,7 @@ try{ xgdDlSync(); }catch(e){}
 </script>
 <script>
 /* ===== 船期表 · 数据在 SHIP 里改，改完同步改 SHIP_UPDATED ===== */
-var SHIP_UPDATED = '2026-12-14';
+var SHIP_UPDATED = '2026-12-22';
 var SHIP_LANES = {
   MY:{zh:'南沙 → 巴生北（西马）', en:'Nansha → Port Klang North (West MY)', sub:{zh:'西马主要邮编', en:'main West MY postcodes'}},
   SG:{zh:'南沙 → 新加坡', en:'Nansha → Singapore', sub:{zh:'新加坡全境', en:'nationwide'}},
@@ -6386,18 +6386,21 @@ var SHIP = [
   {lane:'MY',car:'MSC',  vsl:'MSC REGINA',       voy:'HB651A',    cut:'2026-12-28', etd:'2026-12-30', eta:'2027-01-05'},
   {lane:'MY',car:'TSL',  vsl:'CA GUANGZHOU',     voy:'S572',      cut:'2026-12-29', etd:'2027-01-01', eta:'2027-01-06'},
   /* 南沙 → 新加坡 */
-  {lane:'SG',car:'MSC',  vsl:'MSC POLO II',      voy:'SQ651A',    cut:'2026-12-17', etd:'2026-12-28', eta:'2027-01-03', warn:true, note:'会延船，截关时间待定', noteEn:'Expected to delay, cut-off TBC'},
-  {lane:'SG',car:'EMC',  vsl:'SEASPAN SYDNEY',   voy:'W025W',     cut:'2026-12-18', etd:'2026-12-22', eta:'2026-12-26'},
-  {lane:'SG',car:'WHL',  vsl:'WAN HAI 321',      voy:'S071',      cut:'2026-12-19', etd:'2026-12-21', eta:'2026-12-24', note:'开船 / 到港以订舱确认为准', noteEn:'ETD / ETA subject to booking confirmation'},
-  {lane:'SG',car:'OOCL', vsl:'OOCL HAMBURG',     voy:'—',         cut:'2026-12-20', etd:'2026-12-21', eta:'2026-12-25'},
-  {lane:'SG',car:'EMC',  vsl:'REN JIAN 23',      voy:'2651W',     cut:'2026-12-22', etd:'2026-12-29', eta:'2027-01-02'},
-  {lane:'SG',car:'OOCL', vsl:'OOCL AUSTRALIA',   voy:'290S',      cut:'2026-12-26', etd:'2026-12-27', eta:'2027-01-02'},
+  {lane:'SG',car:'EMC',  vsl:'REN JIAN 23',      voy:'2651W',     cut:'2026-12-25', etd:'2026-12-29', eta:'2027-01-02', note:'到港逢元旦，清关提柜可能顺延', noteEn:'Arrives on New Year holiday - clearance/pickup may slip'},
+  {lane:'SG',car:'OOCL', vsl:'OOCL AUSTRALIA',   voy:'290S',      cut:'2026-12-26', etd:'2026-12-27', eta:'2027-01-02', note:'到港逢元旦，清关提柜可能顺延', noteEn:'Arrives on New Year holiday - clearance/pickup may slip'},
+  {lane:'SG',car:'MSC',  vsl:'MSC SUJIN',        voy:'SQ652A',    cut:'2026-12-26', etd:'2026-12-28', eta:'2027-01-03', note:'到港逢元旦，清关提柜可能顺延', noteEn:'Arrives on New Year holiday - clearance/pickup may slip'},
+  {lane:'SG',car:'WHL',  vsl:'WAN HAI 322',      voy:'S065',      cut:'2026-12-29', etd:'2027-01-01', eta:'2027-01-05'},
+  {lane:'SG',car:'EMC',  vsl:'X-PRESS BARDSEY',  voy:'26021W',    cut:'2026-12-31', etd:'2027-01-02', eta:'2027-01-05'},
+  {lane:'SG',car:'WHL',  vsl:'WAN HAI 363',      voy:'S042',      cut:'2027-01-03', etd:'2027-01-05', eta:'2027-01-09', warn:true, note:'到港日船司口径不一（1/9 或 1/19），订舱前确认', noteEn:'ETA unconfirmed (Jan 9 vs Jan 19) - verify before booking'},
+  {lane:'SG',car:'OOCL', vsl:'OOCL SAVANNAH',    voy:'478S',      cut:'2027-01-06', etd:'2027-01-09', eta:'2027-01-15'},
   /* 南沙 → 马尼拉北（菲律宾） */
-  {lane:'PH',car:'WHL',  vsl:'WAN HAI 316',      voy:'S258',      cut:'2026-12-17', etd:'2026-12-19', eta:'2026-12-23'},
-  {lane:'PH',car:'TSL',  vsl:'ZHONG GU XIA MEN', voy:'2612S',     cut:'2026-12-18', etd:'2026-12-20', eta:'2026-12-24'}
+  {lane:'PH',car:'WHL',  vsl:'WAN HAI 311',      voy:'S267',      cut:'2026-12-24', etd:'2026-12-26', eta:'2026-12-30', note:'年前最后一水，12/30 到港', noteEn:'Last sailing before year-end, ETA Dec 30'},
+  {lane:'PH',car:'SITC', vsl:'SITC SHANGDE',     voy:'2636S',     cut:'2026-12-29', etd:'2026-12-31', eta:'2027-01-02', note:'到港逢元旦，清关提柜可能顺延', noteEn:'Arrives on New Year holiday - clearance/pickup may slip'},
+  {lane:'PH',car:'TSL',  vsl:'TS NANSHA',        voy:'2610S',     cut:'2026-12-29', etd:'2026-12-31', eta:'2027-01-03', note:'到港逢元旦，清关提柜可能顺延', noteEn:'Arrives on New Year holiday - clearance/pickup may slip'},
+  {lane:'PH',car:'WHL',  vsl:'WAN HAI 316',      voy:'S259',      cut:'2026-12-31', etd:'2027-01-02', eta:'2027-01-06'}
 ];
 var SHIP_TXT = {
-  zh:{title:'当周船期 · 南沙出港', upd:'更新于 {d} · 每周更新',
+  zh:{title:'近期船期 · 南沙出港', upd:'更新于 {d} · 每周更新',
       desc:'以下为船公司预计船期，仅作交仓与订舱参考：截关日是你最迟把货送到仓的时间，到港日为预计时间，实际以订舱确认及船公司通知为准；节假日、爆仓、天气可能导致顺延。',
       hMain:'船名 / 航次', hDates:'截关日 / 预计开船', hEta:'预计到港', hSt:'状态',
       okLegend:'可订舱', cutLegend:'已截关', arrLegend:'已到港',
@@ -6406,7 +6409,7 @@ var SHIP_TXT = {
       empty:'本周船期已全部截关，下一水船期请微信索取。',
       foot:'空运、整柜及东马船期请单询。要订舱或查最新船期，直接找我，当天回复当周舱位与价格。',
       cta:'订舱 / 查最新船期 19166290491'},
-  en:{title:"This week's sailing schedule · ex Nansha", upd:'Updated {d} · refreshed weekly',
+  en:{title:"Upcoming sailings · ex Nansha", upd:'Updated {d} · refreshed weekly',
       desc:'Carrier estimates for planning your cut-off and booking. Cut-off is the latest time to hand cargo in; arrival date is estimated and subject to booking confirmation and carrier notice. Holidays, space shortage or weather may delay.',
       hMain:'VESSEL / VOYAGE', hDates:'CUT-OFF / ETD', hEta:'ETA', hSt:'STATUS',
       okLegend:'Bookable', cutLegend:'Cut-off passed', arrLegend:'Arrived',
